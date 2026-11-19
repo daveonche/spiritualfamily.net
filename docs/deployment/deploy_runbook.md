@@ -70,7 +70,7 @@ decision in the upgrade stories and the runbook.
 - The commit is pushed, and Coolify's build config points at the intended
   branch (Base Directory `/`, Docker Compose Location `compose.yml`).
 - Version pins unchanged: `compose.yml` references `mariadb:10.11.18`,
-  `sfn/elgg_webserver:7.4-composer2`, and `sfn/elgg_cron:3.23.3`, and the
+  `sfn/elgg_webserver:8.2-composer2`, and `sfn/elgg_cron:3.23.3`, and the
   `docker/app/Dockerfile` digest pins match `docs/baseline/baseline.md`.
   Any intentional bump is its own story step, never a routine deploy.
 - Working tree clean: `git --no-pager status`.
