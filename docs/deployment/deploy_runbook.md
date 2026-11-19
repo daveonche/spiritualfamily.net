@@ -200,7 +200,7 @@ verification; restore the Step 1 backup per Rollback and investigate.
 ## Step 5 — Post-deploy verification
 
 - [ ] All three containers running (app, dbm, cron)
-- [ ] Pinned versions match the baseline: `php -v` → 7.4.27 in the app
+- [ ] Pinned versions match the baseline: `php -v` → 8.2.21 in the app
   container, `mariadbd --version` → 10.11.18-MariaDB in dbm,
   `/etc/alpine-release` → 3.23.3 in cron
 - [ ] `https://<production domain>` loads with a valid certificate and no
@@ -655,6 +655,115 @@ Run log row is added at the deploy. Recorded in execution order:
   Carry-forward: the 4.1 commentable deprecation warnings
   (`hjwall`/`campaign`/`album`) flagged at S1.10 for S1.11 have no
   classification in this record — re-check them at S1.12.
+
+## Elgg major-version upgrade sequence (S1.12 record)
+
+Story S1.12 Step 9 executed the fourth sequential hop (Elgg 5.1.12 →
+6.3.10) on production on PHP 8.2.21 — the first hop with an unchanged
+runtime pin (the S1.11 move to 8.2.21 carries forward; `PHP_VERSION=8.2`
+confirmed in the Coolify settings before the deploy). The production
+deploy followed Steps 1–5 above; the Run log row is added at the deploy
+(deployed commit `4ade0525`). Recorded in execution order:
+
+- **ext-intl platform requirement (the hop's defining issue).** elgg/elgg
+  6.3.10 requires `ext-intl *`; the first `composer update` (38m8s wall)
+  aborted in the resolution phase — "Problem 1: elgg/elgg 6.3.10 requires
+  ext-intl * -> it is missing from your system" — before any lock or
+  vendor write: the app image ships `intl.so` in `extension_dir` but the
+  repo's overwriting `docker/app/php/extensions.ini` never loaded it (the
+  same cause as pdo_mysql/gd/zip in earlier hops; the 5.1.12 tree never
+  required intl, which is why the image had passed every platform check
+  until this hop). Remediation (commit `41ffabc`): `extension=intl` added
+  to `docker/app/php/extensions.ini`; app image rebuilt with an explicit
+  `PHP_VERSION=8.2` (the S1.11 stale-env gotcha); the recreated container
+  reports PHP 8.2.21 with intl loaded (`php -m`). The runtime version pin
+  does not move. CI twin remediation (commit `32114a6`): the same
+  requirement failed CI's `composer-install` job on the next push — that
+  job's extension-prep step installed only gd on the official
+  `php:8.2.21-cli` image, whose CLI runtime ships no intl; the step now
+  installs `libicu-dev` through the same pinned snapshot.debian.org apt
+  and compiles `gd intl` via `docker-php-ext-install`, asserting both
+  extensions load; platform checks stay enforced (no
+  `--ignore-platform-reqs` anywhere).
+- **Local upgrade run — zero remediation.** The official routine ran in
+  the browser against the verified local copy reused since S1.11
+  (pre-upgrade state verified against the recorded 4 → 5 end state —
+  31 tables, `elggjr_migrations` 54 — before the run; cache cleared and
+  cron paused across the window, window start 2026-11-19T13:15:44Z). The
+  routine completed with no fatal error and no remaining pending
+  upgrades; no remediation was required. The S1.11 carry-forward
+  expectations — a possible Locator-path storm re-fire for the disabled
+  dropped-plugin entities, and the 4.1 commentable deprecation warnings
+  (`hjwall`/`campaign`/`album`) — were not observed on this copy.
+  Upgrade-window app-log capture: 0 PHP Fatal/Parse, 0 ELGG.CRITICAL,
+  0 ELGG.ERROR, 0 deprecation notices.
+- **Code-live-before-schema window artifact — classified, not chased.**
+  96 ELGG.CRITICAL on `/search` 19:06–19:16 UTC (48 `Unknown column
+  'e.deleted'` + 48 paired `ElggSite, null` cascades): the deployed
+  6.3.10 code was live before `upgrade.php` ran migration
+  `20230606155735` (adds `deleted`/`time_deleted`), so search queries hit
+  the pre-migration schema. The window closed with the upgrade run —
+  0 criticals after; search verified rendering post-upgrade.
+- **Schema delta, 5 → 6 — none (recorded expectation confirmed).**
+  31 → 31 tables (pre/post diff 0 lines); `elggjr_migrations` 54 → 57,
+  exactly matching the 57 shipped migration files in the installed
+  6.3.10 core (three applied, none skipped or failed). Entity counts:
+  object 86923 → 86928 (+5, growth from the run), user 1146 / group 287 /
+  site 1 unchanged (zero loss). Recorded expectation for S1.13: no schema
+  delta at the 5 → 6 boundary.
+- **Post-deploy verification (2026-11-19).** Admin login + dashboard
+  confirmed; representative core pages (front page, Activity, Blog
+  listing + post, group, profile, File, Page, discussion) rendering;
+  file thumbnail + download verified; Elgg-native reset email delivered
+  through the relay; 0 fatals/criticals post-window. A bot registration
+  (unvalidated, ~9h old) deleted via the admin UI (user 1203 → 1202,
+  objects −8). Pins unchanged: MariaDB 10.11.18 / alpine 3.23.3; PHP
+  8.2.21.
+- **Cron verification and the force=1 gotcha.** Cron paused across the
+  upgrade window, restarted after; natural-run verification across the
+  post-restart window: minute 75, fiveminute 15, fifteenmin 5, halfhour
+  3, hourly 2 completions, 0 error-class lines. The four rare intervals
+  (daily, weekly, monthly, yearly — midnight, Sunday midnight, the 1st,
+  Jan 1) cannot elapse inside the window and were triggered manually via
+  the spooled crontab's own command lines. First trigger round: every
+  request arrived (HTTP 200) but the response body was empty and no
+  completion lines appeared — grounded cause in the installed core:
+  `Elgg\Cron::run()` gates each interval on its due time unless forced
+  (`engine/classes/Elgg/Cron.php`), and the HTTP controller builds its
+  response only from executed jobs — minute is always due; the rare
+  intervals were not (daily had already run at midnight under 5.1.12),
+  so `run()` returned no jobs and the 200 body was empty. Remediation:
+  the core's own bypass, `&force=1` appended to the signed URL; all four
+  intervals then completed (16:18:22–16:20:06 UTC), 0 error-class lines.
+  Guard suite green against the 6.3.10 pin (138 tests, 1268 assertions),
+  including `CronScheduleCoverageTest` cross-checking the committed
+  crontab against the 6.3.10 core's own interval set; re-run green after
+  the CI intl remediation (commit `32114a6`) touched
+  `.github/workflows/ci.yml`.
+- **Upstream abandonment notices (observed in the update log; no
+  action).** Composer flagged five packages in the pinned core's tree as
+  abandoned: `eloquent/composer-config-reader`, `eloquent/enumeration`,
+  `laminas/laminas-loader`, `laminas/laminas-mail` (suggests
+  symfony/mailer), `laminas/laminas-mime` (suggests symfony/mime). For
+  the two laminas packages the suggested replacements are core-tree
+  swaps, not app-level changes; no action taken this hop. Recorded for
+  awareness at the S1.13 final hop.
+- **For the next upgrade point (S1.13).** Expect the
+  code-live-before-schema window at every upgrade-point deploy —
+  classify by URL class + window bounds, verify the affected page class
+  after the run. A manual trigger of a non-due cron interval returns an
+  empty 200 by design — append `&force=1` to the signed URL (or use the
+  CLI path) and verify via the scheduled-task log's completion lines,
+  not the HTTP status. S1.13 owns the fresh database + dataroot restore
+  from the old host (the reused copy's known orphans — old-site uploads
+  after ~2026-10-21 lacking file data — are replaced by it). The five
+  abandonment notices above are awareness-only; the laminas swaps land
+  with the core tree at the 7.1.0 pin. The `limits.ini` 1024M headroom
+  is permanent — no ini change expected unless a new migration needs
+  more. Check for stale `PHP_VERSION` overrides before any rebuild —
+  S1.13 moves the runtime to PHP 8.3 (per the sprint story), so a stale
+  `PHP_VERSION=8.2` export would rebuild the wrong image. Pause cron
+  across the upgrade window, restart after.
 
 ## Run log
 
