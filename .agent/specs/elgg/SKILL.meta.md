@@ -50,7 +50,7 @@ procedure live in `SKILL.md`; nothing here duplicates them.
   manual; `rules/performance.md` and `rules/testing.md` distill the
   elgg-benchmark and elgg-test-writer skills from the upstream store
   (`tmp/upstream/elgg-llm-skills` — read-only, never edit it);
-  `references/source-listing-7.1.2.json` remains the single provenance
+  `references/source-listing-7.1.3.json` remains the single provenance
   manifest for manual-sourced topics and the freshness check is
   unchanged.
 - `references/site-upgrades.md` distills the elgg-site-upgrade skill
@@ -62,8 +62,8 @@ procedure live in `SKILL.md`; nothing here duplicates them.
 
 ## Version
 
-- Current Version: 1.4.0
-- Last Updated: 2026-10-28
+- Current Version: 1.4.1
+- Last Updated: 2026-11-22
 - Stability: Stable
 
 ## Sync / Validation Checklist

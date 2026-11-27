@@ -7,52 +7,53 @@
       # reasoning_effort: "max"
       provider:
         sort: "price"
-        ignore: ["OpenInference", "InferenceNet"]
+        # ignore: ["OpenInference", "InferenceNet"]
         allow_fallbacks: false
         data_collection: "deny"
 
 # Switch with /model Genius
-- name: openrouter/openai/gpt-6.1-terra
+- name: openrouter/google/gemini-4-neon
   edit_format: diff
   extra_params:
     extra_body:
       # Forces maximum brilliant thinking when invoked
-      # reasoning_effort: "max"
+      reasoning_effort: "low"
       provider:
         sort: "price"
-        ignore: ["OpenInference", "InferenceNet"]
+        # ignore: ["OpenInference", "InferenceNet"]
         allow_fallbacks: false
         data_collection: "deny"
 
 # Switch with /model Specialist
-- name: openrouter/z-ai/glm-5.3
-  edit_format: diff
-  extra_params:
-    extra_body:
-      # reasoning_effort: "max"
-      provider:
-        sort: "price"
-        only: ["Together", "DeepInfra", "Baseten", "Novita", "Relace", "Sail Research", "Wafer", "Reka"]
-        allow_fallbacks: false
-        data_collection: "deny"
-
-# Switch with /model Architect
-- name: openrouter/z-ai/glm-5.3-flash
-  edit_format: diff
-  extra_params:
-    extra_body:
-      provider:
-        sort: "price"
-        only: ["Together", "DeepInfra", "Baseten", "Novita", "Relace", "Sail Research", "Wafer", "Reka"]
-        allow_fallbacks: true
-        data_collection: "deny"
-
-# Switch with /model Editor
-- name: openrouter/deepseek/deepseek-v4-flash-0731
+- name: openrouter/google/gemini-4-carbon
   edit_format: diff
   extra_params:
     extra_body:
       reasoning_effort: "low"
+      provider:
+        sort: "price"
+        # only: ["Together", "DeepInfra", "Baseten", "Novita", "Relace", "Sail Research", "Wafer", "Reka"]
+        allow_fallbacks: false
+        data_collection: "deny"
+
+# Switch with /model Architect
+- name: openrouter/openai/gpt-6.1-terra
+  edit_format: diff
+  extra_params:
+    extra_body:
+      reasoning_effort: "low"
+      provider:
+        sort: "price"
+        # only: ["Together", "DeepInfra", "Baseten", "Novita", "Relace", "Sail Research", "Wafer", "Reka"]
+        allow_fallbacks: true
+        data_collection: "deny"
+
+# Switch with /model Editor
+- name: openrouter/deepseek/deepseek-v4.1-flash-1017
+  edit_format: diff
+  extra_params:
+    extra_body:
+      # reasoning_effort: "low"
       provider:
         sort: "price"
         only: ["Together", "DeepInfra", "Baseten", "Novita", "Relace", "Sail Research", "Wafer", "Reka"]
@@ -62,7 +63,7 @@
     max_tokens: 4096
 
 # Switch with /model Helper
-- name: openrouter/inclusionai/ling-3.0-flash
+- name: openrouter/z-ai/glm-5.3-flash
   edit_format: diff
   extra_params:
     extra_body:

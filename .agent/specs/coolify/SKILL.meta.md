@@ -57,8 +57,8 @@ in `SKILL.md`; nothing here duplicates them.
 
 ## Version
 
-- Current Version: 1.0.0
-- Last Updated: 2026-10-18
+- Current Version: 1.4.0
+- Last Updated: 2026-11-23
 - Stability: Stable
 
 ## Sync / Validation Checklist

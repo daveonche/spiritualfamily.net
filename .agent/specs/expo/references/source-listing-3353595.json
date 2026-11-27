@@ -1,0 +1,24 @@
+{
+  "upstream_repo": "https://github.com/expo/skills",
+  "commit": "335359577cbb61cf4097c14ac88ee2609726c85f",
+  "commit_date": "2026-11-26",
+  "scope": "plugins/expo/skills/expo-* (Framework open source: expo-overview + 15 skills)",
+  "skills": [
+    "expo-animation",
+    "expo-app-clip",
+    "expo-brownfield",
+    "expo-data-fetching",
+    "expo-design-system",
+    "expo-dev-client",
+    "expo-dom",
+    "expo-examples",
+    "expo-module",
+    "expo-native-ui",
+    "expo-overview",
+    "expo-project-structure",
+    "expo-router",
+    "expo-ui",
+    "expo-upgrade",
+    "expo-web-to-native"
+  ]
+}

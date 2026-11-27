@@ -1,0 +1,97 @@
+{
+  "upstream_repo": "https://github.com/docker/skills",
+  "upstream_version": "0.3.1",
+  "upstream_tag": "v0.3.1",
+  "upstream_commit": "8afc2c6ef4e0ec2ea8e4ba024d0b884ea930b926",
+  "distilled_date": "2026-11-27",
+  "skills": [
+    {
+      "id": "docker-project-foundations",
+      "product": "docker-build",
+      "version": "0.2.2",
+      "status": "stable",
+      "source_path": "skills/docker-project-foundations/SKILL.md",
+      "rule_file": "rules/docker-project-foundations.md"
+    },
+    {
+      "id": "docker-build-strategies",
+      "product": "docker-build",
+      "version": "0.1.3",
+      "status": "stable",
+      "source_path": "skills/docker-build-strategies/SKILL.md",
+      "rule_file": "rules/docker-build-strategies.md"
+    },
+    {
+      "id": "docker-compose-patterns",
+      "product": "docker-compose",
+      "version": "0.1.3",
+      "status": "stable",
+      "source_path": "skills/docker-compose-patterns/SKILL.md",
+      "rule_file": "rules/docker-compose-patterns.md"
+    },
+    {
+      "id": "docker-sandboxes-lifecycle",
+      "product": "docker-sandboxes",
+      "version": "0.1.0",
+      "status": "stable",
+      "source_path": "skills/docker-sandboxes-lifecycle/SKILL.md",
+      "rule_file": "rules/docker-sandboxes-lifecycle.md"
+    },
+    {
+      "id": "docker-sandboxes-network-credentials",
+      "product": "docker-sandboxes",
+      "version": "0.1.0",
+      "status": "stable",
+      "source_path": "skills/docker-sandboxes-network-credentials/SKILL.md",
+      "rule_file": "rules/docker-sandboxes-network-credentials.md"
+    },
+    {
+      "id": "docker-sandboxes-env",
+      "product": "docker-sandboxes",
+      "version": "0.1.0",
+      "status": "experimental",
+      "source_path": "skills/docker-sandboxes-env/SKILL.md",
+      "rule_file": "rules/docker-sandboxes-env.md"
+    },
+    {
+      "id": "docker-sandboxes-kits",
+      "product": "docker-sandboxes",
+      "version": "0.1.0",
+      "status": "experimental",
+      "source_path": "skills/docker-sandboxes-kits/SKILL.md",
+      "rule_file": "rules/docker-sandboxes-kits.md"
+    },
+    {
+      "id": "docker-agent-config",
+      "product": "docker-agent",
+      "version": "0.1.2",
+      "status": "stable",
+      "source_path": "skills/docker-agent-config/SKILL.md",
+      "rule_file": "rules/docker-agent-config.md"
+    },
+    {
+      "id": "docker-agent-run",
+      "product": "docker-agent",
+      "version": "0.1.2",
+      "status": "stable",
+      "source_path": "skills/docker-agent-run/SKILL.md",
+      "rule_file": "rules/docker-agent-run.md"
+    },
+    {
+      "id": "docker-agent-deploy",
+      "product": "docker-agent",
+      "version": "0.1.1",
+      "status": "stable",
+      "source_path": "skills/docker-agent-deploy/SKILL.md",
+      "rule_file": "rules/docker-agent-deploy.md"
+    },
+    {
+      "id": "docker-destructive-guardrails",
+      "product": "all",
+      "version": "0.1.0",
+      "status": "stable",
+      "source_path": "skills/docker-destructive-guardrails/SKILL.md",
+      "rule_file": "rules/docker-destructive-guardrails.md"
+    }
+  ]
+}

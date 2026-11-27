@@ -1,12 +1,12 @@
 # Core › Instance Management › Instance Settings
 
-Source: coollabsio/coolify-docs `content/docs/core/instance-management/instance-settings.mdx` @ main `3b7c416`.
+Source: coollabsio/coolify-docs `content/docs/core/instance-management/instance-settings.mdx` @ main `4445fa9a`.
 
 ## Scope
 
 - Instance settings control the Coolify control plane itself — not a project, application, database, service, or server.
 - Coolify Cloud: the Coolify team manages the instance; Cloud users cannot access or edit these settings.
-- Open **Settings** in the left sidebar (or visit `https://<dashboard-domain>/settings`). Options are grouped under **Configuration** (General, Advanced, Updates) and **Instance** (Backup, Email, Authentication); use **Save changes** to apply edits.
+- Open **Settings** in the left sidebar (or visit `https://<dashboard-domain>/settings`). Options are grouped under **Configuration** (General, Advanced, Updates) and **Instance** (Authentication, Email, and Backup); use **Save changes** to apply edits.
 - Upstream examples use the placeholder domain `shadowarcanist.com` — substitute your own.
 
 ## General
@@ -47,6 +47,10 @@ Source: coollabsio/coolify-docs `content/docs/core/instance-management/instance-
 - **Registration**: whether users can create accounts from the registration page — **Anyone can register** or **Registration disabled**. Keep registration disabled unless public self-registration is intentional.
 - **Destructive action confirmation**: **Require two-step confirmation** (password + text confirmation) or **Skip two-step confirmation**. Skipping increases the chance of accidental deletions or unwanted changes.
 
+### Passkeys
+
+- **Passkeys** → **Enabled** lets users register and sign in with passkeys; requires the configured HTTPS instance domain (an IP address is not supported). Disabling preserves registered passkeys; changing the instance domain requires users to register new passkeys.
+
 ### DNS
 
 - **DNS validation**: validate custom domains before deployment — **Enabled** or **Disabled**.
@@ -55,8 +59,8 @@ Source: coollabsio/coolify-docs `content/docs/core/instance-management/instance-
 ### API and MCP
 
 - **API access**: whether authenticated requests to the Coolify REST API are allowed; for tokens see the api-tokens rule.
-- **MCP server**: enables the MCP endpoint at `/mcp` for authenticated clients — use `<instance-url>/mcp` with a Sanctum bearer token created from the api-tokens rule.
-- **Allowed API IPs**: restrict source IPs for the API — empty or `0.0.0.0` allows anywhere (not recommended for production), or single IPv4/IPv6 addresses and CIDR ranges (e.g. `10.0.0.0/8`, `203.0.113.0/24`).
+- **MCP server**: enables the MCP endpoint at `/mcp` for authenticated clients — use `<instance-url>/mcp` with a Sanctum bearer token created from the api-tokens rule. Disabled (the self-hosted default) returns `404` from `/mcp`; enable it before connecting an MCP client (Coolify Cloud has it enabled). **API access** does not control MCP; each team can also turn MCP off in **Team > General**, and the **Allowed IPs** list applies to `/mcp` too. Setup: the mcp/setup rule.
+- **Allowed IPs**: restrict source IPs for the API — empty or `0.0.0.0` allows anywhere (not recommended for production), or single IPv4/IPv6 addresses and CIDR ranges (e.g. `10.0.0.0/8`, `203.0.113.0/24`).
 
 ### Outbound endpoints
 
@@ -66,13 +70,19 @@ Source: coollabsio/coolify-docs `content/docs/core/instance-management/instance-
 ### Interface and telemetry
 
 - **Navigation**: **SPA navigation** (links prefetch, pages transition without full reloads) or **Full page navigation**. Choose full page navigation if the dashboard has navigation issues after a browser or Livewire change.
-- **Anonymous telemetry**: whether the instance sends an anonymous installation count to Coolify (contributes to the self-hosted install count on coolify.io); no IP addresses stored, no error reports. CAUTION: the upstream page's accepted-value descriptions are inverted relative to its own description — verify the effective behavior after changing.
+- **Anonymous telemetry**: whether the instance sends an anonymous installation count to Coolify (contributes to the self-hosted install count on coolify.io); no IP addresses stored, no error reports. **Enabled** sends the count; the choice saves immediately.
 - **Sponsorship reminders**: whether a sponsorship popup is shown each month — **Enabled** or **Disabled**.
 
 ### Image storage
 
 - **Storage destination**: **Local storage** or a configured S3-compatible destination — add and test the S3 storage under **Storages** before selecting it here.
-- **Image CDN URL**: optional public CDN URL for profile pictures and project icons stored on S3.
+- **Image CDN URL**: optional public CDN URL for profile pictures, team avatars, and project icons stored on S3.
+
+### File downloads
+
+- **Advanced > File downloads > Download method**: **Stream through Coolify** (file-browser downloads up to 1 GiB) or a usable S3 storage from the instance team (up to 5 GiB; also handles local backup downloads — larger backups stream through Coolify).
+- S3 setup: add and validate a private bucket in the instance team, reachable from both the managed servers and users' browsers; the provider must support bucket lifecycle rules and allow Coolify to configure them. Coolify rejects buckets permitting anonymous listing and endpoints using internal Docker hostnames, and adds a lifecycle rule for `coolify-file-downloads/` (one-day expiry) as a fallback to the six-hour cleanup job. Download links expire after 15 minutes.
+- Applies to file-browser and local backup downloads instance-wide; does not change upload limits or the S3 destinations selected on backup schedules.
 
 ## Updates
 
@@ -99,18 +109,13 @@ Source: coollabsio/coolify-docs `content/docs/core/instance-management/instance-
 
 ## Email
 
-- Configures the sender identity and chooses SMTP or Resend for Coolify's transactional email.
-- **Sender** (shared by SMTP and Resend): **From name** (required text) and **From address** (required email address).
-- **SMTP server**: enter the **Host**, **Port**, and **Encryption** supplied by your provider; fill the remaining fields as needed.
-  - **SMTP delivery**: **Enabled** sends through SMTP, **Disabled** turns SMTP off — saves immediately; enabling SMTP turns off Resend.
-  - **Host**: the SMTP hostname from the provider (e.g. `smtp.mailgun.org`).
-  - **Port**: `1`–`65535`; common values `587`, `465`, `25`.
-  - **Encryption**: **StartTLS**, **TLS / SSL**, or **None**.
-  - **Username and password**: leave empty if the provider does not require authentication.
-  - **Timeout**: maximum delivery time in seconds; empty uses the default mailer behavior.
-  - **EHLO domain**: optional fully qualified domain sent in the SMTP EHLO command; empty uses the system default.
-  - After editing connection settings, click **Save changes**.
-- **Resend**: create an API key in Resend and enter it in **API key** (required when Resend is enabled); **Enabled** under **Resend delivery** uses Resend, **Disabled** turns it off — saves immediately, and enabling Resend turns off SMTP. **Save changes** saves the API key and sender fields.
+- One provider sends Coolify's transactional email — select it next to **Email delivery**: **None** (no email), **SMTP** (one of your SMTP servers), or **Resend**. When the selected provider's settings are complete, the selection saves immediately; otherwise the page shows **Not active yet** — enter the settings and **Save changes**. Until saved, Coolify keeps sending with the previous active provider.
+- **SMTP servers**: more than one can be saved; Coolify sends through the server shown in the **SMTP server** list (the first is named `Default`). **Add server** (enter a **Name**, optionally pick a **Template**, then the remaining settings > **Save changes** — the previous server stays in the list); switching servers in the list saves immediately; rename via the edit icon; delete via the delete icon (the next server is used; the only server cannot be deleted — to stop using SMTP, select another provider).
+- **Templates** fill **Host**, **Port**, and **Encryption** for common providers: PostShiba, Amazon SES (us-east-1), Brevo, Gmail, Mailgun, Mailjet, Microsoft 365, Postmark, Proton Mail, Resend, SendGrid, Zoho Mail (Resend and SendGrid also fill the **Username**).
+- Per-server settings — **Sender**: **From name** (required) and **From address** (required; must be on a domain that server can send from). **Connection**: **Host** (required), **Port** `1`–`65535` (common `587`, `465`, `25`), **Encryption** **StartTLS** / **TLS / SSL** / **None**. **Authentication**: **Username**/**Password** — both empty only for a relay without a login; both required when the host matches a template provider. **Advanced**: **Timeout** (seconds; empty = default) and **EHLO domain** (empty = system default).
+- **Resend**: **Resend API key**, **From name**, and **From address** (all required; the address must be on a domain verified in Resend) > **Save changes**. Resend has its own sender — it does not use the SMTP servers' sender. Upgrading from pre-v4.7.0 copies the old shared sender into the Resend sender. API clients: `resend_from_name`/`resend_from_address` set the Resend sender; `smtp_from_name`/`smtp_from_address` set only the active SMTP server's sender.
+- **Notification sender** (optional): **Notification from name**/**from address** send notification emails (team notifications of teams using the instance settings, the S3-storage-can't-connect alert, and the channel-disabled alert) when set; empty fields fall back to the provider's sender. Account emails (password resets, invitations, email changes) always use the provider's **From address**. Prefer a separate subdomain (e.g. `alerts@notifications.example.com`) so many alerts do not affect account-email delivery.
+- **Send test**: next to the **Email delivery** title — enter the **Recipient**, optionally select **Send from the notification sender**, **Send email**. Uses the values on the page and saves them before sending; available to admins after a provider is saved.
 
 ## Authentication
 

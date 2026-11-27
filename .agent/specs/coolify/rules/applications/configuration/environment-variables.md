@@ -1,11 +1,13 @@
 # Applications › Configuration › Environment Variables
 
-Source: coollabsio/coolify-docs `content/docs/applications/configuration/environment-variables.mdx` @ main `3b7c416`.
+Source: coollabsio/coolify-docs `content/docs/applications/configuration/environment-variables.mdx` @ main `4445fa9a`.
 
 ## Views
 
 - **Normal view**: one variable at a time (Name, Value, scope, value settings).
-- **Developer view**: `.env` format; `#` lines ignored; saving creates/updates/removes entries to match. Locked secrets and multiline values cannot be edited here — use Normal view.
+- **Developer view**: `.env` format; `#` lines ignored except `# coolify:` flag lines; `# Compose default:` lines are ignored on save; saving creates/updates/removes entries to match. Locked secrets and multiline values cannot be edited here — use Normal view.
+- `# coolify:` flags on the line DIRECTLY above a variable: `literal` (default false), `buildtime` (default true), `runtime` (default true) — bare name = true, or `=true`/`=false`. No line = flags unchanged on save (new variables get the defaults). A blank line, another comment, or a second `# coolify:` line between them, an unknown flag, or a non-boolean value stops the save with an error — nothing changes. No effect above locked/multiline variables. Shown only when flags differ from the defaults.
+- Compose apps: an empty variable with a default in the Compose file gets a `# Compose default: <value>` line above it — the default applies while the value is empty; ignored on save.
 
 ## Scope
 
@@ -14,7 +16,7 @@ Source: coollabsio/coolify-docs `content/docs/applications/configuration/environ
 
 ## Value types
 
-- **Multiline** for line-break values (keys, certificates, config files).
+- **Multiline** for line-break values (keys, certificates, config files). Saved exactly as entered (UI + API), including a trailing newline; single-line values are trimmed. Pre-v4.7.0 values lost the trailing newline (e.g. OpenSSH rejects such a private key with `error in libcrypto`) — re-enter and save to restore it.
 - **Interpolation → Literal (keep $ characters as-is)** when `$` must stay unchanged; multiline values are already literal.
 
 ## References
@@ -37,3 +39,11 @@ Source: coollabsio/coolify-docs `content/docs/applications/configuration/environ
 - Save, then redeploy (build-time values changed) or restart (runtime-only).
 - Names: `[A-Za-z_][A-Za-z0-9_.]*`. Invalid runtime-only names deploy with a warning + suggested name; invalid build-time names stop the build.
 - Copy button resolves shared-variable and `$SERVICE_*` references; locked variables have no copy button; references to locked shared variables stay references.
+
+## Lock a variable
+
+- **Lock** + confirm hides the value permanently — nobody can see or copy it in the UI, API, or MCP; there is NO unlock. Change a locked value: enter a new **Value** → **Update variable**; an empty **Value** keeps the current value.
+
+## Environment values in logs
+
+- Owner/Admin setting per resource (applications, services, standalone databases): **Hide all values** (default — all env values redacted) vs **Hide locked values only** (ordinary unlocked values may appear; locked values and recognized secret formats still redacted). Applies to deployment logs, scheduled-task output, copied/downloaded logs, and API/MCP logs — not live streaming, the app's own stored logs, or external drains. Redaction is best effort: unlocked values need ≥8 bytes; avoid writing secrets to logs in the workload. API: `redact_all_env_values_in_logs` (requires team administrator).

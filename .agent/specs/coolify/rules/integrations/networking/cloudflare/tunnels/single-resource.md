@@ -1,6 +1,6 @@
 # Integrations › Networking › Cloudflare › Tunnels › Single resource
 
-Source: coollabsio/coolify-docs `content/docs/integrations/networking/cloudflare/tunnels/single-resource.mdx` @ main `3b7c416`.
+Source: coollabsio/coolify-docs `content/docs/integrations/networking/cloudflare/tunnels/single-resource.mdx` @ main `4445fa9a`.
 
 ## Prepare the app
 
@@ -29,7 +29,7 @@ Source: coollabsio/coolify-docs `content/docs/integrations/networking/cloudflare
 - Tunnel Coolify (dashboard + realtime + terminal through one route):
   1. Proxy running on the Coolify server.
   2. **Settings > General**: set the instance **URL** to the dashboard domain; disable **Redirect HTTP to HTTPS** (the tunnel connects over HTTP — otherwise a redirect loop).
-  3. Coolify generates proxy routes from the instance URL: `/app/*` + `/apps/*` → `coolify:6001`, `/terminal/ws` → `coolify:6002`, `/*` → `coolify:8080`.
+  3. Coolify generates proxy routes from the instance URL: `/app/*` → `coolify:6001`, `/terminal/ws` → `coolify:6002`, `/*` → `coolify:8080` — since Coolify 4.6.0 there is no `/apps/*` route (Reverb is called in-container; remove any custom reverse-proxy route for it).
   4. One route: `coolify.example.com` → `http://localhost:80`. No separate routes for 6001/6002; no `PUSHER_HOST`/`PUSHER_PORT`/`TERMINAL_HOST`/`TERMINAL_PORT` overrides needed.
   5. Switching from separate routes: remove obsolete `PUSHER_*`/`TERMINAL_*` overrides from `/data/coolify/source/.env` (they take precedence over automatic detection), then restart Coolify (`curl -fsSL https://cdn.coollabs.io/coolify/install.sh | bash`).
   6. Verify: dashboard loads; `https://coolify.example.com/realtime` shows a test event; network tab shows realtime/terminal WebSockets on the dashboard hostname.

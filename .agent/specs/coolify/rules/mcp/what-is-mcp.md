@@ -1,11 +1,11 @@
 # MCP › What is MCP
 
-Source: coollabsio/coolify-docs `content/docs/mcp/what-is-mcp.mdx` @ main `3b7c416`.
+Source: coollabsio/coolify-docs `content/docs/mcp/what-is-mcp.mdx` @ main `4445fa9a`.
 
 ## Scope
 
 - Coolify's Model Context Protocol (MCP) server lets compatible AI clients inspect and operate resources in a Coolify team through a standard HTTP connection.
-- MCP gives an AI client structured access to Coolify data: ask about infrastructure, find resources, inspect deployments, read supported logs, and run lifecycle operations allowed by its API token.
+- MCP gives an AI client structured access to Coolify data: ask about infrastructure, find resources, inspect deployments, read supported logs, run lifecycle operations, and create or change resources, as its API token allows.
 
 ## What MCP provides
 
@@ -18,7 +18,7 @@ Source: coollabsio/coolify-docs `content/docs/mcp/what-is-mcp.mdx` @ main `3b7c4
 
 ## What MCP does not do
 
-- MCP does not bypass Coolify authentication, team scope, API access, token permissions, or sensitive-value redaction.
+- MCP does not bypass Coolify authentication, team scope, IP restrictions, token permissions, or sensitive-value redaction.
 - Every request uses an API token, and every resource belongs to the team bound to that token.
 
 ## Continue learning

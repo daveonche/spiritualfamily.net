@@ -1,6 +1,6 @@
 # Core › Notifications › Channels › Slack & Mattermost
 
-Source: coollabsio/coolify-docs `content/docs/core/notifications/channels/slack-mattermost.mdx` @ main `3b7c416`.
+Source: coollabsio/coolify-docs `content/docs/core/notifications/channels/slack-mattermost.mdx` @ main `4445fa9a`.
 
 ## Provider model
 
@@ -34,4 +34,5 @@ Source: coollabsio/coolify-docs `content/docs/core/notifications/channels/slack-
 - If the app or webhook was reinstalled or recreated, copy the new URL into Coolify and save it.
 - Slack: confirm the app remains authorized for the workspace and channel.
 - Mattermost: confirm incoming webhooks remain enabled in the server's integration settings.
+- If Coolify refuses the URL of a self-hosted Mattermost server on a private network or with a `.local`/`.internal` hostname, ask an instance administrator to add the host to **Allowed internal targets** (see the webhook/setup rule, endpoint requirements).
 - Send another test before enabling production events.

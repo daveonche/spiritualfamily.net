@@ -1,6 +1,6 @@
 # Core › Automation › Cron Syntax
 
-Source: coollabsio/coolify-docs `content/docs/core/automation/cron-syntax.mdx` @ main `3b7c416`.
+Source: coollabsio/coolify-docs `content/docs/core/automation/cron-syntax.mdx` @ main `4445fa9a`.
 
 ## Five-field format
 

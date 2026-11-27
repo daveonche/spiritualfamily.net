@@ -1,6 +1,6 @@
 # Core › Networking › Proxy › Traefik › Custom SSL certificates
 
-Source: coollabsio/coolify-docs `content/docs/core/networking/proxy/traefik/custom-ssl-certs.mdx` @ main `3b7c416`.
+Source: coollabsio/coolify-docs `content/docs/core/networking/proxy/traefik/custom-ssl-certs.mdx` @ main `4445fa9a`.
 
 ## When
 
@@ -24,3 +24,8 @@ Source: coollabsio/coolify-docs `content/docs/core/networking/proxy/traefik/cust
 
 - Open the HTTPS domain; inspect issuer, SANs, expiration. Terminal check: `openssl s_client -connect example.com:443 -servername example.com </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -dates`.
 - If Traefik serves another certificate: confirm the certificate covers the requested hostname; inspect **Proxy > Logs** for file/key parsing errors.
+
+## Stop Let's Encrypt requests
+
+- With default settings Coolify still adds the `letsencrypt` resolver to the route, but Traefik does not request a certificate when a loaded certificate covers all domains of the route — the custom certificate is used.
+- To remove the resolver from the routes, set the certificate resolver to **None** on the resource, or clear it for the whole server. Necessary if you removed the `letsencrypt` resolver from the Traefik configuration, or if you use a default certificate (`tls.stores.default.defaultCertificate`) that does not match the domain.

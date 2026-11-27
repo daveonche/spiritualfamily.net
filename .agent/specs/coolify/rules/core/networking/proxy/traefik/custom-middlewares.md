@@ -1,6 +1,6 @@
 # Core › Networking › Proxy › Traefik › Custom middlewares
 
-Source: coollabsio/coolify-docs `content/docs/core/networking/proxy/traefik/custom-middlewares.mdx` @ main `3b7c416`.
+Source: coollabsio/coolify-docs `content/docs/core/networking/proxy/traefik/custom-middlewares.mdx` @ main `4445fa9a`.
 
 ## Scope
 
@@ -30,6 +30,16 @@ Source: coollabsio/coolify-docs `content/docs/core/networking/proxy/traefik/cust
 - Add the Coolify shorthand to the service receiving the domain: `coolify.traefik.middlewares=app-rate-limit@file,security-headers@file`; Coolify adds the named middleware while generating the router. Save + redeploy.
 - Labels alternative: `traefik.http.middlewares.app-rate-limit.ratelimit.average=100` / `.period=1m` / `.burst=50` + `coolify.traefik.middlewares=app-rate-limit`.
 - File-based when several resources share the middleware; labels when it belongs to one Compose service.
+- WARNING: Coolify attaches EVERY middleware a `traefik.http.middlewares.<name>.*` label of the service defines to all routers it generates for that service — the `coolify.traefik.middlewares` line is optional for label-defined middleware (needed only for `@file` middleware the service does not define). A middleware that must apply to some requests only needs your own router (next section).
+
+## Use your own routers in Docker Compose
+
+- Add your own routers to a Compose service to protect one path or hostname with a different middleware; Coolify still generates its own routers, so two routers can match the same request.
+- Generated routers: one HTTPS + one HTTP per **Domains** URL, named `https-<n>-<resource-uuid>-<service>` / `http-<n>-<resource-uuid>-<service>`, rule `Host(`example.com`) && PathPrefix(`/`)`; they receive every label-defined middleware of the service.
+- Priority: with no `priority` set, it is the rule length — the generated router's rule is usually longer, so it wins the request. Consequences: a middleware attached to your router also applies to the generated routers (an IP allow list for `/admin` blocks the whole domain), and when the generated router wins, your router's middleware chain does not run.
+- Setups: middleware for one path/hostname only → define it in a dynamic configuration file, attach as `<name>@file` on your router, and set `priority` above every generated rule length (e.g. `100`); your router must be the only router for a hostname → remove that hostname from **Domains** and set `entrypoints`, `tls`, `tls.certresolver`, and `service` yourself; same middleware on all generated routers → define with labels, no attach needed.
+- Example (only one IP may open `/admin` on `https://example.com`; **Domains** contains `https://example.com`): dynamic config `http.middlewares.admin-allow.ipAllowList.sourceRange: ['203.0.113.10/32']`; service labels `traefik.http.routers.app-admin.rule=Host(`example.com`) && PathPrefix(`/admin`)`, `.entrypoints=https`, `.tls=true`, `.tls.certresolver=letsencrypt`, `.priority=100`, `.middlewares=admin-allow@file`. With `priority=100`, `/admin` goes to `app-admin` and the allow list runs; the generated router serves everything else without it.
+- Inspect the middleware chain per router after deploy: `docker inspect <container-name> --format '{{json .Config.Labels}}' | jq 'with_entries(select(.key | endswith(".middlewares")))'`.
 
 ## Redirects — www / non-www
 
@@ -48,6 +58,7 @@ Source: coollabsio/coolify-docs `content/docs/core/networking/proxy/traefik/cust
 ## Troubleshoot
 
 - Traefik cannot find the middleware → name + provider suffix must match exactly (`@file` for file-provider); inspect **Proxy > Logs** for missing-middleware/YAML errors.
-- Defined but does not change requests → confirm it is attached to the expected router; defining without a router processes no traffic.
+- Defined but does not change requests → confirm it is attached to the expected router; defining `@file` middleware without a router processes no traffic. If the middleware is on one of your own routers, Traefik can send the request to a generated router — set `priority` on your router.
+- A middleware for one router blocks the full domain → Coolify adds each label-defined middleware of a Compose service to all routers it generates; an IP allow list for one path then applies to the full domain (`403 Forbidden`). Define it in a dynamic configuration file, attach as `<name>@file`, and set `priority` on your router.
 - Existing middleware stops working → keep existing names (e.g. `gzip`); append instead of replacing the complete value.
 - Label with dollar signs invalid → with escaping enabled enter each `$` once (Coolify writes `$$` in the deployable file; `docker inspect` should show `${1}://${2}`); with escaping disabled write `$$` yourself.

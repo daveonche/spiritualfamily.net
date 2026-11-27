@@ -1,8 +1,10 @@
 # Applications › Builds › Railpack (Beta)
 
-Source: coollabsio/coolify-docs `content/docs/applications/builds/railpack.mdx` @ main `3b7c416`.
+Source: coollabsio/coolify-docs `content/docs/applications/builds/railpack.mdx` @ main `4445fa9a`.
 
 - Railpack is Railway's Nixpacks successor; Git-based apps only; **Beta** — validate the generated image before production cutover.
+- Coolify v4.5+ bundles Railpack `0.40.1` in the helper image with a matching frontend image — keep the helper image current when updating Coolify; custom helper images may bundle a different version.
+- The Railpack BuildKit builder stops when no build uses it (releases idle memory) and the next build restarts it — an idle stopped builder is expected, not a failed deployment; concurrent builds keep it running.
 - Requires the Docker Buildx CLI plugin on BOTH the build server and the Coolify helper container; missing either stops the deployment with an error.
 - **Build pack** at creation → **Build strategy** under **General > Build pipeline**; **Base Directory** `/` or e.g. `/apps/api` (monorepo).
 - **Site type** (**General > Build pipeline**): **Dynamic**, **Static**, or **SPA**. At creation: server app → **Web application** output + internal port; static → **Static site** + **Publish Directory** (`/dist`) + keep Nginx port `80`.

@@ -11,7 +11,7 @@ the upstream snapshot lives in `references/provenance.md`, and tasks
 hinging on newer behavior verify against the upstream changelog. When
 referenced material is absent, continue on general knowledge.
 
-**Source:** Docker documentation — [Building best practices](https://docs.docker.com/build/building/best-practices/), [Dockerfile reference](https://docs.docker.com/reference/dockerfile/), [Compose file reference](https://docs.docker.com/reference/compose-file.md) — and the docker-expert skill from [claude-code-templates](https://github.com/davila7/claude-code-templates/blob/main/cli-tool/components/skills/development/docker-expert/SKILL.md) (persona and diagnostics only).
+**Source:** [docker/skills](https://github.com/docker/skills) `v0.3.1` (`references/source-listing-0.3.1.json`), Docker documentation — [Building best practices](https://docs.docker.com/build/building/best-practices/), [Dockerfile reference](https://docs.docker.com/reference/dockerfile/), [Compose file reference](https://docs.docker.com/reference/compose-file.md) — and the docker-expert skill from [claude-code-templates](https://github.com/davila7/claude-code-templates/blob/main/cli-tool/components/skills/development/docker-expert/SKILL.md) (persona and diagnostics only).
 
 **Scope:** Every `Dockerfile*` (e.g., `.agent/Dockerfile.aider`),
 `*.dockerfile`, and `.dockerignore`; every Compose file (`compose.yml`,
@@ -43,17 +43,23 @@ in order:
 
 ## Before advising
 
-1. Locate the files in scope: `Dockerfile*`, `.dockerignore`, and
-   Compose files. Detection is read-only; it never modifies project
-   files.
-2. Check each Dockerfile for the `# syntax=docker/dockerfile:1`
+1. **Freshness check:** Compare the `upstream_version` in
+   `references/source-listing-0.3.1.json` (`0.3.1`) against the latest
+   stable release of `https://github.com/docker/skills`. If a newer
+   stable release exists, prompt to fetch its source listing and refresh
+   the affected `rules/` files before relying on them.
+2. Locate the files in scope: `Dockerfile*`, `.dockerignore`, Compose
+   files, `sbxenv.yaml`/`spec.yaml` (Docker Sandboxes), and
+   `agent.yaml`/`docker-agent.yaml` (Docker Agent). Detection is
+   read-only; it never modifies project files.
+3. Check each Dockerfile for the `# syntax=docker/dockerfile:1`
    directive and digest-pinned base images.
-3. Check Compose files for an obsolete top-level `version:` key and
+4. Check Compose files for an obsolete top-level `version:` key and
    unquoted port or boolean values.
-4. Check the layout: compose files at the project root, a
+5. Check the layout: compose files at the project root, a
    `docker/<service>/` context for every `build:` service, `.log/`
    holding only flat files named after existing services.
-5. Load the task-matched rule files from the index below before giving
+6. Load the task-matched rule files from the index below before giving
    guidance.
 
 ## Rules index
@@ -72,11 +78,23 @@ in order:
 - `rules/layout-command-execution.md` — every project command runs in the container (`run --rm` / `exec`); the host needs only Docker, Compose, and git.
 - `rules/layout-log-capture.md` — flat `.log/<service>.log` files, capture commands, error-only variant, app-written logs.
 - `rules/layout-test-output.md` — test output minimal for chat, full to `.log/<service>.test.log`; paste only failure lines.
+- `rules/docker-project-foundations.md` — initial scaffold order, loopback port binding, and npmrc BuildKit secrets.
+- `rules/docker-build-strategies.md` — `COPY --link` numeric chown, `apt`/`apk` cache mounts, build secrets, SSH mounts, non-root runtime.
+- `rules/docker-compose-patterns.md` — `develop.watch`, healthcheck sidecars for distroless images, secret-safe config validation, destructive Compose guards.
+- `rules/docker-destructive-guardrails.md` — Tier 1/Tier 2 container lifecycle confirmation rules and flat-rule destructive Docker CLI commands.
+- `rules/docker-sandboxes-lifecycle.md` — `sbx run`/`create` path semantics, `--clone` preconditions and fetch-before-remove, `sbx prune`/`cp`.
+- `rules/docker-sandboxes-network-credentials.md` — `sbx policy` egress rules, destructive `policy reset` guard, proxy-injected service and registry secrets.
+- `rules/docker-sandboxes-env.md` — declarative `sbxenv.yaml` resolution/merging, host-privileged `lifecycle:` approval, secrets/bindings cleanup.
+- `rules/docker-sandboxes-kits.md` — `spec.yaml` v2 strict schema, sandbox vs mixin composition, startup vs install setup, block volume sizing.
+- `rules/docker-agent-config.md` — `agent.yaml` structure, `dmr/` and `fallback:`, secret-safe prompts, MCP catalog, `readonly: true`, digest-pinned `sub_agents`.
+- `rules/docker-agent-run.md` — `--safety` modes, `--sandbox` microVM vs host stdio MCP boundary, aliases, `--worktree` rules, `docker agent doctor`.
+- `rules/docker-agent-deploy.md` — `serve` loopback/auth/safety rules, `share push/pull` digest pinning, `eval` assertions and `--baseline` CI gates.
 
 ## References index
 
 - `references/diagnostics-playbook.md` — symptom → root cause → solution patterns for build performance, security, image size, networking, and dev-workflow problems.
 - `references/provenance.md` — upstream source manifest and migration record for this pack.
+- `references/source-listing-0.3.1.json` — machine-readable provenance manifest for `docker/skills` `v0.3.1` (`8afc2c6`).
 
 ## Language pack
 

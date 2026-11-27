@@ -1,6 +1,6 @@
 # MCP › Clients › Other Clients
 
-Source: coollabsio/coolify-docs `content/docs/mcp/clients/other-clients.mdx` @ main `3b7c416`.
+Source: coollabsio/coolify-docs `content/docs/mcp/clients/other-clients.mdx` @ main `4445fa9a`.
 
 ## Scope
 

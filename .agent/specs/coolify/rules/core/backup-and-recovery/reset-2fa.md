@@ -1,12 +1,12 @@
 # Core › Backup and Recovery › Reset 2FA
 
-Source: coollabsio/coolify-docs `content/docs/core/backup-and-recovery/reset-2fa.mdx` @ main `3b7c416`.
+Source: coollabsio/coolify-docs `content/docs/core/backup-and-recovery/reset-2fa.mdx` @ main `4445fa9a`.
 
 ## When to use the terminal
 
 - Reset two-factor authentication from the server terminal when an account cannot complete the 2FA challenge and has no usable recovery codes. The reset removes the account's authenticator setup and recovery codes; it does not change the password.
 - Self-hosted instances only — Coolify Cloud users cannot access the container required for this procedure; contact the Coolify team instead.
-- Try first: a current code from the authenticator app → a saved recovery code → if correct codes are rejected, check 2FA time synchronization (upstream: `/troubleshoot/server/two-factor-stopped-working`) → then the terminal procedure.
+- Try first: a current code from the authenticator app → a saved recovery code → if correct codes are rejected, check 2FA time synchronization (upstream: `/troubleshoot/server/two-factor-stopped-working`) → then the terminal procedure. A registered passkey signs in without a 2FA challenge — use it to reach the account and reconfigure 2FA instead of resetting.
 
 ## Before you reset 2FA
 

@@ -1,13 +1,16 @@
 # MCP › Troubleshooting
 
-Source: coollabsio/coolify-docs `content/docs/mcp/troubleshooting.mdx` @ main `3b7c416`.
+Source: coollabsio/coolify-docs `content/docs/mcp/troubleshooting.mdx` @ main `4445fa9a`.
 
 ## Troubleshoot
 
-- The MCP endpoint returns `404` → set **MCP server** to **Enabled** in **Settings > Advanced > API and MCP**, then **Save changes** — the instance endpoint returns `404` while this setting is disabled.
-- The MCP endpoint returns `403` → open **Team > General** for the token's team, set **MCP server** to **Enabled for this team**, then **Save changes**.
-- The client returns `401` or authentication fails → confirm the complete token appears after `Bearer`, has not expired or been revoked, and belongs to a team member; confirm the client sends the header on every MCP request.
+- The MCP endpoint returns `404` → the most common problem on self-hosted instances, where MCP is disabled by default. Open **Settings > Advanced**; in the **API and MCP** section, set **MCP server** to **Enabled** — Coolify saves the change immediately. The endpoint returns `404` while this setting is disabled, and only an instance admin can see this page. The **API access** setting does not control MCP; on Coolify Cloud, MCP is always enabled.
+- The MCP endpoint returns `403` → read the message in the response: `MCP server is disabled for this team.` → open **Team > General** for the token's team, set **MCP server** to **Enabled for this team**, then **Save changes**; `You are not allowed to access the API.` → the client IP is not in **Allowed IPs** in **Settings > Advanced** — add the IP address of the machine that runs the client (self-hosted instances only).
+- The client returns `401` or authentication fails → confirm the complete token appears after `Bearer`, has not expired, been paused, or been revoked, and that its owner is still a member of the token's team; confirm the client sends the header on every MCP request. Coolify returns `401` with `Invalid token.` in these cases.
+- The client reports error `-32003: This API token has more access than you have in this team` → the token has more access than its owner has in the token's team (for example, the owner's access changed after the token was created) — revoke the token and create a new one with the access you have, or ask a team admin or owner to give you more access.
 - The client cannot connect → confirm the URL ends with `/mcp`, the instance is reachable from the client machine, HTTPS is valid, and transport is **Streamable HTTP** — do not configure SSE or stdio for Coolify's remote endpoint.
-- A tool reports missing permissions → use `read` for inspection, `read:sensitive` for supported sensitive output, and `deploy` for deployment or lifecycle operations; the token owner must retain the required team role for restricted operations.
+- A tool reports missing permissions → use `read` for inspection, `read:sensitive` for supported sensitive output, `deploy` for deployment or lifecycle operations, `write` for `create_*` and `manage_*` tools, and `delete` for delete actions; `write` does not include `delete`. MCP hides tools that the token cannot use, and a token limited to selected projects, environments, or resources also does not see team-level tools such as the server tools — call `coolify_help` to see the tools the token can use.
 - A resource is missing → MCP returns only resources owned by the token's team; create or use a token for the team that owns the resource, and start with `get_current_team` or `get_infrastructure_overview` to inspect the token's scope.
 - Logs are unavailable → `get_logs` requires `read:sensitive`, a running container, and a reachable server; for a failed deployment, call `get_deployment` first and request an optional log summary only when needed.
+- Environment values are missing → use `list_env_keys` for names only; to retrieve values, use `get_env_values` with both `read` and `read:sensitive` — the token owner must be an Admin or Owner of the team, and locked values are never returned.
+- An action requires confirmation → review the target and the action's effect, then allow the client to retry with `confirm=true` if you intend that change — this applies to destructive actions, some operations that interrupt workloads, and paid cloud-server provisioning.

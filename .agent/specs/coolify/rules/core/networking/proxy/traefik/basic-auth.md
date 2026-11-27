@@ -1,6 +1,6 @@
 # Core › Networking › Proxy › Traefik › Basic authentication
 
-Source: coollabsio/coolify-docs `content/docs/core/networking/proxy/traefik/basic-auth.mdx` @ main `3b7c416`.
+Source: coollabsio/coolify-docs `content/docs/core/networking/proxy/traefik/basic-auth.mdx` @ main `4445fa9a`.
 
 ## What it protects
 
@@ -35,6 +35,12 @@ Source: coollabsio/coolify-docs `content/docs/core/networking/proxy/traefik/basi
 ## Secret handling
 
 - Never store the plaintext password in labels: use only the `htpasswd` output; keep the plaintext in a password manager; rotate by replacing the hash and redeploying the resource.
+
+## Configure bcrypt cost (standard application)
+
+- **General > Security > Authentication > Password hashing**: **Cost** defaults to `10`, accepts `4`–`14`; API field `http_basic_auth_bcrypt_cost`.
+- Each extra cost step increases the work per credential check, and Traefik checks authentication on every request — a higher cost can slow protected requests. Save, redeploy, and verify request performance after changing it.
+- Argon2id is available for compatible Caddy proxies; generated Traefik labels continue to use bcrypt (see the caddy/basic-auth rule).
 
 ## Troubleshoot
 

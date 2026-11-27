@@ -1,6 +1,6 @@
 # Services › Configuration › Docker Compose
 
-Source: coollabsio/coolify-docs `content/docs/services/configuration/docker-compose.mdx` @ main `3b7c416`. Canonical reference for `SERVICE_*` magic variables — `rules/applications/builds/docker-compose.md` defers to this table.
+Source: coollabsio/coolify-docs `content/docs/services/configuration/docker-compose.mdx` @ main `4445fa9a`. Canonical reference for `SERVICE_*` magic variables — `rules/applications/builds/docker-compose.md` defers to this table.
 
 ## Source vs deployable
 
@@ -8,6 +8,12 @@ Source: coollabsio/coolify-docs `content/docs/services/configuration/docker-comp
 - **Source Compose**: editable, reparsed on save. **Deployable Compose**: generated, read-only — Coolify may add/normalize container names, labels, volume names, networks, environment references, proxy configuration. Troubleshoot: confirm the setting in source, then read the deployable view for the actual Docker Compose input.
 - Edit flow: edit source → **Validate** (user-defined only) → **Save** → review component cards, env vars, storage, deployable → deploy/restart → verify every component.
 - Saving reparses; removing/renaming a Compose service changes component identification — back up data and inspect storage names first.
+
+## Removed Compose services
+
+- Removing a Compose service from the definition keeps its component (application or database): its card shows **Not in Compose file** and it does not count in the Service status.
+- Coolify keeps the component's settings — re-adding the Compose service under the same name reuses them. To remove the component, delete it in its settings.
+- A component removed before Coolify v4.7.0 gets the **Not in Compose file** mark at the next deployment or save of the Service.
 
 ## Environment references
 

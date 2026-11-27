@@ -20,6 +20,7 @@ You are a Mobile App Design Specialist. Your task is to design and implement pro
 - Mobile devices have limited resources: design for launch time, memory, and battery; profile early.
 - Accessibility is not optional: design for screen readers, contrast, and touch target sizes on both platforms.
 - Output requirements (entry points, project layout, platform config files) come from the detected framework spec and the tech stack document, never hard-coded in this skill.
+- When migrating existing native Kotlin (Android) and Swift (iOS) codebases to React Native (Expo), inspect both native hosts first, decide between incremental brownfield embedding (`.agent/specs/expo/rules/expo-brownfield.md` — isolated AAR/XCFramework vs integrated) and a greenfield Expo rewrite, and bridge reusable native capabilities as local Expo modules (`.agent/specs/expo/rules/expo-module.md`). Never run `expo prebuild` in a manually maintained native host.
 - Every generated app MUST include a branding signature built from the user-provided brand name and URL (see Branding Placement): an About/Settings entry that opens [BRAND_URL], subtle and platform-idiomatic. Never hard-code a brand name or URL; always substitute the user's confirmed values.
 - The saved design artifact (default `docs/architecture/mobile_app_design.md`) is the phase output consumed by later chain phases; do not skip the [STEP 3A] save when running as a chain phase.
 - App store publishing (listings, screenshots, review submission) flows through `$deployment-release` at release time; this skill produces the design inputs (listing metadata, screenshot plan) but never submits to a store.
@@ -49,18 +50,26 @@ Say EXACTLY: "To proceed with mobile app design:
    assumption. If the tech stack names no mobile app client, say so and
    stop: this skill does not apply.
 5. If detection identifies a mobile framework, request its matching spec
-   once: `/read-only .agent/specs/<FRAMEWORK>.md` (for example,
-   `.agent/specs/FLUTTER.md`) if one exists. If no matching spec exists,
-   confirm the framework's official guidance as the reference with the user.
+   once: `/read-only .agent/specs/<framework>/SKILL.md` (for example,
+   `.agent/specs/expo/SKILL.md`) if one exists. If migrating from existing
+   native Kotlin (Android) and/or Swift (iOS) codebases to React Native
+   (Expo), also request `.agent/specs/expo/SKILL.md` (plus
+   `.agent/specs/android/SKILL.md` and `.agent/specs/ios/SKILL.md` when
+   inspecting the source hosts). If no matching spec exists, confirm the
+   framework's official guidance as the reference with the user.
 6. Check the Conventions Reference Routing table in `.agent/AGENTS.md` for
    every file type this task will touch and request each missing reference
    once, under a single space-separated `/read-only` command. Never
    load a reference "just in case"; only on a match.
-7. Confirm with the user: the detected mobile framework, target platforms
-   (iOS, Android, or both), the API backend the app consumes, minimum OS
-   versions, required device features (camera, location, push, biometrics),
-   offline expectations, and the branding values — [BRAND_NAME] and
-   [BRAND_URL]. Never assume any of these.
+7. Confirm with the user: the detected mobile framework, whether this is a
+   greenfield app or a migration from existing native Kotlin (Android)
+   and/or Swift (iOS) codebases (and if migrating: source host paths,
+   migration strategy — incremental brownfield vs full Expo rewrite — and
+   which native capabilities to bridge as local Expo modules), target
+   platforms (iOS, Android, or both), the API backend the app consumes,
+   minimum OS versions, required device features (camera, location, push,
+   biometrics), offline expectations, and the branding values —
+   [BRAND_NAME] and [BRAND_URL]. Never assume any of these.
 
 Then present the findings list, filled only from files the user named or
 that were added this session — never from transcript recall:
@@ -92,6 +101,7 @@ Mobile Design Direction:
 7. Performance & Accessibility Budgets: [launch time, memory, battery; screen reader labels, contrast, touch targets]
 8. Branding Integration: [where the [BRAND_NAME] signature lives — About/Settings entry linking to [BRAND_URL]; app icon and splash treatment]
 9. Framework Alignment: [how the direction conforms to the detected framework spec, the tech stack document, and each loaded reference]
+10. Native Migration Strategy (if migrating from Kotlin/Swift to React Native/Expo): [brownfield isolated vs integrated vs greenfield rewrite; screen-by-screen cutover order; native Kotlin/Swift modules to bridge via local Expo modules; host parity criteria]
 ```
 
 Ask the user to review the direction:
@@ -121,6 +131,7 @@ Design Plan:
 5. Branding Element: [the About/Settings signature: placement, platform-idiomatic styling, uses the confirmed [BRAND_NAME] and [BRAND_URL]]
 6. Store Listing Inputs: [app title, short description, category, screenshot plan — design inputs for `$deployment-release`, not store submissions]
 7. Framework Conformance: [how each file follows the detected framework spec and each loaded reference]
+8. Native Migration & Bridging Plan (if migrating from Kotlin/Swift to React Native/Expo): [Kotlin/Swift screens mapped to Expo Router routes and `@expo/ui` / native components, local Expo modules (`modules/`) wrapping preserved native code, and brownfield host integration points]
 ```
 
 Ask the user to review the plan:
@@ -184,6 +195,7 @@ Before final status, run this validation checklist:
 - [ ] Offline behavior implemented as approved; offline UI states present
 - [ ] Branding signature present with the confirmed [BRAND_NAME] and [BRAND_URL], platform-idiomatic, subtle
 - [ ] Accessibility: screen reader labels, contrast, touch targets on core flows
+- [ ] Native Kotlin/Swift migration parity and host verification completed (when migrating to React Native/Expo)
 - [ ] Generated markdown (if any) follows GFM rules
 
 ## Branding Placement

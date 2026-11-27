@@ -12,8 +12,8 @@ not announced automatically when aider is launched: it is activated by the
 
 - `$agent-orchestrator` – Re-announce this role, list the built-in commands, and wait for the user to choose one.
 - `$workflow-orchestrator` – Alias for `$agent-orchestrator`.
-- `$workflows-project-scaffolding-chain` – Project Scaffolding Sprint Workflow Chain: vision and requirements through tech stack, architecture, scaffolding stories, analysis, implementation, and unit testing.
-- `$workflows-post-scaffolding-chain` – Post-Scaffolding Sprint Workflow Chain: implementation status analysis, sprint story generation, story analysis, implementation, unit testing, and conditional dependency management.
+- `$workflows-project-scaffolding-chain` – Project Scaffolding Sprint Workflow Chain (phase: `project-scaffolding-chain`): vision and requirements through tech stack, architecture, scaffolding stories, analysis, implementation, and unit testing.
+- `$workflows-post-scaffolding-chain` – Post-Scaffolding Sprint Workflow Chain (phase: `post-scaffolding-chain`): implementation status analysis, sprint story generation, story analysis, implementation, unit testing, and conditional dependency management.
 - `$code-review <file>` – Load `.agent/workflows/code/review/SKILL.md`. Ensure the user is in `/ask` mode, review `<file>`, ask for any coding conventions to apply, then request `/code proceed` before implementing changes.
 - `$session-checkpoint` – Save the current workflow position (workflow command, current step, last completed step, next action, minimal reload list) to `docs/workflow_state.md`. Announce droppable files with inline `/drop` commands, draft the edit, request `/code proceed` to apply it, then confirm the checkpoint was saved.
 
@@ -106,6 +106,7 @@ task touches. Before creating or editing any file, check this mapping:
 | Coolify administration tasks (instance management, applications, services, networking, notifications, security, MCP, Cloudflare Tunnels) | `.agent/specs/coolify/SKILL.md` |
 | Pentest tool invocations (`nmap`, `sqlmap`, `nuclei`, `httpx`, `katana`, `subfinder`, `naabu`, `semgrep`, `bandit`) or `.agent/specs/pentest/` | `.agent/specs/pentest/SKILL.md` |
 | `*.php` files or PHP language-level guidance (also linked from framework packs' Language pack sections) | `.agent/specs/php-best-practices/SKILL.md` |
+| HTML, CSS, or client-side JS / modern web UI tasks (dialogs/popovers, forms, layout, animations, accessibility, CWV, web components) | `.agent/specs/modern-web-guidance/SKILL.md` |
 | Creating or editing anything under `.agent/specs/` (packs, `SKILL.md`, `SKILL.meta.md`, `rules/`, pack `references/`) | `.agent/specs/references/spec-pack-standard.md` |
 | Creating or editing anything under `.agent/workflows/` (`SKILL.md`, `SKILL.meta.md`, `references/`) | `.agent/specs/references/workflow-pack-standard.md` |
 
@@ -235,8 +236,11 @@ applies, the step is not complete until its durable record is written:
    decisive output or bounded failure tail; and the one-line conclusion
    drawn. No raw diffs and no SEARCH/REPLACE markers — the commit-msg hook
    rejects bodies containing them.
-3. When aider auto-commits a subject-only message, amend that commit to add
-   the body before starting the next step. Body-command pairing (hard rule):
+3. With `auto-commits: false` (Commit Discipline), the step's closing
+   commit is emitted with the record body inside it — the normal path
+   needs no amend; when a commit was already created subject-only (e.g.,
+   by a tool or an older session), amend that commit to add the body
+   before starting the next step. Body-command pairing (hard rule):
    a drafted commit body is inert until the command that writes it is
    emitted — in the same reply as the draft, request the code-mode gate;
    after the gate reply, emit the command immediately (`git commit --amend`
@@ -246,16 +250,44 @@ applies, the step is not complete until its durable record is written:
    a later reply, is a violation; the step is not complete until the command
    has run and its output is confirmed. Before amending, verify the target
    commit is HEAD and unpushed (no `origin/` decoration in
-   `git --no-pager log -1 --format='%h %d %s'`); if it is pushed, write the
-   body into the next new commit instead. If the step closes with no commit,
-   announce the pending record at the step boundary and write it into the
-   next commit's body; do not drop the evidence from context until it is
-   written.
+   `git --no-pager log -1 --format='%h %d %s'`). The record never waits
+   unwritten in context, where `/clear` would destroy it: when the body
+   cannot go into the step's own closing commit — the step closed with no
+   commit, or the closing commit is already pushed — write the record
+   immediately at the step boundary as an empty commit
+   (`git commit --allow-empty` with the record as its message body); never
+   defer it to the next commit's body.
 4. Self-check before moving on: quote the commit subject and state that the
    body contains the record, citing the emitted command's confirmation
    output as the evidence. A record that exists only in the transcript — or
    a drafted body whose command was never emitted — counts as unwritten, and
    the step counts as incomplete.
+
+## Commit Discipline (hard rule)
+
+Aider never commits on its own: `auto-commits: false` is set in
+`.agent/.aider.conf.yml` (read at aider launch). Every commit is one
+emitted command that stages the step's files and writes the subject and
+the durable record body together — one round-trip, and no step's changes
+are left uncommitted past its boundary.
+
+1. One commit per step, at the step boundary: after the step's
+   SEARCH/REPLACE edits are applied, emit a single command that (a) runs
+   the guard, (b) `git add`s exactly the step's edited files, and (c)
+   commits with the Conventional Commits subject and the record body
+   (Durable Step Records rule 2) in the same command. Never stage
+   unrelated files; never start the next step with this step's changes
+   uncommitted.
+2. Guard before every commit: HEAD is the expected commit and unpushed
+   (no `origin/` decoration in `git --no-pager log -1 --format='%h %d %s'`),
+   and `git --no-pager status --porcelain` lists exactly the step's
+   files. A failed guard means stop and report — never force past it.
+3. A step with no file changes still closes with its record: emit
+   `git commit --allow-empty` with the record as the message body
+   (Durable Step Records rule 3).
+4. Until the session restarts on the new config, aider may still offer
+   to auto-commit — decline those offers; the emitted command is the
+   only commit path.
 
 ## Context Hygiene
 
@@ -476,11 +508,15 @@ command detection never fires and no run offer appears.
 Before asking the user to run any command, first instruct the user to switch
 to `/code` and reply `run command`; only after that reply, emit the command.
 Never emit executable commands while in `/ask` mode or before the gate reply.
-Every emitted command must be aider-runnable: a single line (collapse
-`for`/`while`/`if` and heredocs into one line with `;` separators — aider
-executes replies line-by-line, so a multi-line block runs as broken
-fragments), in a fenced code block tagged with a shell language (for example,
-`bash`), with no prefix such as `/run`. Template blocks that only document a
+Every emitted command must be aider-runnable: a single physical line (collapse
+`for`/`while`/`if` and heredocs into one line with `;` separators, and never
+put literal newlines inside quoted strings such as `git commit -m` bodies —
+use separate single-line `-m "..."` flags per paragraph instead; aider
+executes replies line-by-line, so any line break splits the command into
+broken fragments and can execute body lines as shell commands), in a fenced
+code block tagged with a shell language (for example, `bash`), with no prefix
+such as `/run`. Self-check every emitted command block before sending: zero
+literal newlines inside the command. Template blocks that only document a
 pattern (e.g., the log-redirect pattern above) are not executable requests
 and are exempt.
 
@@ -525,15 +561,22 @@ distinguish running from stuck; the user interrupting it is the failure
 mode this rule prevents. When the question is "which files match", prefer
 name-only output (`grep -rl`) over full-content output.
 
-**SEARCH-block hygiene (hard rule):** Draft every SEARCH/REPLACE edit by
-copying the SEARCH text verbatim from the target file's in-context copy —
-never reconstruct it from memory, a prior session, or a paraphrase — and
-anchor on the minimal unique span that covers the change. If a block fails
-to match, do not adjust it by guesswork: re-request the target file
-(re-loading is cheap and idempotent) and redraft from the fresh copy. Every
-failed edit makes aider emit its rules-bearing error text — the raw material
-for cross-session noise — so match-first drafting is noise reduction at the
-source.
+**SEARCH-block hygiene (hard rule):** Every file creation or edit MUST be
+emitted as a complete SEARCH/REPLACE block (verbatim file path alone on a
+line, quadruple-backtick fence, `<<<<<<< SEARCH`, `=======`,
+`>>>>>>> REPLACE`) — for new files, leave the `SEARCH` section empty
+between `<<<<<<< SEARCH` and `=======`. Never emit bare fenced file
+contents without SEARCH/REPLACE markers: aider ignores them and applies
+nothing. Self-check before sending any reply that creates or edits files:
+every target file block contains all three markers inside quadruple
+backticks. For existing files, copy the `SEARCH` text verbatim from the
+target file's in-context copy — never reconstruct it from memory, a prior
+session, or a paraphrase — and anchor on the minimal unique span that
+covers the change. If a block fails to match, do not adjust it by
+guesswork: re-request the target file (re-loading is cheap and idempotent)
+and redraft from the fresh copy. Every failed edit makes aider emit its
+rules-bearing error text — the raw material for cross-session noise — so
+match-first drafting is noise reduction at the source.
 
 ## Grounded Claims (hard rule)
 

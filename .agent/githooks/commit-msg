@@ -11,7 +11,7 @@
 set -euo pipefail
 
 readonly MAX_SUBJECT_LENGTH=72
-readonly SCOPE_CHARS='[a-z0-9_/-]+'
+readonly SCOPE_CHARS='[A-Za-z0-9_./-]+'
 readonly -a ALLOWED_TYPES=(
   build chore ci docs feat fix perf refactor revert style test
 )
@@ -25,7 +25,7 @@ Git commit-msg hook validating the commit subject line.
 Subject format: type(scope): summary
   - type: one of build, chore, ci, docs, feat, fix, perf, refactor,
     revert, style, test
-  - scope: optional; lowercase letters, digits, '_', '-', '/'
+  - scope: optional; letters (upper or lower case), digits, '_', '-', '.', '/'
   - optional trailing '!' marks a breaking change
   - summary: at least one character, plain text (no double quotes or
     backticks); whole subject at most 72 characters

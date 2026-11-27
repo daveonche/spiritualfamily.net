@@ -1,12 +1,14 @@
 # Applications › Builds › Docker Compose
 
-Source: coollabsio/coolify-docs `content/docs/applications/builds/docker-compose.mdx` @ main `3b7c416`.
+Source: coollabsio/coolify-docs `content/docs/applications/builds/docker-compose.mdx` @ main `4445fa9a`.
 
 ## Two resource paths
 
 - Git repo + **Compose** build pack → Application (branch deploys, webhooks, previews).
 - **Docker Compose Empty** → user-defined Service; no Git source/webhooks/previews; edit via **Edit Compose File**.
 - File located by **Base Directory** + **Docker Compose Location** (relative). Git-based: edit in the repo and reload; rendered **Docker Compose Content** is not the primary copy.
+- Compose runs in **Base Directory**: relative paths in the file (e.g. `build.context: ..`) resolve from it, not from the file's own directory. A subdirectory file triggers a warning; if paths are file-relative, use **Use `<directory>` as base directory** (moves the file's directory into Base Directory, keeps the filename in Location).
+- A service without `restart:` gets `restart: unless-stopped` (Compose's own default is `no`). One-time containers (migrations, setup tasks): set `restart: "no"` on that service.
 
 ## Domains
 
@@ -32,14 +34,14 @@ Source: coollabsio/coolify-docs `content/docs/applications/builds/docker-compose
 - Compose-owned volumes are read-only under **Persistent Storage**; change them in the Compose file.
 - `external: true` volumes keep their declared Docker names.
 - Relative bind sources resolve from the resource directory (`../` supported); paths are validated; managed file paths must stay inside it.
-- Extensions: `is_directory: true` pre-creates a directory; `content: |` pre-creates a file with content. Repo-sourced bind files need **Preserve repository during deployment** (**General > Build pipeline**).
+- Extensions: a bind without these keys is a directory; `is_directory: false` with no `content:` creates an empty file (add content later on **Persistent Storage**); `content: |` pre-creates a file with content. Repo-sourced bind files need **Preserve repository during deployment** (**General > Build pipeline**).
 - Missing file bind source → Docker may create a directory at that path → container fails with `not a directory: unknown`; fix the source and redeploy.
 
 ## Health checks and networking
 
 - Health checks come from the Compose definition/image (Git-based Compose apps have no standard **Healthcheck** page); `exclude_from_hc: true` for one-time containers (e.g. migrations).
 - Coolify creates a resource-specific network; services reach each other by service name + internal port.
-- **Advanced > Docker compose > Predefined network** only to reach other resources on the destination; verify prefixed generated names before using them as hostnames.
+- **Advanced > Docker compose > Predefined network** only to reach other resources on the destination; verify prefixed generated names before using them as hostnames. On a predefined network (or one with `name:`/`external: true`), production and previews share one network: a service name (`db`) resolves to the PRODUCTION container even from a preview — use `${SERVICE_NAME_DB}` as the hostname (`db` in production, `db-pr-<id>` in a preview) to reach the same deployment's service; a preview using another service's bare name logs a warning.
 - Never publish `ports:` unless the service must be reachable on a host interface — it bypasses domain-based proxy routing.
 
 ## Raw mode, labels, build args, commands

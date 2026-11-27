@@ -1,6 +1,6 @@
 # Core › Security › Credentials › Cloud-Init Scripts
 
-Source: coollabsio/coolify-docs `content/docs/core/security/credentials/cloud-init-scripts.mdx` @ main `3b7c416`.
+Source: coollabsio/coolify-docs `content/docs/core/security/credentials/cloud-init-scripts.mdx` @ main `4445fa9a`.
 
 ## Scope
 

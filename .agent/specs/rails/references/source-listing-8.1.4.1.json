@@ -1,0 +1,28 @@
+{
+  "pack": "rails",
+  "upstream_version": "8.1.4.1",
+  "generated_on": "2026-11-27",
+  "upstreams": {
+    "rails": {
+      "repo": "https://github.com/rails/rails",
+      "commit": "621ad9a",
+      "latest_stable_tag": "v8.1.4.1",
+      "guides_path": "guides/source"
+    },
+    "rails_api_base": {
+      "repo": "https://github.com/rootstrap/rails_api_base",
+      "commit": "cf43254",
+      "rails_constraint": "~> 8.1.3",
+      "ruby_version": "4.0.5"
+    }
+  },
+  "distilled_sources": [
+    "tmp/upstream/rails_api_base/CLAUDE.md",
+    "tmp/upstream/rails_api_base/Gemfile",
+    "tmp/upstream/rails_api_base/.ruby-version",
+    "tmp/upstream/rails_api_base/.claude/skills/rails-conventions/SKILL.md",
+    "tmp/upstream/rails_api_base/.claude/skills/rspec-conventions/SKILL.md",
+    "tmp/upstream/rails_api_base/.claude/skills/ruby-conventions/SKILL.md",
+    "tmp/upstream/rails/guides/source/upgrading_ruby_on_rails.md"
+  ]
+}

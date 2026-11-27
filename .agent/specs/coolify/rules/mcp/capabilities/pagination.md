@@ -1,10 +1,10 @@
 # MCP › Capabilities › Pagination
 
-Source: coollabsio/coolify-docs `content/docs/mcp/capabilities/pagination.mdx` @ main `3b7c416`.
+Source: coollabsio/coolify-docs `content/docs/mcp/capabilities/pagination.mdx` @ main `4445fa9a`.
 
 ## Arguments
 
-- List tools accept `page` and `per_page` arguments.
+- Most list tools accept `page` and `per_page` arguments.
 
 | Argument | Default | Maximum |
 | --- | :---: | :---: |
@@ -23,11 +23,12 @@ Source: coollabsio/coolify-docs `content/docs/mcp/capabilities/pagination.mdx` @
     "total": 120,
     "total_pages": 3,
     "next": {
+      "tool": "list_applications",
       "args": { "page": 2, "per_page": 50 }
     }
   }
 }
 ```
 
-- Use the returned `next.args` values rather than assuming page size or total pages.
-- Some tools use narrower input limits for specific filters.
+- Call `next.tool` with the returned `next.args` values rather than assuming page size or total pages; `next.args` also repeats the filters of the first call.
+- Exceptions: `list_unhealthy_resources` defaults to `per_page` `20`; `search_resources` has no pages (use `limit`: default `25`, maximum `50`); these return all results without pages: `list_env_keys`, `list_shared_env_keys`, `list_storages`, `list_resource_tags`, `list_scheduled_tasks`, `list_database_backups`, `list_service_applications`, `list_service_databases`, `list_github_repositories`, `list_github_branches`.

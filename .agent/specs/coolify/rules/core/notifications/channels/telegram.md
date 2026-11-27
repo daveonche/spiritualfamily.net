@@ -1,6 +1,6 @@
 # Core › Notifications › Channels › Telegram
 
-Source: coollabsio/coolify-docs `content/docs/core/notifications/channels/telegram.mdx` @ main `3b7c416`.
+Source: coollabsio/coolify-docs `content/docs/core/notifications/channels/telegram.mdx` @ main `4445fa9a`.
 
 ## Create the bot and destination
 
@@ -40,7 +40,7 @@ For example, the relevant part of a response can look like this:
 - Topic routing: enable the event, then enter that topic's numeric **Topic ID** for it under **Forum topics** > **Save changes**. Leave it empty to send the event to the main chat.
 - **Send test** and confirm it arrives in the configured chat — the general test uses the main chat configuration, not a custom thread ID.
 
-- Custom thread ID limitations: currently apply to deployment success and failure, application and container stopped or restarted events, backup success and failure, scheduled tasks, Docker cleanup, disk usage, server reachability, and server patching. Restart-limit alerts, backup S3 upload warnings, Traefik proxy outdated alerts, and test notifications use the main chat without a custom thread ID.
+- Custom thread ID limitations: each event under **Notification events** can use a custom thread ID; backup S3 upload warnings and missing backup alerts use the thread ID of **Backup failure**. These use the main chat without a custom thread ID: SSH host key changes, "works again" notifications of scheduled jobs, API token alerts, automatic update and other general messages, and test notifications.
 
 ## Troubleshoot Telegram delivery
 

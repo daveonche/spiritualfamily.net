@@ -1,22 +1,45 @@
 # Integrations › Networking › Cloudflare › Tunnels › Server SSH
 
-Source: coollabsio/coolify-docs `content/docs/integrations/networking/cloudflare/tunnels/server-ssh.mdx` @ main `3b7c416`.
+Source: coollabsio/coolify-docs `content/docs/integrations/networking/cloudflare/tunnels/server-ssh.mdx` @ main `4445fa9a`.
 
 ## Purpose
 
 - Connect a remote server to Coolify over SSH through a Cloudflare Tunnel: hides the server IP, allows closing SSH ports, works without a static public IP (manual setup).
 - NOT needed for the server Coolify itself runs on — Coolify already has root access there.
+- These tunnels carry SSH traffic only — application HTTP traffic uses the separate resource tunnel configuration (all-resource rule).
 
-## Automated setup (server has a public IP + active SSH port during setup)
+## Choose the setup method
+
+- **Managed API**: Coolify creates the tunnel, SSH route, DNS record, and connector using a Cloudflare API token.
+- **Existing tunnel**: create the tunnel and route in Cloudflare, then let Coolify install the connector using its tunnel token.
+- **Manual**: install and configure the connector yourself, then mark the setup complete in Coolify.
+
+## Prerequisites (all methods)
 
 1. **Keys & Tokens > Private Keys > New private key** → **Generate ED25519**/**Generate RSA** (saved immediately); name it; copy the **Public key**.
 2. SSH into the remote server: `echo "<public key>" >> ~/.ssh/authorized_keys`.
 3. **Servers > New server > IP address or domain**: name, description, the server's public IP, **Port** (advanced), **User** with root privileges, the private key → **Continue**.
-4. **Validate connection** — Coolify logs in and prepares everything; the server page shows all checks green.
-5. Cloudflare: **Networking > Tunnels > Create tunnel** > Docker option > copy the token (`eyJ...`).
-6. Server page > **Cloudflare Tunnel** > **Automated setup**: enter the **Cloudflare token** + **SSH domain** → **Configure tunnel**; confirm cloudflared shows healthy in Cloudflare.
-7. Tunnel > **Configure** > **Routes** > **Add route** > **Published Application**: subdomain (e.g. `helixa`), domain, path empty, **Service URL** `ssh://localhost:22` (the server's actual SSH port when different).
-8. Coolify automatically rewrites the server IP to the SSH domain; if not, change it manually under the server's **General**.
+4. **Validate connection** — Coolify logs in and prepares everything; the server page shows all checks green. The managed-API and existing-tunnel methods install the connector over this SSH connection — keep direct access available until the tunnel connection is verified.
+
+## Managed API (Coolify creates and manages the tunnel)
+
+1. Create a Cloudflare API token with: **Account > Cloudflare Tunnel > Edit** (the account owning the hostname's zone), plus **Zone > DNS > Edit** and **Zone > Zone > Read** (the zone containing the SSH hostname).
+2. Coolify **Keys & Tokens > Integration Tokens** > add the Cloudflare token, select the **DNS** and **Cloudflare Tunnel** capabilities (selecting the tunnel capability also requires DNS), validate, and save it in the team that owns the server.
+3. Server page > **Cloudflare Tunnel** > select the saved token (or add one from the form) > enter the **SSH hostname** (e.g. `ssh.example.com`, without a protocol; must belong to a zone the token can manage) > **Set up tunnel** > follow the process output.
+4. Coolify creates or reuses its server-specific tunnel, configures the hostname to forward to the server's SSH port, creates the DNS record, and installs the connector; it then uses the SSH hostname for this server connection.
+5. A conflicting DNS record on the hostname → Coolify shows the current value and asks whether to replace it — review the hostname's existing use before confirming **Replace DNS record**.
+6. Validate the connection and confirm the tunnel is healthy before restricting direct SSH access; if token validation or setup fails, check all three provider permissions, the accessible zones, and the server's initial SSH connection.
+
+## Disable a managed tunnel
+
+- Server's **Cloudflare Tunnel** page > **Disable Cloudflare Tunnel** > review the confirmation and enter the requested text. Coolify removes the managed tunnel and the DNS record it created, and restores the previous server IP when saved — otherwise restore the direct address yourself. Ensure direct SSH is reachable before disabling so server management can continue.
+
+## Existing tunnel (Coolify installs the connector)
+
+1. Cloudflare: **Networking > Tunnels > Create tunnel** > Docker option > copy the token (`eyJ...`).
+2. Server page > **Cloudflare Tunnel** > expand **Use an existing tunnel with its tunnel token** > enter the **Tunnel token** + **SSH domain** → **Configure tunnel**; confirm cloudflared shows healthy in Cloudflare.
+3. Tunnel > **Configure** > **Routes** > **Add route** > **Published Application**: subdomain (e.g. `helixa`), domain, path empty, **Service URL** `ssh://localhost:22` (the server's actual SSH port when different).
+4. Coolify automatically rewrites the server IP to the SSH domain; if not, change it manually under the server's **General**.
 
 - The SSH port can be closed on the server afterward.
 

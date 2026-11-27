@@ -1,6 +1,6 @@
 # MCP › Clients › Cursor
 
-Source: coollabsio/coolify-docs `content/docs/mcp/clients/cursor.mdx` @ main `3b7c416`.
+Source: coollabsio/coolify-docs `content/docs/mcp/clients/cursor.mdx` @ main `4445fa9a`.
 
 ## Scope
 
@@ -15,7 +15,7 @@ Source: coollabsio/coolify-docs `content/docs/mcp/clients/cursor.mdx` @ main `3b
 5. Set the Authorization header to `Bearer 67|abcthisisa123dummytoken`.
 6. Save the server and enable it.
 
-- Use a token with `read` for inspection; add `deploy` only when Cursor must run deployment or lifecycle operations.
+- Use a token with `read` for inspection; add `deploy` only when Cursor must run deployment or lifecycle operations, `write` only when it must create or update resources, and `delete` only when it must delete them.
 
 ## Verify the connection
 

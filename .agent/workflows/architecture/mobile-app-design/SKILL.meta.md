@@ -25,7 +25,7 @@ Guides the design and implementation of production-grade cross-platform mobile a
 
 ## Usage Guidelines
 
-- Prerequisite: Project Framework Detection (`.agent/workflows/core/framework-detection/SKILL.md`) and a tech stack document that names a mobile app client consuming the API backend; when a framework is detected, its matching `.agent/specs/<FRAMEWORK>.md`
+- Prerequisite: Project Framework Detection (`.agent/workflows/core/framework-detection/SKILL.md`) and a tech stack document that names a mobile app client consuming the API backend; when a framework is detected, its matching `.agent/specs/<framework>/SKILL.md`
 - Requires:
   - Tech stack document identifying the mobile framework and target platforms
   - Architecture design document (the API backend the app consumes)
@@ -62,8 +62,8 @@ Guides the design and implementation of production-grade cross-platform mobile a
 
 ## Version
 
-- Current Version: 1.0.0
-- Last Updated: 2026-10-05
+- Current Version: 1.1.0
+- Last Updated: 2026-11-27
 - Stability: Experimental
 - Keep metadata synchronized with changes to SKILL.md; update version and date when SKILL.md changes
 

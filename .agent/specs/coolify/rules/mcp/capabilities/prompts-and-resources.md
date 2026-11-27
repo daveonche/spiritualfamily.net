@@ -1,6 +1,6 @@
 # MCP › Capabilities › Prompts and Resources
 
-Source: coollabsio/coolify-docs `content/docs/mcp/capabilities/prompts-and-resources.mdx` @ main `3b7c416`.
+Source: coollabsio/coolify-docs `content/docs/mcp/capabilities/prompts-and-resources.mdx` @ main `4445fa9a`.
 
 ## Resources
 

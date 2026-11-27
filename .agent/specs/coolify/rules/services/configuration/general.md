@@ -1,6 +1,6 @@
 # Services › Configuration › General
 
-Source: coollabsio/coolify-docs `content/docs/services/configuration/general.mdx` @ main `3b7c416`.
+Source: coollabsio/coolify-docs `content/docs/services/configuration/general.mdx` @ main `4445fa9a`.
 
 ## Service Stack tabs
 
@@ -17,12 +17,12 @@ Source: coollabsio/coolify-docs `content/docs/services/configuration/general.mdx
 ## Application component
 
 - **General**: **Name** (human-readable, no Compose rename), **Description**, **Domains** (add the internal port when ≠ 80, e.g. `https://app.example.com:3000` — visitors still use normal HTTPS), **Image** (written to the generated Compose; review the upstream upgrade path first).
-- **Advanced**: **Enable Gzip Compression**, **Strip Prefixes**, **Exclude from service status**, **Drain Logs** (when server log drain is enabled).
+- **Advanced**: **Gzip compression**; **Path prefixes** (**Strip prefixes** or **Keep prefixes**); **Service status** (**Include in status** or **Exclude from status**); **Log drain** (when a log drain is enabled on the server).
 
 ## Database component
 
 - **General**: name, description, image; **Make it publicly available** + **Public Port** (TCP proxy). Keep private by default: expose only for outside clients, restrict via firewall, use engine encryption, never reuse generated credentials across environments.
-- **Advanced/data**: exclude from aggregate status, log drain; **Backups** + **Import Backup** when the engine is supported.
+- **Advanced/data**: exclude from aggregate status, log drain; a **Backups** page when the engine is supported — restore a backup file via **Import backup** on that page (opens in a dialog).
 - Changing a database image tag is NOT an upgrade procedure — create and verify a compatible backup before changing a production image.
 
 ## Classification

@@ -1,6 +1,6 @@
 # Core › Networking › Proxy › Caddy › Basic authentication
 
-Source: coollabsio/coolify-docs `content/docs/core/networking/proxy/caddy/basic-auth.mdx` @ main `3b7c416`.
+Source: coollabsio/coolify-docs `content/docs/core/networking/proxy/caddy/basic-auth.mdx` @ main `4445fa9a`.
 
 ## What it protects
 
@@ -21,6 +21,13 @@ Source: coollabsio/coolify-docs `content/docs/core/networking/proxy/caddy/basic-
 ## Hash rule
 
 - Never place the plaintext password in the label; Caddy expects a supported password hash — `caddy hash-password` generates the correct format.
+
+## Choose password hashing (standard application)
+
+- **General > Security > Authentication** > **Password hashing** (with **HTTP Basic Authentication** enabled): **Algorithm** `bcrypt` (default) or `argon2id` (Caddy 2.11+ only — upgrade Caddy if the option is unavailable); **Cost** for bcrypt `10` default, `4`–`14`; **Memory** for Argon2id `65536` KiB default (API range `8192`–`262144` KiB, dashboard presets offered); **Iterations** for Argon2id `4` default, `1`–`12`.
+- When Coolify also generates Traefik labels, those labels use bcrypt even if Caddy uses Argon2id.
+- Higher costs use more server CPU or memory on every credential check — change deliberately, save, redeploy, and verify authentication and request performance. Compose applications and services still require manually configured authentication labels.
+- API fields: `http_basic_auth_hash_algorithm`, `http_basic_auth_bcrypt_cost`, `http_basic_auth_argon2id_memory_cost`, `http_basic_auth_argon2id_time_cost` (memory in KiB).
 
 ## Troubleshoot
 

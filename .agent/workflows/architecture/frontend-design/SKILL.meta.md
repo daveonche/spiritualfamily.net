@@ -25,7 +25,7 @@ Guides the design and implementation of distinctive, production-grade frontend i
 
 ## Usage Guidelines
 
-- Prerequisite: Project Framework Detection (`.agent/workflows/core/framework-detection/SKILL.md`) and, when a framework is detected, its matching `.agent/specs/<FRAMEWORK>.md`
+- Prerequisite: Project Framework Detection (`.agent/workflows/core/framework-detection/SKILL.md`), `.agent/specs/modern-web-guidance/SKILL.md`, and when a framework is detected, its matching `.agent/specs/<FRAMEWORK>.md`
 - Requires:
   - User-provided frontend requirements (component, page, dashboard, or application)
   - Branding values confirmed by the user: `[BRAND_NAME]` and `[BRAND_URL]` (plus `[BRAND_INITIALS]` when a monogram pattern is chosen)
@@ -59,8 +59,8 @@ Guides the design and implementation of distinctive, production-grade frontend i
 
 ## Version
 
-- Current Version: 1.0.0
-- Last Updated: 2026-10-04
+- Current Version: 1.1.0
+- Last Updated: 2026-11-27
 - Stability: Experimental
 - Keep metadata synchronized with changes to SKILL.md; update version and date when SKILL.md changes
 

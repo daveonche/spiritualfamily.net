@@ -12,8 +12,19 @@ onto the rule file listed here.
 | [Dockerfile reference](https://docs.docker.com/reference/dockerfile/) | `rules/dockerfile-*.md` |
 | [Compose file reference](https://docs.docker.com/reference/compose-file.md) and its sub-pages (version-and-name, services, networks, volumes, configs, secrets) | `rules/compose-*.md` |
 | [docker-expert SKILL.md](https://github.com/davila7/claude-code-templates/blob/main/cli-tool/components/skills/development/docker-expert/SKILL.md) | persona (`SKILL.md` Role), `references/diagnostics-playbook.md`, `rules/dockerfile-secrets.md` |
+| [docker/skills `v0.3.1`](https://github.com/docker/skills/tree/v0.3.1) (`8afc2c6ef4e0ec2ea8e4ba024d0b884ea930b926`) | `rules/docker-*.md`, `references/source-listing-0.3.1.json` |
 
 ## Migration record
+
+- 2026-11-27: Added machine-readable provenance manifest
+  `references/source-listing-0.3.1.json` pinned to `docker/skills`
+  release `v0.3.1` (`8afc2c6ef4e0ec2ea8e4ba024d0b884ea930b926`) and
+  distilled all 11 skills in `v0.3.1` into `rules/docker-*.md`
+  (foundations, build strategies, compose patterns, destructive
+  guardrails, sandboxes lifecycle/network/env/kits, and Docker Agent
+  config/run/deploy). Added freshness-check step to `SKILL.md`. Note:
+  `docker-docs` was added upstream after `v0.3.1` and will be picked up
+  on the next release tag.
 
 - 2026-10-07: Pack created. `rules/dockerfile-*` migrated from the
   former `.agent/specs/references/docker-best-practices.md`;

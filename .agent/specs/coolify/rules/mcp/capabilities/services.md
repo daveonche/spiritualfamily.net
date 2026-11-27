@@ -1,6 +1,6 @@
 # MCP › Capabilities › Services
 
-Source: coollabsio/coolify-docs `content/docs/mcp/capabilities/services.mdx` @ main `3b7c416`.
+Source: coollabsio/coolify-docs `content/docs/mcp/capabilities/services.mdx` @ main `4445fa9a`.
 
 ## Tools
 
@@ -16,3 +16,13 @@ Source: coollabsio/coolify-docs `content/docs/mcp/capabilities/services.mdx` @ m
 ## Usage
 
 - Use `get_logs` with the appropriate child resource when a service has multiple containers.
+
+## Create and manage services
+
+| Tool | Actions |
+| --- | --- |
+| `list_service_templates` | List the one-click service templates (`read`). |
+| `create_service` | `template`, `compose` (`write`). |
+| `manage_service` | `update`, `update_application`, `update_database` (`write`); `clone` and `move` (`write`, confirm); `import_database` (`write` and `deploy`, confirm); `delete` (`delete`, confirm). |
+
+- Actions marked **confirm** need `confirm=true` — ask the user before your client sends it.

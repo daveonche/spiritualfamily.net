@@ -38,17 +38,17 @@ ENV PUPPETEER_SKIP_DOWNLOAD=true \
 # ---- Layer A: system dependencies and Chromium ------------------------------
 # Biggest and most stable payload: keep it first so its cache survives all
 # later layer churn. alsa-utils is kept for ALSA (/dev/snd) audio support.
-RUN --mount=type=cache,target=/var/cache/apt \
-    --mount=type=cache,target=/var/lib/apt \
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,target=/var/lib/apt,sharing=locked \
     apt-get update && \
     apt-get install -y --no-install-recommends \
+        alsa-utils \
         ca-certificates \
+        chromium \
+        cmark-gfm \
         curl \
         gnupg \
         libpulse0 \
-        alsa-utils \
-        chromium \
-        cmark-gfm \
         openssh-client
 
 # ---- Layer B: pre-bake the Python embedding model ---------------------------
@@ -65,21 +65,24 @@ RUN python3 -c "from sentence_transformers import SentenceTransformer; \
 # build`, which delegates to buildx) inside the container for debugging
 # against the host daemon (socket mounted at runtime). Both third-party repos
 # are added first, then a single apt-get update + install sweep.
-RUN --mount=type=cache,target=/var/cache/apt \
-    --mount=type=cache,target=/var/lib/apt \
-    install -m 0755 -d /etc/apt/keyrings && \
-    curl -fsSL https://download.docker.com/linux/debian/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg && \
-    chmod a+r /etc/apt/keyrings/docker.gpg && \
-    echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/debian bookworm stable" > /etc/apt/sources.list.d/docker.list && \
-    curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | gpg --dearmor -o /etc/apt/keyrings/nodesource.gpg && \
-    chmod a+r /etc/apt/keyrings/nodesource.gpg && \
-    echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_22.x nodistro main" > /etc/apt/sources.list.d/nodesource.list && \
-    apt-get update && \
-    apt-get install -y --no-install-recommends \
-        docker-ce-cli \
-        docker-buildx-plugin \
-        docker-compose-plugin \
-        nodejs
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,target=/var/lib/apt,sharing=locked \
+    <<'EOF'
+set -eu
+install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/debian/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+chmod a+r /etc/apt/keyrings/docker.gpg
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/debian bookworm stable" > /etc/apt/sources.list.d/docker.list
+curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | gpg --dearmor -o /etc/apt/keyrings/nodesource.gpg
+chmod a+r /etc/apt/keyrings/nodesource.gpg
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_22.x nodistro main" > /etc/apt/sources.list.d/nodesource.list
+apt-get update
+apt-get install -y --no-install-recommends \
+    docker-buildx-plugin \
+    docker-ce-cli \
+    docker-compose-plugin \
+    nodejs
+EOF
 
 # ---- Layer D: global npm utilities (most volatile layer) --------------------
 # npm cache mount avoids re-downloading tarballs when this layer changes.
@@ -107,19 +110,23 @@ ARG SHELLCHECK_VERSION=v0.10.0
 ARG SHELLCHECK_SHA256_X86_64=6c881ab0698e4e6ea235245f22832860544f17ba386442fe7e9d629f8cbedf87
 ARG SHELLCHECK_SHA256_AARCH64=324a7e89de8fa2aed0d0c28f3dab59cf84c6d74264022c00c22af665ed1a09bb
 ARG SHELLCHECK_SHA256_ARMV6HF=1c89cb51e1412b580d7ba8aac240251ffb0b829788f83d2daa4a82da42d275e4
-RUN --mount=type=cache,target=/var/cache/apt \
-    --mount=type=cache,target=/var/lib/apt \
-    { command -v xz >/dev/null 2>&1 || { apt-get update && apt-get install -y --no-install-recommends xz-utils; }; } && \
-    case "${TARGETARCH}" in \
-        arm64) SC_ARCH=aarch64 ; SC_SHA256="${SHELLCHECK_SHA256_AARCH64}" ;; \
-        arm) SC_ARCH=armv6hf ; SC_SHA256="${SHELLCHECK_SHA256_ARMV6HF}" ;; \
-        *) SC_ARCH=x86_64 ; SC_SHA256="${SHELLCHECK_SHA256_X86_64}" ;; \
-    esac && \
-    curl -fsSL "https://github.com/koalaman/shellcheck/releases/download/${SHELLCHECK_VERSION}/shellcheck-${SHELLCHECK_VERSION}.linux.${SC_ARCH}.tar.xz" -o /tmp/shellcheck.tar.xz && \
-    echo "${SC_SHA256}  /tmp/shellcheck.tar.xz" | sha256sum -c - && \
-    tar -xJf /tmp/shellcheck.tar.xz -C /tmp && \
-    install -m 0755 "/tmp/shellcheck-${SHELLCHECK_VERSION}/shellcheck" /usr/local/bin/shellcheck && \
-    rm -rf "/tmp/shellcheck-${SHELLCHECK_VERSION}" /tmp/shellcheck.tar.xz
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,target=/var/lib/apt,sharing=locked \
+    <<'EOF'
+set -eu
+command -v xz >/dev/null 2>&1 || { apt-get update && apt-get install -y --no-install-recommends xz-utils; }
+case "${TARGETARCH}" in
+    amd64) SC_ARCH=x86_64 ; SC_SHA256="${SHELLCHECK_SHA256_X86_64}" ;;
+    arm64) SC_ARCH=aarch64 ; SC_SHA256="${SHELLCHECK_SHA256_AARCH64}" ;;
+    arm) SC_ARCH=armv6hf ; SC_SHA256="${SHELLCHECK_SHA256_ARMV6HF}" ;;
+    *) echo "Unsupported TARGETARCH for shellcheck: ${TARGETARCH}" >&2; exit 1 ;;
+esac
+curl -fsSL --retry 3 --retry-all-errors --retry-delay 2 "https://github.com/koalaman/shellcheck/releases/download/${SHELLCHECK_VERSION}/shellcheck-${SHELLCHECK_VERSION}.linux.${SC_ARCH}.tar.xz" -o /tmp/shellcheck.tar.xz
+echo "${SC_SHA256}  /tmp/shellcheck.tar.xz" | sha256sum -c -
+tar -xJf /tmp/shellcheck.tar.xz -C /tmp
+install -m 0755 "/tmp/shellcheck-${SHELLCHECK_VERSION}/shellcheck" /usr/local/bin/shellcheck
+rm -rf "/tmp/shellcheck-${SHELLCHECK_VERSION}" /tmp/shellcheck.tar.xz
+EOF
 
 # ---- Layer D2b: actionlint (GitHub Actions workflow linter) -----------------
 # Version-pinned and checksum-gated, same pattern as ShellCheck above. To
@@ -129,17 +136,21 @@ ARG ACTIONLINT_VERSION=1.7.12
 ARG ACTIONLINT_SHA256_AMD64=8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
 ARG ACTIONLINT_SHA256_ARM64=325e971b6ba9bfa504672e29be93c24981eeb1c07576d730e9f7c8805afff0c6
 ARG ACTIONLINT_SHA256_ARMV6=ae4a0a5227578e66f5d00ee02788d5c64fdae1fa6484ab88ceaeee9359c28fa4
-RUN case "${TARGETARCH}" in \
-        arm64) AL_ARCH=arm64 ; AL_SHA256="${ACTIONLINT_SHA256_ARM64}" ;; \
-        arm) AL_ARCH=armv6 ; AL_SHA256="${ACTIONLINT_SHA256_ARMV6}" ;; \
-        *) AL_ARCH=amd64 ; AL_SHA256="${ACTIONLINT_SHA256_AMD64}" ;; \
-    esac && \
-    curl -fsSL "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_${AL_ARCH}.tar.gz" -o /tmp/actionlint.tar.gz && \
-    echo "${AL_SHA256}  /tmp/actionlint.tar.gz" | sha256sum -c - && \
-    mkdir -p /tmp/actionlint && \
-    tar -xzf /tmp/actionlint.tar.gz -C /tmp/actionlint && \
-    install -m 0755 /tmp/actionlint/actionlint /usr/local/bin/actionlint && \
-    rm -rf /tmp/actionlint /tmp/actionlint.tar.gz
+RUN <<'EOF'
+set -eu
+case "${TARGETARCH}" in
+    amd64) AL_ARCH=amd64 ; AL_SHA256="${ACTIONLINT_SHA256_AMD64}" ;;
+    arm64) AL_ARCH=arm64 ; AL_SHA256="${ACTIONLINT_SHA256_ARM64}" ;;
+    arm) AL_ARCH=armv6 ; AL_SHA256="${ACTIONLINT_SHA256_ARMV6}" ;;
+    *) echo "Unsupported TARGETARCH for actionlint: ${TARGETARCH}" >&2; exit 1 ;;
+esac
+curl -fsSL --retry 3 --retry-all-errors --retry-delay 2 "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_${AL_ARCH}.tar.gz" -o /tmp/actionlint.tar.gz
+echo "${AL_SHA256}  /tmp/actionlint.tar.gz" | sha256sum -c -
+mkdir -p /tmp/actionlint
+tar -xzf /tmp/actionlint.tar.gz -C /tmp/actionlint
+install -m 0755 /tmp/actionlint/actionlint /usr/local/bin/actionlint
+rm -rf /tmp/actionlint /tmp/actionlint.tar.gz
+EOF
 
 # ---- Layer D2c: GitHub CLI (gh) ---------------------------------------------
 # Version-pinned and checksum-gated, same pattern as ShellCheck/actionlint
@@ -153,16 +164,20 @@ ARG GH_VERSION=2.63.2
 ARG GH_SHA256_AMD64=912fdb1ca29cb005fb746fc5d2b787a289078923a29d0f9ec19a0b00272ded00
 ARG GH_SHA256_ARM64=0f31e2a8549c64b5c1679f0b99ce5e0dac7c91da9e86f6246adb8805b0f0b4bb
 ARG GH_SHA256_ARMV6=483c64a4502a56eee1be592e50e6a6ae41663a2f0471c2187dc550c6a3f63696
-RUN case "${TARGETARCH}" in \
-        arm64) GH_ARCH=arm64 ; GH_SHA256="${GH_SHA256_ARM64}" ;; \
-        arm) GH_ARCH=armv6 ; GH_SHA256="${GH_SHA256_ARMV6}" ;; \
-        *) GH_ARCH=amd64 ; GH_SHA256="${GH_SHA256_AMD64}" ;; \
-    esac && \
-    curl -fsSL "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_${GH_ARCH}.tar.gz" -o /tmp/gh.tar.gz && \
-    echo "${GH_SHA256}  /tmp/gh.tar.gz" | sha256sum -c - && \
-    tar -xzf /tmp/gh.tar.gz -C /tmp && \
-    install -m 0755 "/tmp/gh_${GH_VERSION}_linux_${GH_ARCH}/bin/gh" /usr/local/bin/gh && \
-    rm -rf "/tmp/gh_${GH_VERSION}_linux_${GH_ARCH}" /tmp/gh.tar.gz
+RUN <<'EOF'
+set -eu
+case "${TARGETARCH}" in
+    amd64) GH_ARCH=amd64 ; GH_SHA256="${GH_SHA256_AMD64}" ;;
+    arm64) GH_ARCH=arm64 ; GH_SHA256="${GH_SHA256_ARM64}" ;;
+    arm) GH_ARCH=armv6 ; GH_SHA256="${GH_SHA256_ARMV6}" ;;
+    *) echo "Unsupported TARGETARCH for gh: ${TARGETARCH}" >&2; exit 1 ;;
+esac
+curl -fsSL --retry 3 --retry-all-errors --retry-delay 2 "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_${GH_ARCH}.tar.gz" -o /tmp/gh.tar.gz
+echo "${GH_SHA256}  /tmp/gh.tar.gz" | sha256sum -c -
+tar -xzf /tmp/gh.tar.gz -C /tmp
+install -m 0755 "/tmp/gh_${GH_VERSION}_linux_${GH_ARCH}/bin/gh" /usr/local/bin/gh
+rm -rf "/tmp/gh_${GH_VERSION}_linux_${GH_ARCH}" /tmp/gh.tar.gz
+EOF
 
 # ---- Layer D3: pytest testing dependency (pip) ------------------------------
 # pytest pinned to match .agent/pyproject.toml (8.3.5) so the container's
@@ -182,6 +197,45 @@ RUN --mount=type=cache,target=/root/.cache/pip \
 # (fail-closed): a base-image change here must be reviewed, not skipped.
 RUN mv /venv/bin/httpx /venv/bin/py-httpx
 
+# ---- Layer D5: Playwright testing toolchain (npm) ---------------------------
+# Shared browser-testing runner for the $testing-component-test /
+# $testing-e2e-test workflows, pre-provisioned per the recorded scope
+# decision (docs/tech_stack.md, "Testing Tooling Pre-Provisioning
+# Decision"). Reuses the already-baked Node.js 22.x (Layer C) and the
+# system Chromium (Layer A, /usr/bin/chromium) — no new base image, no
+# bundled-browser download. The skip flag is scoped to this install step
+# (inline, not ENV) so runtime behavior is unchanged; test launches target
+# the system Chromium via Playwright's executablePath launch option.
+# Exact-pinned (no caret), mirroring Layer D's mermaid-cli pattern. To
+# upgrade: bump the pin and re-record it in docs/tech_stack.md.
+RUN --mount=type=cache,target=/root/.npm \
+    PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 \
+    npm install -g --no-audit --no-fund \
+        @playwright/test@1.65.1
+
+# ---- Layer D6: de-shadow playwright (venv console-script rename) ------------
+# The base image's aider venv ships /venv/bin/playwright — the Python
+# playwright CLI from aider's dependency tree (verified 2026-11-19: it
+# reported Version 1.58.0 and `which -a playwright` listed no other entry).
+# /venv/bin precedes /usr/bin on PATH (npm's global prefix is /usr, so the
+# Layer D5 CLI lands in /usr/bin), so the venv CLI would shadow the pinned
+# npm 1.65.1 CLI exactly as the venv httpx CLI shadowed the pd binary
+# (Layer D4). Renaming to py-playwright lets the npm CLI resolve while
+# keeping the Python CLI reachable; aider only imports the playwright
+# library, never its CLI. A missing script fails the build deliberately
+# (fail-closed): a base-image change here must be reviewed, not skipped.
+RUN mv /venv/bin/playwright /venv/bin/py-playwright
+
+# ---- Layer D7: Retire.js (npm, pentest toolkit) ------------------------------
+# Vulnerable-JavaScript-library detection for the $code-pentest workflow's
+# source-assisted depth: no baked substitute exists (semgrep/bandit scan
+# source, not the JS a target actually serves). Exact-pinned like Layer D;
+# upgrades are manual. To upgrade: bump the pin and re-record it in
+# docs/tech_stack.md.
+RUN --mount=type=cache,target=/root/.npm \
+    npm install -g --no-audit --no-fund \
+        retire@6.1.1
+
 # ---- Layer F: pentest toolkit (apt) -----------------------------------------
 # Tools for the $code-pentest workflow (.agent/workflows/code/pentest/;
 # methodology vendored from Strix — see .agent/specs/pentest/). nmap stays
@@ -189,8 +243,8 @@ RUN mv /venv/bin/httpx /venv/bin/py-httpx
 # vs. nmap.org is accepted (docs/tech_stack.md). sqlmap moved to Layer H
 # (PyPI pin tracks current stable). unzip and libcap2-bin support Layer G
 # (asset extraction, setcap for naabu raw sockets).
-RUN --mount=type=cache,target=/var/cache/apt \
-    --mount=type=cache,target=/var/lib/apt \
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,target=/var/lib/apt,sharing=locked \
     apt-get update && \
     apt-get install -y --no-install-recommends \
         libcap2-bin \
@@ -198,50 +252,152 @@ RUN --mount=type=cache,target=/var/cache/apt \
         unzip
 
 # ---- Layer G: pentest toolkit (Go tools as pinned release binaries) ---------
-# VERIFY-THEN-BUILD: confirm each version against the repo's latest release
-# before the first build (a wrong version 404s — fail-closed). Every asset is
-# verified against the release's checksums.txt before extraction. Stronger
-# alternative (match the ShellCheck pattern): replace the checksums.txt check
-# with per-arch SHA256 ARGs computed via `sha256sum <downloaded asset>`.
-RUN set -eu; \
-    pd_install() { \
-        tool="$1"; version="$2"; repo="$3"; \
-        case "$(uname -m)" in \
-            x86_64) arch=amd64 ;; \
-            aarch64|arm64) arch=arm64 ;; \
-            *) echo "Unsupported architecture: $(uname -m)" >&2; exit 1 ;; \
-        esac; \
-        asset="${tool}_${version}_linux_${arch}.zip"; \
-        curl -fsSL -o "/tmp/${asset}" \
-            "https://github.com/${repo}/releases/download/v${version}/${asset}"; \
-        curl -fsSL -o /tmp/pd-checksums.txt \
-            "https://github.com/${repo}/releases/download/v${version}/checksums.txt"; \
-        grep "  ${asset}\$" /tmp/pd-checksums.txt | (cd /tmp && sha256sum -c -); \
-        unzip -p "/tmp/${asset}" "${tool}" > "/usr/local/bin/${tool}"; \
-        chmod 0755 "/usr/local/bin/${tool}"; \
-        rm -f "/tmp/${asset}" /tmp/pd-checksums.txt; \
-    }; \
-    pd_install nuclei    3.11.1 projectdiscovery/nuclei && \
-    pd_install httpx     1.12.0 projectdiscovery/httpx && \
-    pd_install subfinder 2.17.0 projectdiscovery/subfinder && \
-    pd_install katana    1.8.0 projectdiscovery/katana && \
-    pd_install naabu     2.6.1 projectdiscovery/naabu && \
-    setcap cap_net_raw+eip /usr/local/bin/naabu
+# Version-pinned and checksum-gated per arch (ShellCheck pattern): each zip's
+# SHA256 is pinned in ARGs and verified BEFORE extraction. Downloads retry
+# transient truncation (curl exit 18 is not in curl's default --retry set).
+# To upgrade: bump
+# the tool's version and both SHA256 ARGs together (from the release's
+# <tool>_<version>_checksums.txt or by hashing the release zips).
+ARG NUCLEI_VERSION=3.11.1
+ARG NUCLEI_SHA256_AMD64=ea63d4ae232808cd7c6bc00d0142428e231fab59dae01042246097d195835ab6
+ARG NUCLEI_SHA256_ARM64=8044e3d9768ba0a744b2872c1a87e813006f013da97ca9f50f7661a4203bec07
+ARG HTTPX_VERSION=1.12.0
+ARG HTTPX_SHA256_AMD64=9d8439e8b6c9aa7d1e2314817a392e00d5178da3af5652f7475f88868f418f76
+ARG HTTPX_SHA256_ARM64=fd7b123c1dfbc3d69f19f524e4eebcd6ec06b9a6cbd56813c76f11645197331e
+ARG SUBFINDER_VERSION=2.17.0
+ARG SUBFINDER_SHA256_AMD64=a39c3e5c7a26ef3c430915c4d6cbf7716a00f26769a75e9405aba796142eba37
+ARG SUBFINDER_SHA256_ARM64=24913d49dddc1d3a5e99a4a7580da5be980959b9415b96f52c4f7f4124392190
+ARG KATANA_VERSION=1.8.0
+ARG KATANA_SHA256_AMD64=cb027ae99d0757061b70c07a15c7a80f62c5a535ab52c4a329f80c4b0a7309d2
+ARG KATANA_SHA256_ARM64=80e269210727a855511ffac8dfb01297b2344742acec71a35e8ba4a67a90f0f2
+ARG NAABU_VERSION=2.6.1
+ARG NAABU_SHA256_AMD64=018c4c9884dea971eda860435ede3021d1150732f34cfd245498c6726d8cab90
+ARG NAABU_SHA256_ARM64=3adc2bb2395c3efff89623499b20eea66ef54924c485d3ae86762393a31736ea
+RUN <<'EOF'
+set -eu
+pd_install() {
+    tool="$1"; version="$2"; repo="$3"; sha_amd64="$4"; sha_arm64="$5"
+    case "$(uname -m)" in
+        x86_64) arch=amd64; sha="$sha_amd64" ;;
+        aarch64|arm64) arch=arm64; sha="$sha_arm64" ;;
+        *) echo "Unsupported architecture: $(uname -m)" >&2; exit 1 ;;
+    esac
+    asset="${tool}_${version}_linux_${arch}.zip"
+    curl -fsSL --retry 3 --retry-all-errors --retry-delay 2 -o "/tmp/${asset}" \
+        "https://github.com/${repo}/releases/download/v${version}/${asset}"
+    echo "${sha}  /tmp/${asset}" | sha256sum -c -
+    unzip -p "/tmp/${asset}" "${tool}" > "/usr/local/bin/${tool}"
+    chmod 0755 "/usr/local/bin/${tool}"
+    rm -f "/tmp/${asset}"
+}
+pd_install nuclei    "${NUCLEI_VERSION}"    projectdiscovery/nuclei    "${NUCLEI_SHA256_AMD64}"    "${NUCLEI_SHA256_ARM64}"
+pd_install httpx     "${HTTPX_VERSION}"     projectdiscovery/httpx     "${HTTPX_SHA256_AMD64}"     "${HTTPX_SHA256_ARM64}"
+pd_install subfinder "${SUBFINDER_VERSION}" projectdiscovery/subfinder "${SUBFINDER_SHA256_AMD64}" "${SUBFINDER_SHA256_ARM64}"
+pd_install katana    "${KATANA_VERSION}"    projectdiscovery/katana    "${KATANA_SHA256_AMD64}"    "${KATANA_SHA256_ARM64}"
+pd_install naabu     "${NAABU_VERSION}"     projectdiscovery/naabu     "${NAABU_SHA256_AMD64}"     "${NAABU_SHA256_ARM64}"
+setcap cap_net_raw+eip /usr/local/bin/naabu
+EOF
+
+# ---- Layer G2: pentest toolkit (non-pd Go release binaries) ------------------
+# Version-pinned and checksum-gated per arch (ShellCheck pattern): each
+# tarball's SHA256 is pinned in ARGs and verified BEFORE extraction. The
+# binary is installed from the archive root; an unexpected layout fails the
+# build (fail-closed). To upgrade: bump the version and both SHA256 ARGs
+# together from the release's <tool>_<version>_checksums.txt.
+ARG FFUF_VERSION=2.3.0
+ARG FFUF_SHA256_AMD64=b2a3c725fcb9da175159682f54d6e9149f2905b00d84d155e7efc5d599975ceb
+ARG FFUF_SHA256_ARM64=e2d712615d53da797ee929006e41f2df5a7960a5353133db9c150ddaa22ae4e8
+ARG GITLEAKS_VERSION=8.30.1
+ARG GITLEAKS_SHA256_X64=551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+ARG GITLEAKS_SHA256_ARM64=e4a487ee7ccd7d3a7f7ec08657610aa3606637dab924210b3aee62570fb4b080
+RUN <<'EOF'
+set -eu
+gh_install() {
+    tool="$1"; version="$2"; repo="$3"; amd64="$4"; arm64="$5"; ext="$6"; sha_amd64="$7"; sha_arm64="$8"
+    case "$(uname -m)" in
+        x86_64) arch="$amd64"; sha="$sha_amd64" ;;
+        aarch64|arm64) arch="$arm64"; sha="$sha_arm64" ;;
+        *) echo "Unsupported architecture: $(uname -m)" >&2; exit 1 ;;
+    esac
+    asset="${tool}_${version}_linux_${arch}.${ext}"
+    curl -fsSL --retry 3 --retry-all-errors --retry-delay 2 -o "/tmp/${asset}" \
+        "https://github.com/${repo}/releases/download/v${version}/${asset}"
+    echo "${sha}  /tmp/${asset}" | sha256sum -c -
+    mkdir -p "/tmp/${tool}-extract"
+    tar -xzf "/tmp/${asset}" -C "/tmp/${tool}-extract"
+    install -m 0755 "/tmp/${tool}-extract/${tool}" "/usr/local/bin/${tool}"
+    rm -rf "/tmp/${tool}-extract" "/tmp/${asset}"
+}
+gh_install ffuf "${FFUF_VERSION}" ffuf/ffuf amd64 arm64 tar.gz "${FFUF_SHA256_AMD64}" "${FFUF_SHA256_ARM64}"
+gh_install gitleaks "${GITLEAKS_VERSION}" gitleaks/gitleaks x64 arm64 tar.gz "${GITLEAKS_SHA256_X64}" "${GITLEAKS_SHA256_ARM64}"
+EOF
+
+# ---- Layer G3: ast-grep (structural source search, pentest toolkit) ---------
+# Version-pinned and checksum-gated, ShellCheck pattern (Layer D2): ast-grep
+# publishes no checksums.txt, so the per-arch SHA256 ARGs are pinned directly
+# (verified by sha256sum on the downloaded 0.51.3 release zips; recorded in
+# docs/tech_stack.md). The release tag carries no `v` prefix. The zip also
+# ships `sg` (ast-grep's alternate CLI): deliberately NOT installed —
+# Debian's own `sg` (setgid execution, passwd package) lives in /usr/bin and
+# /usr/local/bin precedes it on PATH, the same shadowing class as the venv
+# httpx/playwright CLIs (Layers D4/D6). To upgrade: bump ASTGREP_VERSION and
+# both SHA256 ARGs together (re-hash the release zips).
+ARG ASTGREP_VERSION=0.51.3
+ARG ASTGREP_SHA256_X86_64=22803eb0c5bf83164fb7fd76d4721d355ecf0c8466ef47342c1ec7d80897ca47
+ARG ASTGREP_SHA256_AARCH64=5b44fd68e78744934b359b07badce347d4197ed50b341d50f1f99d056ecedb08
+RUN <<'EOF'
+set -eu
+case "${TARGETARCH}" in
+    amd64) AG_ARCH=x86_64 ; AG_SHA256="${ASTGREP_SHA256_X86_64}" ;;
+    arm64) AG_ARCH=aarch64 ; AG_SHA256="${ASTGREP_SHA256_AARCH64}" ;;
+    *) echo "Unsupported TARGETARCH for ast-grep: ${TARGETARCH}" >&2; exit 1 ;;
+esac
+curl -fsSL --retry 3 --retry-all-errors --retry-delay 2 "https://github.com/ast-grep/ast-grep/releases/download/${ASTGREP_VERSION}/app-${AG_ARCH}-unknown-linux-gnu.zip" -o /tmp/ast-grep.zip
+echo "${AG_SHA256}  /tmp/ast-grep.zip" | sha256sum -c -
+unzip -p /tmp/ast-grep.zip ast-grep > /usr/local/bin/ast-grep
+chmod 0755 /usr/local/bin/ast-grep
+rm -f /tmp/ast-grep.zip
+EOF
 
 # ---- Layer H: pentest toolkit (Python tools, isolated venv) ------------------
 # Isolated from the aider /venv on purpose: semgrep pulls a large dependency
 # tree that must never resolve against aider's own pins. sqlmap lives here
 # too: the PyPI package tracks current stable releases, unlike the
-# bookworm-frozen apt package it replaces. VERIFY-THEN-BUILD: confirm the
+# bookworm-frozen apt package it replaces. arjun, dirsearch, and wafw00f
+# join on the same grounds; their PyPI provenance was confirmed via each
+# project's Homepage URL before pinning. VERIFY-THEN-BUILD: confirm the
 # pinned versions on PyPI first.
-RUN python3 -m venv /opt/pentest-venv && \
-    /opt/pentest-venv/bin/pip install --no-cache-dir \
-        semgrep==1.182.1 \
+#
+# PIP_DISABLE_PIP_VERSION_CHECK=1 (incident 2026-11-22): the first
+# expansion rebuild died in this layer with an unhandled
+# json.JSONDecodeError (empty response at char 0) inside pip; the
+# launcher log keeps only the last three traceback lines, so the frames
+# are unrecorded. The version self-check fetches and json-parses a PyPI
+# endpoint, so disabling it removes that network JSON fetch from this
+# pip run — and the build gains determinism either way (no "newer pip
+# available" noise against the pinned toolchain). Scoped inline (not
+# ENV) like Layer D5's skip flag: runtime pip behavior is unchanged.
+# Follow-up (2026-11-22): the pip cache mount (Layer D3's pattern)
+# replaces --no-cache-dir, so an interrupted or failed attempt keeps
+# its downloaded wheels and the retry reuses them instead of
+# re-fetching the whole tree — Layer H is the longest network step in
+# this image (first attempt: ~5.5 h in-step before dying on the empty
+# response).
+RUN --mount=type=cache,target=/root/.cache/pip \
+    python3 -m venv /opt/pentest-venv && \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 /opt/pentest-venv/bin/pip install \
+        arjun==2.2.7 \
         bandit==1.9.4 \
-        sqlmap==1.10.10 && \
-    ln -sf /opt/pentest-venv/bin/semgrep /usr/local/bin/semgrep && \
+        dirsearch==0.5.0 \
+        semgrep==1.182.1 \
+        sqlmap==1.10.10 \
+        wafw00f==2.4.2 && \
+    ln -sf /opt/pentest-venv/bin/arjun /usr/local/bin/arjun && \
     ln -sf /opt/pentest-venv/bin/bandit /usr/local/bin/bandit && \
+    ln -sf /opt/pentest-venv/bin/dirsearch /usr/local/bin/dirsearch && \
+    ln -sf /opt/pentest-venv/bin/semgrep /usr/local/bin/semgrep && \
     ln -sf /opt/pentest-venv/bin/sqlmap /usr/local/bin/sqlmap && \
+    ln -sf /opt/pentest-venv/bin/wafw00f /usr/local/bin/wafw00f && \
     chmod -R a+rX /opt/pentest-venv
 
 # ---- Layer I: self-identify the edit-format prompt rules --------------------
@@ -254,7 +410,7 @@ RUN python3 -m venv /opt/pentest-venv && \
 # a task. Fail-closed: the build breaks if the anchor is missing from
 # editblock_prompts.py (upstream reword), so the patch is never silently
 # skipped. Takes effect on the next image rebuild (./.agent/start.sh).
-COPY <<'PYEOF' /tmp/patch_prompt_headers.py
+RUN python3 - <<'PYEOF'
 from pathlib import Path
 import sys
 
@@ -285,7 +441,6 @@ if not results.get("editblock_prompts.py"):
         " the rules; review this patch layer"
     )
 PYEOF
-RUN python3 /tmp/patch_prompt_headers.py && rm -f /tmp/patch_prompt_headers.py
 
 # ---- Layer E: runtime configuration ----------------------------------------
 # Sticky bit (1777) instead of 777: /home stays writable as a shared scratch

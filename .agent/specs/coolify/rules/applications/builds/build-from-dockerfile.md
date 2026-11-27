@@ -1,6 +1,6 @@
 # Applications › Builds › Dockerfile
 
-Source: coollabsio/coolify-docs `content/docs/applications/builds/dockerfile.mdx` @ main `3b7c416`.
+Source: coollabsio/coolify-docs `content/docs/applications/builds/dockerfile.mdx` @ main `4445fa9a`.
 
 ## Where the Dockerfile lives
 

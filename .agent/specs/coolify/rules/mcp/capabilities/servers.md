@@ -1,6 +1,6 @@
 # MCP › Capabilities › Servers
 
-Source: coollabsio/coolify-docs `content/docs/mcp/capabilities/servers.mdx` @ main `3b7c416`.
+Source: coollabsio/coolify-docs `content/docs/mcp/capabilities/servers.mdx` @ main `4445fa9a`.
 
 ## Tools
 
@@ -12,7 +12,22 @@ Source: coollabsio/coolify-docs `content/docs/mcp/capabilities/servers.mdx` @ ma
 | `get_server_resources` | List resources defined on a server. |
 | `list_destinations` | List Docker destinations; optionally filter by server. |
 | `get_destination` | Inspect one Docker destination by UUID. |
+| `get_server_metrics` | Return Sentinel metrics (CPU, memory, disk, load, network); set the range with `minutes` (default `60`, maximum `43200`); metrics must be enabled on the server. |
 
 ## Usage
 
 - Use `get_infrastructure_overview` first for counts and server health hints.
+
+## Manage servers
+
+| Tool | Actions |
+| --- | --- |
+| `manage_server` | `create`, `update`, `validate` (`write`); `delete` (`delete`, confirm). Changing `proxy_type`, deleting with `force`/`delete_from_provider`, and validating with `install` also need `deploy`. |
+| `manage_proxy` | `get` (`read`); `update` (`write`, confirm); `set_configuration` (`write` and `deploy`, confirm); `restart` (`deploy`, confirm). |
+| `docker_cleanup` | `get` and `executions` (`read`); `update` (`write`); `run` (`write` and `deploy`, confirm). |
+| `manage_destination` | `create`, `update` (`write`); `delete` (`delete`, confirm). |
+| `manage_private_key` | `list`, `get` (`read`); `create`, `update` (`write`); `delete` (`delete`, confirm). Key material is never returned. |
+| `manage_registry` | `list` (`read:sensitive`); `create` (log in) and `check` (`write` and `deploy`); `delete` (log out, `delete`, confirm). |
+| `cloud_provider` | `list_tokens`, `get_token`, `catalog` (`read`); `create_token`, `update_token`, `validate_token` (`write`); `provision_server` (`write`, confirm); `delete_token` (`delete`, confirm). |
+
+- Actions marked **confirm** need `confirm=true` — ask the user before your client sends it; `provision_server` creates a paid server at the provider.

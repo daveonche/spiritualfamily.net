@@ -1,6 +1,6 @@
 # Applications › Sources › GitHub › Auto Deploy
 
-Source: coollabsio/coolify-docs `content/docs/applications/sources/github/auto-deploy.mdx` @ main `3b7c416`.
+Source: coollabsio/coolify-docs `content/docs/applications/sources/github/auto-deploy.mdx` @ main `4445fa9a`.
 
 ## Three paths
 
@@ -14,6 +14,11 @@ Source: coollabsio/coolify-docs `content/docs/applications/sources/github/auto-d
 2. **Webhooks** page: enter a random **Webhook secret** in the **GitHub** section → **Save changes** → copy the GitHub URL under **Manual Git webhooks**.
 3. GitHub repo settings > **Webhooks > Add webhook**: paste the Coolify URL into **Payload URL**; enter the SAME secret; keep **Enable SSL verification**; select **Just the push event**; keep **Active**.
 4. Push a commit; confirm GitHub records a successful delivery and Coolify starts a deployment.
+
+## Watch paths and older pushes
+
+- **Watch Paths** (General > Build): one pattern per line — commas do NOT separate patterns (`apps/api/**,packages/shared/**` is one pattern matching neither); patterns support `*`, `**`, `?`, `!`, last match wins; test with a documentation-only commit first.
+- Newer pushes cancel older QUEUED webhook deployments by default (only the latest commit builds); **Advanced > Deployment** controls this and can also stop in-flight builds — see the advanced rule.
 
 ## Secret handling
 

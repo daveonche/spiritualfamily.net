@@ -1,6 +1,6 @@
 # Core › Networking › Proxy › Traefik › Update Traefik
 
-Source: coollabsio/coolify-docs `content/docs/core/networking/proxy/traefik/update.mdx` @ main `3b7c416`.
+Source: coollabsio/coolify-docs `content/docs/core/networking/proxy/traefik/update.mdx` @ main `4445fa9a`.
 
 ## Trigger
 
@@ -20,7 +20,7 @@ Source: coollabsio/coolify-docs `content/docs/core/networking/proxy/traefik/upda
 ```yaml
 services:
   traefik:
-    image: traefik:v3.7.14
+    image: traefik:v3.7.17
     # Keep the rest of your existing configuration.
 ```
 

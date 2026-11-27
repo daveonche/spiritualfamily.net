@@ -1,6 +1,6 @@
 # Core › Security › Credentials › Cloud Tokens
 
-Source: coollabsio/coolify-docs `content/docs/core/security/credentials/cloud-tokens.mdx` @ main `3b7c416`.
+Source: coollabsio/coolify-docs `content/docs/core/security/credentials/cloud-tokens.mdx` @ main `4445fa9a`.
 
 ## Scope
 

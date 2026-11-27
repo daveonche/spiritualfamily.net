@@ -1,0 +1,12 @@
+{
+  "upstream": "https://github.com/GoogleChrome/modern-web-guidance",
+  "version": "1.0.2",
+  "commit": "2b4aa13",
+  "skill_version": "2026_11_16-268fb9ea",
+  "distilled_at": "2026-11-27",
+  "mode": "cli-backed",
+  "sources": [
+    "package.json",
+    "skills/modern-web-guidance/SKILL.md"
+  ]
+}

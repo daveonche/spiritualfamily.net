@@ -1,6 +1,6 @@
 # Core › Instance Management › Uninstallation
 
-Source: coollabsio/coolify-docs `content/docs/core/instance-management/uninstallation.mdx` @ main `3b7c416`.
+Source: coollabsio/coolify-docs `content/docs/core/instance-management/uninstallation.mdx` @ main `4445fa9a`.
 
 ## Scope
 
@@ -55,18 +55,18 @@ rm -rf /data/coolify
 
 ## Remove the self-hosted images
 
-- Image tags vary depending on when you last updated Coolify — run `docker images` to see the images and tags on your server, then use those tags in the commands.
+- Image tags vary depending on when you last updated Coolify — run `docker images` to see the images and tags on your server, then use those tags in the commands. Coolify pulls its images from Docker Hub by default, and `docker images` shows them without a registry prefix; with `REGISTRY_URL=ghcr.io` the image names start with `ghcr.io/`.
 - Remove the default Coolify images to free disk space:
 
 ```sh
-docker rmi ghcr.io/coollabsio/coolify:latest
-docker rmi ghcr.io/coollabsio/coolify-helper:latest
-docker rmi ghcr.io/coollabsio/sentinel:1.0.1
+docker rmi coollabsio/coolify:latest
+docker rmi coollabsio/coolify-helper:latest
+docker rmi coollabsio/sentinel:1.1.5
 docker rmi postgres:15-alpine
 docker rmi redis:7-alpine
 ```
 
-- If you removed a `coolify-realtime` container, remove its image too: `docker rmi ghcr.io/coollabsio/coolify-realtime:1.0.16`.
+- If you removed a `coolify-realtime` container, remove its image too: `docker rmi coollabsio/coolify-realtime:1.0.16`.
 - If you used the default Traefik proxy, remove its image too: `docker rmi traefik:v3.7`; for Caddy instead: `docker rmi lucaslorentz/caddy-docker-proxy`.
 
 ## Verify the self-hosted removal
@@ -107,7 +107,7 @@ fi
 rm -rf /data/coolify
 ```
 
-- Remove the default images (same tag caveat — run `docker images` first): `docker rmi ghcr.io/coollabsio/coolify-helper:latest` and `docker rmi ghcr.io/coollabsio/sentinel:1.0.1`; plus `docker rmi traefik:v3.7` for the default Traefik proxy or `docker rmi lucaslorentz/caddy-docker-proxy` for Caddy.
+- Remove the default images (same tag caveat — run `docker images` first): `docker rmi coollabsio/coolify-helper:latest` and `docker rmi coollabsio/sentinel:1.1.5`; plus `docker rmi traefik:v3.7` for the default Traefik proxy or `docker rmi lucaslorentz/caddy-docker-proxy` for Caddy.
 
 ## Verify the Cloud removal
 

@@ -1,6 +1,6 @@
 # Core › Instance Management › Environment Variables
 
-Source: coollabsio/coolify-docs `content/docs/core/instance-management/environment-variables.mdx` @ main `3b7c416`.
+Source: coollabsio/coolify-docs `content/docs/core/instance-management/environment-variables.mdx` @ main `4445fa9a`.
 
 ## Scope
 
@@ -33,6 +33,22 @@ Source: coollabsio/coolify-docs `content/docs/core/instance-management/environme
 | `concurrent` | One process for each job type, all at the same time. A slow job type cannot delay the others, but each process loads Coolify — higher CPU and memory usage every minute. |
 
 - When the variable is not set or has another value, self-hosted instances use `sequential`. Use `concurrent` when many backups or tasks are due at the same minute and one slow job type delays the others.
+
+## SSH host key checking
+
+- `SSH_HOST_KEY_CHECKING` sets what Coolify does when a server's SSH host key changes, for all servers of the instance: `warn` (default — connects, shows the new key, and notifies the team), `enforce` (refuses to connect until the key is trusted or reset), or `off` (no check). Any other value behaves as `warn`; with `warn`, a team can still enforce the check on one server (upstream: `/core/infrastructure/servers/security#ssh-host-key`).
+
+```dotenv
+SSH_HOST_KEY_CHECKING=enforce
+```
+
+## API failed request limit
+
+- `API_FAILED_REQUEST_RATE_LIMIT` sets how many failed API requests one token or IP address can send per minute (default `30`). Requests returning `401`/`403` count; `404` counts only for requests without a token. Reaching the limit answers all that client's API requests with `429` for 1 minute, then 5 and 15 minutes on repeated hits within one hour; the token's team gets one notification per day. Set `0` to disable.
+
+```dotenv
+API_FAILED_REQUEST_RATE_LIMIT=60
+```
 
 ## Change a setting
 

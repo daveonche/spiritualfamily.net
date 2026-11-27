@@ -1,13 +1,13 @@
 # Applications › Configuration › Health Checks
 
-Source: coollabsio/coolify-docs `content/docs/applications/configuration/health-checks.mdx` @ main `3b7c416`.
+Source: coollabsio/coolify-docs `content/docs/applications/configuration/health-checks.mdx` @ main `4445fa9a`.
 
 ## Where checks live
 
 - **Healthcheck** page: HTTP or CMD without image changes (Nixpacks, Railpack, Static, Dockerfile, Docker Image apps).
 - Dockerfile `HEALTHCHECK`: travels with the image.
 - Compose `healthcheck`: per service; Compose apps have no standard Healthcheck page.
-- Non-Compose Dockerfile app: Coolify detects the image `HEALTHCHECK` and uses it INSTEAD of the dashboard check; remove the instruction + redeploy to switch.
+- An ENABLED dashboard **Healthcheck** REPLACES the image's Dockerfile `HEALTHCHECK` in the generated container definition; to use the image's instruction, disable the dashboard check and redeploy.
 - Traefik (Coolify Proxy) removes unhealthy containers from routing; all unhealthy → `404` / `No available server`.
 
 ## HTTP check
@@ -15,7 +15,7 @@ Source: coollabsio/coolify-docs `content/docs/applications/configuration/health-
 - Runs INSIDE the container — the final image must contain `curl` or `wget` (installing on the server is not enough).
 - Method GET/POST; Scheme http/https; Host normally `localhost`; Port empty = first **Ports Exposes** value; static apps use port 80; Path e.g. `/health`.
 - Verify: `command -v curl || command -v wget`, then `curl --fail http://localhost:3000/health` (exit 0).
-- Current validation uses exit status ONLY — **Expected code** / **Expected response text** are not compared.
+- Response validation: a `2xx`/`3xx` code always passes; a `4xx`/`5xx` (e.g. `401` behind authentication) passes only when **Expected code** lists that code. With **Expected response text** set, the body must also contain it (a `HEAD` check has no body to compare); the `https` scheme does not verify the certificate.
 
 ## CMD check
 

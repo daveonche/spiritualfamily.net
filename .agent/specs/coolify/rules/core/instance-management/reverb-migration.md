@@ -1,6 +1,6 @@
 # Core › Instance Management › Reverb Migration
 
-Source: coollabsio/coolify-docs `content/docs/core/instance-management/reverb-migration.mdx` @ main `3b7c416`.
+Source: coollabsio/coolify-docs `content/docs/core/instance-management/reverb-migration.mdx` @ main `4445fa9a`.
 
 ## Scope
 
@@ -17,7 +17,7 @@ Source: coollabsio/coolify-docs `content/docs/core/instance-management/reverb-mi
 | The proxy sends realtime traffic to `coolify-realtime:6001` | The proxy sends realtime traffic to `coolify:6001` |
 | The proxy sends terminal traffic to `coolify-realtime:6002` | The proxy sends terminal traffic to `coolify:6002` |
 
-- External paths do not change: `/app/*` (browser WebSocket connections), `/apps/*` (Pusher-compatible API requests), `/terminal/ws` (web terminal connections).
+- External paths do not change: `/app/*` (browser WebSocket connections), `/terminal/ws` (web terminal connections). Since Coolify 4.6.0 the generated Traefik and Caddy configurations no longer route `/apps/*` (the Reverb HTTP API) through the dashboard domain — Coolify sends events to Reverb inside the `coolify` container. If your own reverse proxy routes `/apps/*` to port `6001`, remove that route.
 - The update keeps the existing Pusher application ID, key, and secret, and keeps `SOKETI_PORT` as the compatible Docker host-port setting — do not rename that variable during this migration.
 - The update script removes the old `coolify-realtime` container. If `.env` still contains `PUSHER_BACKEND_HOST=coolify-realtime`, the script changes it to `127.0.0.1` (Reverb now runs in the same container as Coolify).
 - The `coolify` container also has `coolify-realtime` as a network alias on the `coolify` Docker network — a reverse proxy that still sends traffic to `coolify-realtime:6001` or `coolify-realtime:6002` keeps working.
@@ -102,7 +102,7 @@ services:
 
 ## Cloudflare configurations
 
-- Dashboard through the Coolify proxy (recommended): send the dashboard hostname to the Coolify proxy on port `80` or `443`; the generated proxy configuration routes `/app/*` and `/apps/*` to `coolify:6001`, `/terminal/ws` to `coolify:6002`, and `/*` to `coolify:8080` — no separate Cloudflare routes for Reverb or the terminal are needed.
+- Dashboard through the Coolify proxy (recommended): send the dashboard hostname to the Coolify proxy on port `80` or `443`; the generated proxy configuration routes `/app/*` to `coolify:6001`, `/terminal/ws` to `coolify:6002`, and `/*` to `coolify:8080` — no separate Cloudflare routes for Reverb or the terminal are needed.
 - For a Cloudflare Tunnel that terminates TLS at Cloudflare, set the tunnel service URL to `http://localhost:80`; for end-to-end TLS, use the HTTPS origin configuration from the upstream Full TLS guide (`/integrations/networking/cloudflare/tunnels/full-tls`).
 - Separate realtime hostname (older tunnel configurations) remains compatible — keep `PUSHER_HOST=coolify-realtime.example.com`, `PUSHER_PORT=443`, `PUSHER_BACKEND_PORT=6001`; the Cloudflare route still connects to origin port `6001`, but Reverb now handles that port in the `coolify` container.
 

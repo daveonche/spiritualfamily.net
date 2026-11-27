@@ -1,6 +1,6 @@
 # Applications › Builds › Docker registries
 
-Source: coollabsio/coolify-docs `content/docs/applications/builds/docker-registries.mdx` @ main `3b7c416`.
+Source: coollabsio/coolify-docs `content/docs/applications/builds/docker-registries.mdx` @ main `4445fa9a`.
 
 ## Pull
 
@@ -8,7 +8,8 @@ Source: coollabsio/coolify-docs `content/docs/applications/builds/docker-registr
 
 ## Push
 
-- **General > Docker Registry**: **Docker Image** (`ghcr.io/example/api`; empty = Coolify never pushes) + optional **Docker Image Tag**; Git-based builds also get a source-commit tag.
+- **General > Docker Registry**: **Docker Image** (`ghcr.io/example/api`; empty = Coolify never pushes) + optional **Docker Image Tag**; Git-based builds also get a source-commit tag (or `latest` for stored-Dockerfile apps) and the container runs that tag.
+- One image name per application: two team apps building the same image push the same tags, so one can run the other's image. Coolify rejects a duplicate **Docker Image** within a team (UI + API), even with different tags — give each app its own name (e.g. `ghcr.io/example/api` vs `ghcr.io/example/api-staging`).
 
 ## Authentication
 
