@@ -288,6 +288,18 @@ are left uncommitted past its boundary.
 4. Until the session restarts on the new config, aider may still offer
    to auto-commit — decline those offers; the emitted command is the
    only commit path.
+5. The commit-msg hook (`.agent/githooks/commit-msg`) mechanically
+   enforces the subject format and rejects the commit before it is
+   created — a rejected commit does not exist; the staged files stay
+   staged. Subject: `type(scope): summary` — type one of build, chore,
+   ci, docs, feat, fix, perf, refactor, revert, style, test; scope
+   optional, characters `[A-Za-z0-9_./-]+`; optional trailing `!`
+   marks a breaking change; summary at least one character of plain
+   text — no double quotes, no backticks; whole subject at most 72
+   characters (count before emitting). Git-generated subjects (Merge,
+   fixup!, squash!, Revert "...") are exempt, and any message embedding
+   a SEARCH/REPLACE marker is rejected (Durable Step Records rule 2).
+   On rejection, correct the subject and re-emit the commit command.
 
 ## Context Hygiene
 
