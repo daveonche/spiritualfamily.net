@@ -217,6 +217,16 @@ draft it as a new file (empty SEARCH block) at the first checkpoint.
     context: request it again with `/read-only docs/workflow_state.md`
     and wait for the user to add it before proceeding.
 
+14. At every step boundary, update this state file before the step
+    closes: draft the update in the same reply as the step's edits —
+    replace the `Last completed` line with the step's one-line summary
+    (rule 7), refresh `Last updated` (rule 6), and adjust `Next`,
+    `Command`, and `Reload to resume` only when the position or the
+    minimal reload set changed. The step-boundary commit stages it with
+    the step's files (Commit Discipline rule 1). If the step fails
+    verification before its commit, the fixing round's draft corrects
+    the premature `Last completed` line.
+
 ## Durable Step Records (hard rule)
 
 At every workflow step's completion, run this trigger check before
@@ -272,19 +282,26 @@ the durable record body together — one round-trip, and no step's changes
 are left uncommitted past its boundary.
 
 1. One commit per step, at the step boundary: after the step's
-   SEARCH/REPLACE edits are applied, emit a single command that (a) runs
-   the guard, (b) `git add`s exactly the step's edited files, and (c)
-   commits with the Conventional Commits subject and the record body
-   (Durable Step Records rule 2) in the same command. Never stage
-   unrelated files; never start the next step with this step's changes
-   uncommitted.
-2. Guard before every commit: HEAD is the expected commit and unpushed
-   (no `origin/` decoration in `git --no-pager log -1 --format='%h %d %s'`),
-   and `git --no-pager status --porcelain` lists exactly the step's
-   files. A failed guard means stop and report — never force past it.
-3. A step with no file changes still closes with its record: emit
-   `git commit --allow-empty` with the record as the message body
-   (Durable Step Records rule 3).
+   SEARCH/REPLACE edits are applied (including the workflow-state update,
+   Session State Persistence rule 14), emit a single command that (a) runs
+   the guard, (b) `git add`s exactly the step's edited files plus
+   `docs/workflow_state.md`, (c) commits with the Conventional Commits
+   subject and the record body (Durable Step Records rule 2), and (d)
+   pushes with `git push origin main` — chained with `&&`, so a
+   hook-rejected commit is never pushed. Never stage unrelated files;
+   never start the next step with this step's changes uncommitted or
+   unpushed.
+2. Guard before every commit: HEAD is the expected commit — hash and
+   subject match in `git --no-pager log -1 --format='%h %d %s'`; an
+   `origin/main` decoration on it is expected once rule 1's per-step push
+   is active and is not a guard failure — and `git --no-pager status --porcelain`
+   lists exactly the step's files, `docs/workflow_state.md` included. A
+   failed guard means stop and report — never force past it.
+3. A step whose only file change is the workflow-state update still
+   closes with its record: stage `docs/workflow_state.md` and commit it
+   with the record as the message body (Durable Step Records rule 3) —
+   the `--allow-empty` form applies only when even the state update
+   changed nothing.
 4. Until the session restarts on the new config, aider may still offer
    to auto-commit — decline those offers; the emitted command is the
    only commit path.
@@ -622,6 +639,56 @@ required input present, recorded in a repository document I have requested, or
 — only because no repository document records it — explicitly asked for?" If a
 required input is missing, abandon the composed plan and end the reply with
 the question.
+
+## Bounded Test-Command Format (hard rule)
+
+When generating or revising the test-suite command documented in a project's
+repo-root `AGENTS.md`, emit the bounded-result format rather than a bare
+runner invocation. The format is tool-agnostic: it wraps whatever test
+runner the target repository documents, and no worked example may name a
+tool that repository does not use. The wrapper instance maintained in
+rule 1 is the pattern for consumer projects using docker and docker
+compose — they receive the `.agent/` folder install for orchestration and
+run their dev stack under the merged Compose definition. This orchestrator
+repo itself runs aider in docker and uses no wrapper.
+
+1. Required shape — one line:
+   `bash -o pipefail -c "<runner invocation> --<first-failure flag> 2>&1 | tail -n 50"`,
+   where `<runner invocation>` is the test-suite command exactly as the
+   target repo-root `AGENTS.md` documents it and `<first-failure flag>` is
+   that runner's own stop-early option.
+   The consumer-project wrapper instance, maintained as the worked example
+   for repos using docker and docker compose — the docker compose exec
+   wrapper is baked into the `.agent/` install and stays fixed; the runner
+   invocation and first-failure flag inside it are supplied per rule 3:
+   `bash -o pipefail -c "docker compose -f compose.yml -f compose.dev.yml exec -T app <runner invocation> --<first-failure flag> 2>&1 | tail -n 50"`.
+
+2. All four elements are mandatory, and the generated repo-root `AGENTS.md`
+   must carry each one-line reason:
+   - `bash -o pipefail -c` — the command runner may be dash; the wrapper
+     guarantees bash, and pipefail preserves the test suite's exit code
+     through the tail so CI and command runners see the real result.
+   - first-failure flag — the runner's own stop-early option
+     (PHPUnit: `--stop-on-failure`); halts at the first failing test
+     instead of dumping every failure of a large suite. Never guess the
+     flag: take it from the runner's documentation or installed source.
+   - `2>&1` — merges stderr (dependency-manager noise prints there) into
+     the same stream.
+   - `| tail -n 50` — bounds the output while always retaining the tail,
+     where the result block prints (e.g. PHPUnit's "OK (N tests, M
+     assertions)" or the failure summary).
+
+3. Grounding before writing: quote the test command currently documented in
+   the target repo-root `AGENTS.md` and translate the format onto that
+   exact runner and invocation context. Never emit the format over an
+   assumed runner, and never transplant a worked example from another
+   repository: the only runner named in the generated command is the one
+   the target repository's own documentation quotes.
+
+4. Boundary: full-output capture variants (duration capture redirecting
+   into `.log/`) stay on the plain runner invocation — first-failure
+   bounding and full-log capture serve different purposes; do not merge
+   them.
 
 ## Repetition Guard (hard rule)
 
