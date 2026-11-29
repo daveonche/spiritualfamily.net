@@ -1,6 +1,6 @@
 # Sprint 1: Project Scaffolding Stories
 
-Foundational scaffolding stories for the Spiritual Family Network, sequenced ground-up from the pinned Elgg 2.3 baseline through the sequential major-version upgrades to the Elgg 7.1.0 target. Grounded in `docs/vision/project_vision.md`, `docs/requirements/core_requirements.md`, `docs/tech_stack.md`, and `docs/architecture/architecture.md`.
+Foundational scaffolding stories for the Spiritual Family Network, sequenced ground-up from the pinned Elgg 2.3 baseline through the sequential major-version upgrades to the Elgg 7.1.4 target. Grounded in `docs/vision/project_vision.md`, `docs/requirements/core_requirements.md`, `docs/tech_stack.md`, and `docs/architecture/architecture.md`.
 
 ---
 
@@ -100,7 +100,7 @@ Acceptance Criteria:
 
 - All third-party plugins are removed from the codebase (REQ-FR-PU-2)
 - A dropped-plugins list is produced recording, for each plugin, whether an upgraded Composer replacement exists or it must be installed manually (REQ-FR-PU-3); plugins without replacements remain on the list for a later sprint (REQ-FR-PU-6)
-- Elgg 2.3 core plugins not bundled in Elgg 7.1.0 are dropped: embed, legacy_urls, diagnostics, logbrowser, logrotate, login_as (REQ-FR-PU-7)
+- Elgg 2.3 core plugins not bundled in the target Elgg 7 release are dropped: embed, legacy_urls, diagnostics, logbrowser, logrotate, login_as (REQ-FR-PU-7)
 - Legacy theme stack dropped: aalborg_theme, aalborg extras/L1, paul_override (REQ-FR-TR-1 drop half; new theme arrives in S1.16)
 - Site still functions on core/bundled views after the drops
 
@@ -337,14 +337,14 @@ Definition of Done:
 
 ---
 
-Story S1.13: Upgrade Step — Elgg 6 → Elgg 7.1.0
-As a developer, I want the final sequential upgrade executed and deployed so the platform reaches the pinned Elgg 7.1.0 target on PHP 8.3 with production in sync.
+Story S1.13: Upgrade Step — Elgg 6 → Elgg 7.1.4
+As a developer, I want the final sequential upgrade executed and deployed so the platform reaches the pinned Elgg 7.1.4 target on PHP 8.4 with production in sync.
 
 Acceptance Criteria:
 
-- elgg/elgg 7.1.0 pinned with PHP 8.3 (per `docs/tech_stack.md`)
+- elgg/elgg 7.1.4 pinned with PHP 8.4 (per `docs/tech_stack.md`)
 - Official upgrade tooling executed against a fresh copy of the production database, restored from the live production database (still running Elgg 2.3.17) at this final step
-- Site verified functional post-upgrade on PHP 8.3 with no deprecation/fatal noise
+- Site verified functional post-upgrade on PHP 8.4 with no deprecation/fatal noise
 - Production deployed at this upgrade point with pre-upgrade backup (REQ-DEPL-4)
 - Runbook updated; upgrade sequence complete
 
@@ -357,7 +357,7 @@ Developer Notes:
 
 Definition of Done:
 
-- Local and production run elgg/elgg 7.1.0 on PHP 8.3
+- Local and production run elgg/elgg 7.1.4 on PHP 8.4
 - Backup-then-upgrade-then-verify executed in production
 - Runbook updated
 
@@ -385,7 +385,7 @@ Definition of Done:
 
 - `composer install` provisions all vendor plugins at pinned versions
 - Manual-plugin manifest complete with recorded versions
-- All plugins load without PHP 8.3 fatal errors
+- All plugins load without PHP 8.4 fatal errors
 
 ---
 
@@ -394,7 +394,7 @@ As a developer, I want the required plugin set activated through a repeatable sc
 
 Acceptance Criteria:
 
-- Required bundled Elgg 7.1.0 plugins activated: blog, bookmarks, ckeditor, discussions, externalpages, thewire, tagcloud, search, likes, groups, members, invitefriends, messages, site_notifications, uservalidationbyemail, reportedcontent, web_services, developers, activity, dashboard, file, friends, friends_collections, garbagecollector, messageboard, pages, profile, system_log, theme_sandbox
+- Required bundled Elgg 7.1.4 plugins activated: blog, bookmarks, ckeditor, discussions, externalpages, thewire, tagcloud, search, likes, groups, members, invitefriends, messages, site_notifications, uservalidationbyemail, reportedcontent, web_services, developers, activity, dashboard, file, friends, friends_collections, garbagecollector, messageboard, pages, profile, system_log, theme_sandbox
 - The bundled custom_index plugin deactivated (final handling in S1.16 per REQ-FR-TR-1)
 - Core notifications service active (PS-1 baseline)
 - Activation runs via committed elgg-cli/provisioning commands and is idempotent
@@ -420,7 +420,7 @@ As a developer, I want the new theme plugin skeleton activated so that the legac
 
 Acceptance Criteria:
 
-- New theme plugin created with a valid Elgg 7 plugin skeleton (manifest, elgg-plugin.php/start.php, views structure) and activates on Elgg 7.1.0
+- New theme plugin created with a valid Elgg 7 plugin skeleton (manifest, elgg-plugin.php/start.php, views structure) and activates on Elgg 7.1.4
 - Bundled custom_index deactivated or its front page overridden by the theme (REQ-FR-TR-1)
 - Legacy theme plugins confirmed absent (dropped in S1.4)
 - No core view files patched; overrides only via the Elgg views system
@@ -436,7 +436,7 @@ Definition of Done:
 
 - Theme skeleton activates and the site renders correctly
 - custom_index deactivated or overridden
-- No PHP 8.3 errors from the theme plugin
+- No PHP 8.4 errors from the theme plugin
 
 ---
 
@@ -470,7 +470,7 @@ Definition of Done:
 - S1.4 + S1.5 → S1.6
 - S1.3 + S1.4 → S1.7
 - S1.3 → S1.8
-- S1.4 + S1.6 → S1.9 (2.3→3) → S1.10 (3→4) → S1.11 (4→5) → S1.12 (5→6) → S1.13 (6→7.1.0)
+- S1.4 + S1.6 → S1.9 (2.3→3) → S1.10 (3→4) → S1.11 (4→5) → S1.12 (5→6) → S1.13 (6→7.1.4)
 - S1.13 → S1.14 → S1.15 → S1.16
 - S1.15 + S1.16 → S1.17
 

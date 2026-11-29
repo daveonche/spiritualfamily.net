@@ -2,8 +2,8 @@
 
 ## Core Technology
 
-- elgg/elgg 7.1.0
-- PHP 8.3 (platform pin)
+- elgg/elgg 7.1.4 (raised from 7.1.0 2026-11-29; latest stable 7.x per Packagist)
+- PHP 8.4 (platform pin; raised from 8.3 2026-11-29 — 8.3 EOL 2027-12-31 vs 8.4 EOL 2028-12-31 per endoflife.date)
 - Composer with asset-packagist.org repository
 
 ## Required Dependencies
@@ -19,7 +19,7 @@
 
 - coldtrick/newsletter v13.0
   - Purpose: Newsletter creation and management for site/group members
-  - Chosen because: verified Elgg 7 compatible; replaces `src/mod/newsletter`
+  - Chosen because: Elgg 7 compatible (vendor record: no elgg constraint at v13.0; conflict `elgg/elgg <7.0` from v13.0.1); replaces `src/mod/newsletter`
 
 ### Questions (REQ-FR-CMF-7)
 
@@ -31,7 +31,7 @@
 
 - coldtrick/site_announcements v13.0
   - Purpose: Admin announcements displayed to users
-  - Chosen because: verified Elgg 7 compatible; replaces `src/mod/site_announcements`
+  - Chosen because: Elgg 7 compatible (vendor record: no elgg constraint at v13.0; conflict `elgg/elgg <7.0` from v13.0.1); replaces `src/mod/site_announcements`
 
 ### Group Tools
 
@@ -49,7 +49,7 @@
 
 - coldtrick/profile_manager v23.0
   - Purpose: Custom profile fields and categories
-  - Chosen because: verified Elgg 7 compatible; replaces `src/mod/profile_manager`
+  - Chosen because: Elgg 7 compatible (vendor record: no elgg constraint at v23.0; conflict `elgg/elgg <7.0` from v23.0.1); replaces `src/mod/profile_manager`
 
 ### Widget Manager
 
@@ -73,9 +73,9 @@
 
 - htmlawed/htmlawed ~1.2.15
   - Purpose: HTML input filtering
-  - Chosen because: runtime dependency of elgg/elgg 7.1.0 itself; not pinned in the project file
+  - Chosen because: runtime dependency of elgg/elgg 7.1.4 itself (vendor record: `"htmlawed/htmlawed": "~1.2.15"` in its composer.json); not pinned in the project file
 
-## Bundled Elgg 7.1.0 Plugins (no Composer packages required)
+## Bundled Elgg 7.1.4 Plugins (no Composer packages required)
 
 blog (CF-1), bookmarks (CF-2), ckeditor (CF-6), discussions (CF-3), externalpages (CF-4),
 thewire (CF-5), tagcloud (CF-9), search (CF-10), likes (CF-11), groups (CMF-1),
@@ -105,19 +105,19 @@ Elgg 2.3 core per REQ-FR-PU-7: embed, legacy_urls, diagnostics, logbrowser, logr
 
 ## Compatibility Matrix
 
-| Dependency | elgg/elgg 7.1.0 | PHP 8.3 | Evidence |
+| Dependency | elgg/elgg 7.1.4 | PHP 8.4 | Evidence |
 | --- | :---: | :---: | --- |
-| coldtrick/event_manager v21.2 | ✓ | ✓ | conflict `elgg/elgg <7.0`; dompdf ~3.1.0 supports PHP 8.3 |
-| coldtrick/newsletter v13.0 | ✓ | ✓ | conflict `elgg/elgg <7.0` |
+| coldtrick/event_manager v21.2 | ✓ | ✓ | conflict `elgg/elgg <7.0`; dompdf ~3.1.0 supports PHP 8.4 (`php ^7.1 \|\| ^8.0` at v3.1.6) |
+| coldtrick/newsletter v13.0 | ✓ | ✓ | no elgg constraint declared at v13.0 (conflict `elgg/elgg <7.0` from v13.0.1) |
 | coldtrick/questions v15.0 | ✓ | ✓ | conflict `elgg/elgg <7.0` |
-| coldtrick/site_announcements v13.0 | ✓ | ✓ | conflict `elgg/elgg <7.0` |
+| coldtrick/site_announcements v13.0 | ✓ | ✓ | no elgg constraint declared at v13.0 (conflict `elgg/elgg <7.0` from v13.0.1) |
 | coldtrick/group_tools v23.2 | ✓ | ✓ | conflict `elgg/elgg <7.0` |
 | coldtrick/blog_tools v17.0 | ✓ | ✓ | conflict `elgg/elgg <7.0` |
-| coldtrick/profile_manager v23.0 | ✓ | ✓ | conflict `elgg/elgg <7.0` |
+| coldtrick/profile_manager v23.0 | ✓ | ✓ | no elgg constraint declared at v23.0 (conflict `elgg/elgg <7.0` from v23.0.1) |
 | coldtrick/widget_manager v18.0.1 | ✓ | ✓ | conflict `elgg/elgg <7.0` |
 | coldtrick/analytics v5.0 | ✓ | ✓ | requires `elgg/elgg >= 5.1` |
 | elgg/data_views 1.0.0 | ✓ | ✓ | no Elgg constraint; already in production lock file |
-| elgg/elgg 7.1.0 | — | ✓ | requires `php >= 8.3` |
+| elgg/elgg 7.1.4 | — | ✓ | requires `php >= 8.3` |
 
 ## Version Lock Rationale
 
