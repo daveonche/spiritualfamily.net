@@ -7,6 +7,8 @@ Foundational scaffolding stories for the Spiritual Family Network, sequenced gro
 Story S1.1: Elgg 2.3 Baseline Establishment
 As a developer, I want the existing Elgg 2.3 platform captured as a clean, version-pinned baseline so that the upgrade journey starts from a reproducible ground-zero state.
 
+- Status: Completed 2026-09-19
+
 Acceptance Criteria:
 
 - The exact Elgg 2.3 core version in use is identified and pinned (⚠ currently "latest stable" of the 2.3 line — must be pinned before implementation)
@@ -32,6 +34,8 @@ Definition of Done:
 
 Story S1.2: Docker Compose Environment (Version-Parameterized)
 As a developer, I want a Docker Compose environment parameterized by Elgg and PHP version so that every step of the 2.3→7 upgrade journey builds from the same Compose files.
+
+- Status: Completed 2026-09-23
 
 Acceptance Criteria:
 
@@ -62,6 +66,8 @@ Definition of Done:
 Story S1.3: Elgg 2.3 Installation and Configuration in Compose
 As a developer, I want the pinned Elgg 2.3 baseline installed and configured inside the Compose environment so that the legacy platform runs reproducibly before any upgrade work begins.
 
+- Status: Completed 2026-09-24
+
 Acceptance Criteria:
 
 - Elgg 2.3 (pinned version) installed against the MySQL service; schema installs cleanly
@@ -87,6 +93,8 @@ Definition of Done:
 
 Story S1.4: Third-Party Plugin Drop and Dropped-Plugins List
 As a developer, I want all third-party and legacy plugins dropped with a recorded disposition list so that the codebase is upgrade-clean per the upgrade requirements.
+
+- Status: Completed 2026-09-26
 
 Acceptance Criteria:
 
@@ -114,6 +122,8 @@ Definition of Done:
 Story S1.5: Initial Build Pipeline (CI)
 As a developer, I want CI that validates the pinned build so that every change keeps the foundation installable and reproducible across the whole upgrade journey.
 
+- Status: Completed 2026-10-12
+
 Acceptance Criteria:
 
 - CI runs on the pinned Elgg 2.3-era PHP version: `composer validate`, `composer install` from lock, PHP syntax lint
@@ -137,6 +147,8 @@ Definition of Done:
 
 Story S1.6: Coolify Deployment of the Elgg 2.3 Baseline
 As a developer, I want the cleaned Elgg 2.3 baseline deployed to Coolify so that version-pinned production deployments are proven before the first upgrade step (REQ-DEPL-3, REQ-DEPL-4).
+
+- Status: Completed 2026-10-22
 
 Acceptance Criteria:
 
@@ -166,6 +178,8 @@ Definition of Done:
 Story S1.7: Cron and Scheduled Tasks Wiring
 As a developer, I want the cron container executing Elgg's cron hooks so that scheduled maintenance runs at every stage of the journey without the dropped core plugins.
 
+- Status: Completed 2026-10-25
+
 Acceptance Criteria:
 
 - Cron service triggers all Elgg cron intervals supported by the current Elgg version in the sequence
@@ -189,6 +203,8 @@ Definition of Done:
 
 Story S1.8: Logging, Configuration & Environment Management
 As a developer, I want centralized logging and documented environment configuration so that every upgrade step is observable and configurable per environment.
+
+- Status: Completed 2026-10-30
 
 Acceptance Criteria:
 
