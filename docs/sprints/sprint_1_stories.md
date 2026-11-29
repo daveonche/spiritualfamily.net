@@ -296,6 +296,8 @@ Definition of Done:
 Story S1.12: Upgrade Step — Elgg 5 → Elgg 6
 As a developer, I want the fourth sequential upgrade executed and deployed so the platform continues along the supported path with production in sync.
 
+- Status: Completed 2026-11-29
+
 Acceptance Criteria:
 
 - Target Elgg 6.x version pinned (⚠ pin exact) together with its required PHP version (⚠ pin exact)

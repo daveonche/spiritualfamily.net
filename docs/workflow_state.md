@@ -2,8 +2,8 @@
 Last updated: 2026-11-29
 
 ## Active Workflow
-- Workflow: $workflows-post-scaffolding-chain (unit-testing stage, story S1.12)
+- Workflow: $workflows-post-scaffolding-chain (story S1.12 complete; next story S1.13)
 - Command: $workflows-post-scaffolding-chain
-- Last completed: S1.12 Steps 5–7 unit-test applicability — all three are runtime/manual verification steps (site browse, cron + guard suite, production backup + restore); no testable Must Support items, no unit tests written
-- Next action: confirm Step 6 verification status (cron intervals + guard suite), then run $testing-unit-test S1.12 8
+- Last completed: S1.12 Step 9 unit tests — UpgradeRunbookHopRecordTest (blocker+remediations, schema delta+entity counts, S1.13 gotchas) green: 149 tests, 1351 assertions
+- Next action: run $workflows-post-scaffolding-chain — its Mid-Sprint Entry check reads the sprint file and routes to the next pending story (S1.13)
 - Reload to resume: .agent/AGENTS.md
