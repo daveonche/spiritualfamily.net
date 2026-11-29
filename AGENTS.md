@@ -49,11 +49,22 @@ docker compose -f compose.yml -f compose.dev.yml up -d --build
 2. Run the guard test suite:
 
 ```bash
-docker compose -f compose.yml -f compose.dev.yml exec -T app composer test
+bash -o pipefail -c "docker compose -f compose.yml -f compose.dev.yml exec -T app composer test -- --stop-on-failure 2>&1 | tail -n 50"
 ```
 
 The dev bind mounts (`compose.dev.yml`) map the repo into the container;
 the tests resolve the repo root at `/var/www`.
+
+Command form rationale: the `bash -o pipefail -c` wrapper guarantees bash
+(the command runner may be dash, as in the duration-capture form below)
+and `pipefail` preserves the suite's exit code through the pipe;
+`--stop-on-failure` halts at the first failing test instead of dumping
+the whole failure list across the suite; `2>&1 | tail -n 50` merges
+Composer's stderr noise into one bounded stream that still ends with the
+result block (`OK (N tests, M assertions)` or the failure summary). The
+duration-capture form below shares the wrapper and
+`--stop-on-failure` — it keeps the full-output `.log/` redirect instead
+of a displayed `tail`: the log itself is the bounded record.
 
 ## Container log reading (required command form)
 
@@ -103,7 +114,7 @@ the whole command is redirected with `2>&1` into a `.log/` file, wrap it in
 braces so the timing lands in the log beside the output:
 
 ```bash
-{ time docker compose -f compose.yml -f compose.dev.yml exec -T app composer test; } > .log/guard-suite.log 2>&1
+{ time docker compose -f compose.yml -f compose.dev.yml exec -T app composer test -- --stop-on-failure; } > .log/guard-suite.log 2>&1
 ```
 
 The command runner here is dash (`/bin/sh`), where the bash builtin `time`
@@ -112,10 +123,11 @@ fails with `/bin/sh: 1: time: not found` and the pipeline never executes —
 observed on the S1.10 charset conversion, where an `OK` echo covered an
 empty log while the database was left untouched. When a command goes
 through the runner rather than an interactive bash shell, wrap the whole
-thing in `bash -c` so the builtin resolves:
+thing in the same `bash -o pipefail -c` wrapper the test-suite section
+requires, so the builtin resolves:
 
 ```bash
-bash -c '{ time docker compose -f compose.yml -f compose.dev.yml exec -T app composer test; } > .log/guard-suite.log 2>&1'
+bash -o pipefail -c '{ time docker compose -f compose.yml -f compose.dev.yml exec -T app composer test -- --stop-on-failure; } > .log/guard-suite.log 2>&1'
 ```
 
 ## Empty bind mounts recovery (Docker Desktop/WSL)
