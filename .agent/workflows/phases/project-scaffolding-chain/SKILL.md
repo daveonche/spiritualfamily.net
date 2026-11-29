@@ -11,7 +11,10 @@ This role responds to the following commands:
 - `$planning-scaffolding-sprint-story` - Activates Phase 5: Scaffolding Sprint Story Generation
 - `$planning-story-analysis S<X.Y>` - Activates Phase 6: Story Analysis
 - `$code-implementation S<X.Y> [step-number]` - Activates Phase 7A: Implementation
-- `$testing-unit-test S<X.Y> [step-number]` - Activates Phase 7B: Unit Testing
+- `$testing-unit-test S<X.Y> [step-number]` - Activates Phase 7B.1: Unit Testing (per step)
+- `$testing-component-test S<X.Y>` - Activates Phase 7B.2: Component Testing (conditional — UI/frontend stories, per story)
+- `$testing-integration-test S<X.Y>` - Activates Phase 7B.3: Integration Testing (per story)
+- `$testing-e2e-test` - Activates Phase 7B.4: E2E Testing (sprint close)
 - `$code-dependency-management` - Activates conditional dependency management during implementation (`.agent/workflows/code/dependency-management/SKILL.md`)
 
 **Convention Check Reminder:** Before creating or editing any file, check the Conventions Reference Routing table in `.agent/AGENTS.md` and load the matching reference via `/read-only` before proceeding.
@@ -59,7 +62,10 @@ Example response: `I want to start with Phase 1: $planning-vision-statement`
 | `$planning-scaffolding-sprint-story` | Phase 5: Scaffolding Sprint Story Generation |
 | `$planning-story-analysis S<X.Y>` | Phase 6: Story Analysis |
 | `$code-implementation S<X.Y> [step-number]` | Phase 7A: Implementation |
-| `$testing-unit-test S<X.Y> [step-number]` | Phase 7B: Unit Testing |
+| `$testing-unit-test S<X.Y> [step-number]` | Phase 7B.1: Unit Testing (per step) |
+| `$testing-component-test S<X.Y>` | Phase 7B.2: Component Testing (conditional, UI stories, per story) |
+| `$testing-integration-test S<X.Y>` | Phase 7B.3: Integration Testing (per story) |
+| `$testing-e2e-test` | Phase 7B.4: E2E Testing (sprint close) |
 | `$code-dependency-management` | Conditional: Dependency Management |
 
 [STOP - Wait for the user to run one of the phase commands above.]
@@ -90,8 +96,14 @@ Phase 5: Scaffolding Sprint Story Generation
 Phase 6: Story Analysis
 ↓ [Outputs feed Phase 7A]
 Phase 7A: Implementation
-↓ [Outputs feed Phase 7B]
-Phase 7B: Unit Testing
+↓ [Outputs feed Phase 7B.1; iterates per step]
+Phase 7B.1: Unit Testing (per step)
+↓ [After all steps of S<X.Y> pass]
+Phase 7B.2: Component Testing (conditional, UI stories, per story)
+↓ [Outputs feed Phase 7B.3]
+Phase 7B.3: Integration Testing (per story)
+↓ [After all sprint stories complete]
+Phase 7B.4: E2E Testing (sprint close)
 ```
 
 ## Input/Output Chain
@@ -256,11 +268,11 @@ During the implementation phase, if the Implementation Prompt determines that ne
 **Iteration Note:**
 Phases 7A and 7B iterate until all steps for a user story have been implemented and unit tested.
 
-### Phase 7B: Unit Testing (`$testing-unit-test S<X.Y> [step-number]`)
+### Phase 7B.1: Unit Testing (`$testing-unit-test S<X.Y> [step-number]`)
 
 [Unit Test Generation Prompt](../../testing/unit-test/SKILL.md)
 
-#### Phase 7B Purpose
+#### Phase 7B.1 Purpose
 
 Generate and verify unit tests for the implemented story step.
 
@@ -269,10 +281,68 @@ Generate and verify unit tests for the implemented story step.
 - Story Steps Report (`S<X.Y>-story-steps.md`)
 - Scaffolding Sprint Story
 
-**Key Outputs:**
+**Key Outputs → [Feed into Phase 7B.2 / 7B.3 once all steps pass]:**
 
 - Unit tests for the implemented step
 - Test results indicating pass/fail status
+
+### Phase 7B.2: Component Testing (`$testing-component-test S<X.Y>`) — Conditional (UI Stories)
+
+[Component Test Generation Prompt](../../testing/component-test/SKILL.md)
+
+#### Phase 7B.2 Purpose
+
+Generate and verify browser-rendered component tests for a UI/frontend story's components after all of its steps pass Phase 7B.1 unit tests.
+
+**Trigger (conditional):**
+
+- The story has UI/frontend scope; skip for non-UI stories and proceed directly to Phase 7B.3.
+
+**Required Inputs:**
+
+- Story Steps Report (`S<X.Y>-story-steps.md`) and Scaffolding Sprint Story
+- UI component implementation files for `S<X.Y>`
+- Project's dependency definition file and component tooling config
+
+**Key Outputs → [Feed into Phase 7B.3]:**
+
+- Passing component tests and story component report (`docs/testing/S<X.Y>_component_report.md`)
+
+### Phase 7B.3: Integration Testing (`$testing-integration-test S<X.Y>`)
+
+[Integration Testing Prompt](../../testing/integration-test/SKILL.md)
+
+#### Phase 7B.3 Purpose
+
+Verify that story `S<X.Y>`'s implemented steps compose correctly through their real collaborators after all of its steps pass Phase 7B.1 unit tests.
+
+**Required Inputs:**
+
+- Story Steps Report (`S<X.Y>-story-steps.md`) and Scaffolding Sprint Story
+- Implementation files for all of the story's steps
+- Project's dependency definition file and test runner config
+
+**Key Outputs → [Feed into next story or Phase 7B.4]:**
+
+- Passing integration tests and story integration report (`docs/testing/S<X.Y>_integration_report.md`)
+
+### Phase 7B.4: E2E Testing (`$testing-e2e-test`)
+
+[E2E Testing Prompt](../../testing/e2e-test/SKILL.md)
+
+#### Phase 7B.4 Purpose
+
+Verify that the scaffolding sprint's implemented stories compose into working critical-path user journeys at sprint close, after every story completes Phases 7B.1–7B.3.
+
+**Required Inputs:**
+
+- Scaffolding Sprint Stories (`docs/sprints/sprint_1_stories.md`)
+- Story Steps Reports for the sprint's stories
+- Project's dependency definition file and E2E tooling config
+
+**Key Outputs:**
+
+- Passing E2E tests and sprint E2E report (`docs/testing/sprint_1_e2e_report.md`)
 
 ## Workflow Chain Execution
 
@@ -361,14 +431,38 @@ Generate and verify unit tests for the implemented story step.
    - Requires complete story analysis outputs
    - Execute for each story and step, in sequence
 
-10. **Generate Unit Tests:**
+10. **Generate Unit Tests (Phase 7B.1):**
 
    ```cmd
    $testing-unit-test S<X.Y> [step-number]
    ```
 
    - Requires implemented code changes for the step
-   - Run after each implementation step, or as needed
+   - Run after each implementation step; iterate steps 9–10 until all steps of `S<X.Y>` pass
+
+11. **Generate Component Tests (Phase 7B.2 — conditional, UI stories):**
+
+   ```cmd
+   $testing-component-test S<X.Y>
+   ```
+
+   - Run once per UI/frontend story after all of its steps pass Phase 7B.1; skip for non-UI stories
+
+12. **Generate Integration Tests (Phase 7B.3):**
+
+   ```cmd
+   $testing-integration-test S<X.Y>
+   ```
+
+   - Run once per story after all of its steps pass Phase 7B.1 (and Phase 7B.2 for UI stories)
+
+13. **Run E2E Tests (Phase 7B.4 — sprint close):**
+
+   ```cmd
+   $testing-e2e-test
+   ```
+
+   - Run once at sprint close after all scaffolding sprint stories complete Phases 7B.1–7B.3
 
 ## Chain Dependencies
 
@@ -385,7 +479,10 @@ Each phase's primary output becomes a required input for the next phase.
 | Phase 5: Scaffolding Sprint Story Generation | Scaffolding Sprint Stories |
 | Phase 6: Story Analysis | Story Steps Report |
 | Phase 7A: Implementation | Implemented code changes |
-| Phase 7B: Unit Testing | Verified unit tests |
+| Phase 7B.1: Unit Testing | Verified unit tests |
+| Phase 7B.2: Component Testing (conditional, UI stories) | Verified component tests and story report |
+| Phase 7B.3: Integration Testing | Verified integration tests and story report |
+| Phase 7B.4: E2E Testing | Verified E2E tests and sprint report |
 
 ## Chain Integrity & Best Practices
 
@@ -471,11 +568,9 @@ demand at defined checkpoints rather than baked into the phases:
 
 | Skill | When to invoke |
 | --- | --- |
-| `$code-review <file>` | After each Phase 7A step, before its Phase 7B unit test |
+| `$code-review <file>` | After each Phase 7A step, before its Phase 7B.1 unit test |
 | `$ci-pipeline` | When designing or changing CI/CD workflows — continuous, per PR/merge, not release-bound |
-| `$testing-integration-test S<X.Y>` | Per story, after the Phase 7A/7B loop completes all of that story's steps |
-| `$code-security-audit [target]` | On the sprint branch diff before sprint close; its reproducer tests feed Phase 7B |
-| `$testing-e2e-test` | At sprint close, after the Phase 7A/7B loop completes for all stories; shares the session with `$code-security-audit` |
+| `$code-security-audit [target]` | On the sprint branch diff before sprint close; shares the sprint-close session with Phase 7B.4 (`$testing-e2e-test`); its reproducer tests feed Phase 7B.1 |
 | `$deployment-release` | When a release is ready — after the sprint-close gates; produces the runbook and executes with rollback triggers |
 | `$monitoring-observability` | When establishing or overhauling the monitoring stack — always-on operations, not release-bound |
 | `$incident-response` | When an incident is active or a postmortem is due — on-demand operations, not release-bound |
@@ -492,7 +587,7 @@ demand at defined checkpoints rather than baked into the phases:
 
 Record of SDLC areas covered by this chain and its on-demand skills:
 
-- [x] Integration / end-to-end testing (unit: Phase 7B; integration: `$testing-integration-test` per story; E2E: `$testing-e2e-test` at sprint close)
+- [x] Unit / component / integration / end-to-end testing (unit: Phase 7B.1 per step; component: Phase 7B.2 per UI story; integration: Phase 7B.3 per story; E2E: Phase 7B.4 at sprint close)
 - [x] Deployment / release workflow (covered by `$deployment-release`)
 - [x] CI/CD pipeline management (covered by `$ci-pipeline`; conventions reference: `.agent/specs/references/ci-cd-best-practices.md`)
 - [x] Monitoring / observability (covered by `$monitoring-observability`; deployment-window monitoring: `$deployment-release` STEP 5)

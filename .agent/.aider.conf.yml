@@ -183,7 +183,9 @@ file: docs/workflow_state.md
 #  - zzz
 
 ## specify a read-only file (can be used multiple times)
-read: .agent/AGENTS.md
+read:
+  - .agent/AGENTS.md
+  - AGENTS.md
 ## Specify multiple values like this:
 #read:
 #  - xxx

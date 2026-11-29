@@ -26,7 +26,7 @@
 - Prerequisite: the sprint's stories implemented and unit-tested (Phase 4A/4B or 7A/7B iteration loop complete)
 - Requires:
   - Sprint stories and story steps reports (acceptance criteria)
-  - Dependency definition file and E2E tooling (or a decision to add/defer)
+  - Dependency definition file and E2E tooling (or the baked-in @playwright/test fallback when the project declares none)
 - Assumptions: the application can run locally against real collaborators; the developer verifies all outputs
 - Modes: the prompt manages its own `/ask`/`/code` transitions
 
@@ -52,8 +52,8 @@
 
 ## Version
 
-- Current Version: 1.0.1
-- Last Updated: 2026-10-04
+- Current Version: 1.0.2
+- Last Updated: 2026-11-29
 - Stability: Experimental
 
 ## Purpose

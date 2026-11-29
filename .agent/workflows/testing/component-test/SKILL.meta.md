@@ -27,16 +27,16 @@
 - Fixtures copied from real API responses with provenance; coverage audit before any new test.
 
 ## Potential Challenges
-- Component tooling absent in the project (the common case) — resolved at the inventory step via `$code-dependency-management`.
+- Component tooling absent in the project (the common case) — resolved at the inventory step via the baked-in @playwright/test fallback (Layer D5); `$code-dependency-management` only when the baked-in runner is genuinely unavailable.
 - jsdom vs real-browser runtime confusion — visibility assertions are invalid under jsdom.
 - Reference drift between this pack and its sibling testing packs.
 
 ## Recommended Mitigation Strategies
-- Keep tool detection mechanical from the dependency definition file; route setup through `$code-dependency-management`.
+- Keep tool detection mechanical from the dependency definition file; fall back to the baked-in @playwright/test (Layer D5) when the project declares none, routing setup through `$code-dependency-management` only when the baked-in runner is genuinely unavailable.
 - State the runtime explicitly in the inventory and the report.
 - When sibling testing packs change, re-check this pack's inherited rules in the same session.
 
 ## Version
-- Current Version: 1.0.0
-- Last Updated: 2026-11-19
+- Current Version: 1.0.1
+- Last Updated: 2026-11-29
 - Stability: New

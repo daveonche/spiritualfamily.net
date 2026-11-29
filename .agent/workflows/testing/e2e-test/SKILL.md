@@ -47,7 +47,7 @@ Ask the user: "Are the sprint stories, the story steps reports for this sprint's
 1. Sprint stories (`docs/sprints/sprint_[number]_stories.md`)
 2. Story steps reports for this sprint's stories (`docs/analysis/S<X.Y>-story-steps.md`) — the source of acceptance criteria
 3. Project's dependency definition file (e.g., `package.json`)
-4. E2E tooling config, when present (e.g., `playwright.config.ts`, `cypress.config.js`)
+4. E2E tooling config, when present (e.g., `playwright.config.ts`, `cypress.config.js`); when the project declares none, the orchestrator's baked-in @playwright/test is the sanctioned fallback (see the [STOP] branch below)
 5. Existing E2E tests and helpers, when present
 
 Present EXACTLY:
@@ -60,7 +60,7 @@ I have found in the context:
 ✓ Existing E2E tests in [filenames or "No existing E2E tests found"]
 ```
 
-[STOP - If any essential items are missing, list them and wait. If the sprint stories are missing, suggest `$planning-sprint-story` (chain Phase 2). If a story's steps report is missing, suggest `$planning-story-analysis S<X.Y>` (Phase 3). If no E2E tooling is installed, ask the user whether to add one for the stack or defer this gate to a later sprint.]
+[STOP - If any essential items are missing, list them and wait. If the sprint stories are missing, suggest `$planning-sprint-story` (chain Phase 2). If a story's steps report is missing, suggest `$planning-story-analysis S<X.Y>` (Phase 3). If no E2E tooling is installed, fall back to the orchestrator's baked-in @playwright/test (exact-pinned in Layer D5 of `.agent/Dockerfile.aider` — the source of truth for its version; never describe it as "latest"), announce the fallback, and proceed with the gate: the project-level Playwright config is created at gate time (system Chromium via `executablePath`, per Layer D5). Ask the add-or-defer question only when the baked-in runner is genuinely unavailable (e.g., the pinned CLI does not resolve on PATH).]
 
 [STEP 2] Journey Scoping
 
@@ -114,8 +114,8 @@ Write the tests per the approved plan, applying the Core Rules below in the proj
 
 [STEP 6] Sprint-Close Handoff
 
-- If `$code-security-audit` has not run for this sprint, suggest running it now — the two gates share the sprint-close session.
-- This gate is not a chain phase: record its completion via `$session-checkpoint` or the sprint notes, not in the chain's phase checklist.
+- If `$code-security-audit` has not run for this sprint, suggest running it now — it shares the sprint-close session with Phase 4B.4/7B.4 (`$testing-e2e-test`).
+- Record completion in the chain's completion checklist and via `$session-checkpoint`.
 
 ## Core Rules
 
@@ -174,7 +174,7 @@ Example: `Line 8: Violates user-facing locators - uses CSS selector '#email', sh
 - `S<X.Y>` story IDs must come from the sprint stories file (chain Phase 2); do not guess them.
 - Run this gate only after the Phase 4A/4B (or 7A/7B) iteration loop has completed for all sprint stories — E2E asserts composed behavior, not per-step progress.
 - Do not run E2E and unit tests in the same command; different targets, different speeds.
-- Detect the E2E tool from the dependency definition file and config; write in that tool's idiom — do not import Playwright patterns into Cypress or vice versa.
+- Detect the E2E tool from the dependency definition file and config; when the project declares none, fall back to the orchestrator's baked-in @playwright/test (exact-pinned in Layer D5 of `.agent/Dockerfile.aider` — the source of truth for its version; never describe it as "latest"). Write in the active tool's idiom — do not import Playwright patterns into Cypress or vice versa.
 - A flaky E2E test is a failed test: fix it or quarantine it with a note in the report before sprint close; never ignore reds.
 - Keep the suite small: if a journey can be verified with fewer tests, write fewer tests.
 - Bracketed items in templates (e.g., `[filename]`, `[chosen filename]`) are placeholders — resolve them from context, never output them literally.

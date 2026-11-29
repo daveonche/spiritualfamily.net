@@ -54,9 +54,9 @@ From the story steps report and the implementation files, present the inventory 
 - Components in scope, per story step, with their render states (loading, empty, error, success) and props/emitted-events contracts
 - External edges per component: network calls (double via network interception) and browser APIs (double at the edge) — internal collaborators (child components, stores, routers) are never doubled
 - User-facing roles, labels, and text available as locator anchors
-- Component tooling detected from the dependency definition file and config, with its runtime (real browser vs jsdom)
+- Component tooling detected from the dependency definition file and config, with its runtime (real browser vs jsdom); when the project declares none, detection falls back to the orchestrator's baked-in @playwright/test (exact-pinned in Layer D5 of `.agent/Dockerfile.aider` — the source of truth for its version; never describe it as "latest"), and the project-level Playwright config is created at gate time (system Chromium via `executablePath`, per Layer D5)
 
-If no component tooling is installed, present the two options with default (template in `references/templates.md`) and route the chosen setup through `$code-dependency-management`.
+If no component tooling is installed, fall back to the orchestrator's baked-in @playwright/test (exact-pinned in Layer D5 of `.agent/Dockerfile.aider` — the source of truth for its version; never describe it as "latest") and proceed with it. Present the two options with default (template in `references/templates.md`) and route the chosen setup through `$code-dependency-management` only when the baked-in runner is genuinely unavailable (e.g., the pinned CLI does not resolve on PATH).
 
 [STOP - Wait for the user to approve the inventory and the tooling choice]
 
@@ -102,10 +102,10 @@ Write the tests per the approved plan, applying the consolidated rules (`referen
 3. When the user asks to save, output the report (skeleton in `references/templates.md`): components and states covered, test files created, run results, contract mismatches found and fixed, and known gaps or quarantined flakes.
 
 ### [STEP 6] Handoff
-- If `$testing-integration-test S<X.Y>` has not run for this story, suggest it next — the two gates are per-story siblings.
-- If both per-story gates are done and the sprint has more stories, suggest the next story's `$planning-story-analysis S<X.Y+1>` (chain Phase 3/6).
-- If this was the sprint's last story, suggest the sprint-close gates: `$testing-e2e-test` and `$code-security-audit` (they share the sprint-close session).
-- Record gate completion via `$session-checkpoint` or the sprint notes, not in the chain's phase checklist.
+- If `$testing-integration-test S<X.Y>` (Phase 4B.3/7B.3) has not run for this story, suggest it next.
+- If both per-story test phases (4B.2/7B.2 and 4B.3/7B.3) are done and the sprint has more stories, suggest the next story's `$planning-story-analysis S<X.Y+1>` (chain Phase 3/6).
+- If this was the sprint's last story, suggest Phase 4B.4/7B.4 (`$testing-e2e-test`) and the on-demand `$code-security-audit` gate (they share the sprint-close session).
+- Record completion in the chain's completion checklist and via `$session-checkpoint`.
 
 ## Status Command
 When `#component-test-status` is seen, present the current step, last completed step, and next action using the status template in `references/templates.md`. Never advance the workflow, skip steps, or change state. If the state is unclear, ask the user which step was last completed before answering.

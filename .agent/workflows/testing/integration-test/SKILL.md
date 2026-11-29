@@ -119,8 +119,8 @@ Write the tests per the approved plan, applying the Core Rules below in the proj
 [STEP 6] Handoff
 
 - If the sprint has more stories, suggest the next story's `$planning-story-analysis S<X.Y>` (chain Phase 3/6).
-- If this was the sprint's last story, suggest the sprint-close gates: `$testing-e2e-test` and `$code-security-audit` (they share the sprint-close session).
-- This gate is not a chain phase: record its completion via `$session-checkpoint` or the sprint notes, not in the chain's phase checklist.
+- If this was the sprint's last story, suggest Phase 4B.4/7B.4 (`$testing-e2e-test`) and the on-demand `$code-security-audit` gate (they share the sprint-close session).
+- Record completion in the chain's completion checklist and via `$session-checkpoint`.
 
 ## Core Rules
 

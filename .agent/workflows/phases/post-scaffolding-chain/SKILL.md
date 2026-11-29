@@ -8,7 +8,10 @@ This role responds to the following commands:
 - `$architecture-mobile-app-design` - Activates conditional mobile app design generation for mobile app stories (`.agent/workflows/architecture/mobile-app-design/SKILL.md`)
 - `$planning-story-analysis S<X.Y>` - Activates Phase 3: Story Analysis
 - `$code-implementation S<X.Y> [step-number]` - Activates Phase 4A: Implementation
-- `$testing-unit-test S<X.Y> [step-number]` - Activates Phase 4B: Unit Testing
+- `$testing-unit-test S<X.Y> [step-number]` - Activates Phase 4B.1: Unit Testing (per step)
+- `$testing-component-test S<X.Y>` - Activates Phase 4B.2: Component Testing (conditional — UI/frontend stories, per story)
+- `$testing-integration-test S<X.Y>` - Activates Phase 4B.3: Integration Testing (per story)
+- `$testing-e2e-test` - Activates Phase 4B.4: E2E Testing (sprint close)
 - `$code-dependency-management` - Activates conditional dependency management during implementation (`.agent/workflows/code/dependency-management/SKILL.md`)
 
 **Convention Check Reminder:** Before creating or editing any file, check the Conventions Reference Routing table in `.agent/AGENTS.md` and load the matching reference via `/read-only` before proceeding.
@@ -22,7 +25,7 @@ The post-scaffolding chain takes a project that has completed scaffolding and pr
 - **Mobile App Design** is invoked conditionally when Phase 2 generates a mobile app story, producing an approved mobile design direction and file inventory before that story's analysis.
 - **Phase 3** analyzes the chosen story so it is ready for implementation.
 - **Phase 4A** implements the analyzed story.
-- **Phase 4B** writes unit tests for the implementation.
+- **Phase 4B** tests the implementation across four layers: **4B.1** Unit Testing (per step), **4B.2** Component Testing (conditional, UI/frontend stories, per story), **4B.3** Integration Testing (per story), and **4B.4** E2E Testing (sprint close).
 - **Dependency Management** is invoked conditionally when an implementation phase introduces a new dependency.
 
 When you see `$workflows-post-scaffolding-chain`, activate this role:
@@ -53,7 +56,10 @@ Each phase depends on the output of the previous phase. Use this table to choose
 | Mobile App Design (conditional) | A mobile app story from Phase 2; framework detection; tech stack naming a mobile client | Approved mobile design direction and file inventory |
 | Phase 3: Story Analysis `S<X.Y>` | A sprint story ID from Phase 2 or from the open sprint's story file (Mid-Sprint Entry) | Analyzed story steps and acceptance criteria |
 | Phase 4A: Implementation `S<X.Y>` | Analyzed story from Phase 3 | Implemented code changes |
-| Phase 4B: Unit Testing `S<X.Y>` | Implemented code from Phase 4A | Unit tests and validation results |
+| Phase 4B.1: Unit Testing `S<X.Y>` | Implemented code from Phase 4A | Unit tests and validation results |
+| Phase 4B.2: Component Testing `S<X.Y>` (conditional) | UI/frontend story with all steps passing Phase 4B.1 | Component tests and story component report |
+| Phase 4B.3: Integration Testing `S<X.Y>` | Story with all steps passing Phase 4B.1 | Integration tests and story integration report |
+| Phase 4B.4: E2E Testing | All sprint stories passing Phases 4B.1–4B.3 | E2E tests and sprint E2E report |
 | Dependency Management | Detection of a new dependency during Phase 4A | Dependency plan and integration steps |
 
 ### Available Phase Commands
@@ -66,7 +72,10 @@ Each phase depends on the output of the previous phase. Use this table to choose
 | `$architecture-mobile-app-design` | Conditional: Mobile App Design Generation (mobile app stories) |
 | `$planning-story-analysis S<X.Y>` | Phase 3: Story Analysis |
 | `$code-implementation S<X.Y> [step-number]` | Phase 4A: Implementation |
-| `$testing-unit-test S<X.Y> [step-number]` | Phase 4B: Unit Testing |
+| `$testing-unit-test S<X.Y> [step-number]` | Phase 4B.1: Unit Testing (per step) |
+| `$testing-component-test S<X.Y>` | Phase 4B.2: Component Testing (conditional, UI stories, per story) |
+| `$testing-integration-test S<X.Y>` | Phase 4B.3: Integration Testing (per story) |
+| `$testing-e2e-test` | Phase 4B.4: E2E Testing (sprint close) |
 | `$code-dependency-management` | Conditional: Dependency Management |
 
 ### Chain Completion Checklist
@@ -77,7 +86,10 @@ Each phase depends on the output of the previous phase. Use this table to choose
 - [ ] Conditional Mobile App Design completed for each mobile app story before its story analysis.
 - [ ] Phase 3: At least one story is analyzed with actionable steps and acceptance criteria.
 - [ ] Phase 4A: The analyzed story is implemented.
-- [ ] Phase 4B: Unit tests are written and passing.
+- [ ] Phase 4B.1: Unit tests are written and passing for every step.
+- [ ] Phase 4B.2: Component tests are written and passing for each UI/frontend story.
+- [ ] Phase 4B.3: Integration tests are written and passing for each story.
+- [ ] Phase 4B.4: E2E tests are written and passing at sprint close.
 - [ ] Conditional Dependency Management completed only if a new dependency was introduced.
 
 ### Gotchas
@@ -124,8 +136,14 @@ Mobile App Design (conditional, mobile app stories)
 Phase 3: Story Analysis
 ↓ [Outputs feed Phase 4A]
 Phase 4A: Implementation
-↓ [Outputs feed Phase 4B]
-Phase 4B: Unit Testing
+↓ [Outputs feed Phase 4B.1; iterates per step]
+Phase 4B.1: Unit Testing (per step)
+↓ [After all steps of S<X.Y> pass]
+Phase 4B.2: Component Testing (conditional, UI stories, per story)
+↓ [Outputs feed Phase 4B.3]
+Phase 4B.3: Integration Testing (per story)
+↓ [After all sprint stories complete]
+Phase 4B.4: E2E Testing (sprint close)
 ```
 
 ## Overview
@@ -270,11 +288,11 @@ During the implementation phase, if the Implementation Prompt determines that ne
 
 Phases 4A and 4B iterate until all steps for a user story have been implemented and unit tested.
 
-### Phase 4B: Unit Testing (`$testing-unit-test S<X.Y> [step-number]`)
+### Phase 4B.1: Unit Testing (`$testing-unit-test S<X.Y> [step-number]`)
 
 [Unit Test Generation Prompt](../../testing/unit-test/SKILL.md)
 
-#### Phase 4B Purpose
+#### Phase 4B.1 Purpose
 
 Generate and verify unit tests for the implemented story step, ensuring comprehensive test coverage.
 
@@ -285,7 +303,7 @@ Generate and verify unit tests for the implemented story step, ensuring comprehe
 - Sprint story
 - Project's dependency definition file (e.g., `package.json`)
 
-**Key Outputs:**
+**Key Outputs → [Feed into Phase 4B.2 / 4B.3 once all steps pass]:**
 
 - Unit tests for the implemented step
 - Test results indicating pass/fail status
@@ -293,7 +311,65 @@ Generate and verify unit tests for the implemented story step, ensuring comprehe
 
 **Failure Loop:**
 
-If unit tests fail, route the failure back to Phase 4A to fix the implementation; revise the test in Phase 4B only when the test itself is wrong. Re-run Phase 4B until all tests pass before moving to the next step or story.
+If unit tests fail, route the failure back to Phase 4A to fix the implementation; revise the test in Phase 4B.1 only when the test itself is wrong. Re-run Phase 4B.1 until all tests pass before moving to the next step or story.
+
+### Phase 4B.2: Component Testing (`$testing-component-test S<X.Y>`) — Conditional (UI Stories)
+
+[Component Test Generation Prompt](../../testing/component-test/SKILL.md)
+
+#### Phase 4B.2 Purpose
+
+Generate and verify browser-rendered component tests for a UI/frontend story's components after all of its steps pass Phase 4B.1 unit tests.
+
+**Trigger (conditional):**
+
+- The story has UI/frontend scope; skip for non-UI stories and proceed directly to Phase 4B.3.
+
+**Required Inputs:**
+
+- Story Steps Report (`S<X.Y>-story-steps.md`) and Sprint story
+- UI component implementation files for `S<X.Y>`
+- Project's dependency definition file and component tooling config
+
+**Key Outputs → [Feed into Phase 4B.3]:**
+
+- Passing component tests and story component report (`docs/testing/S<X.Y>_component_report.md`)
+
+### Phase 4B.3: Integration Testing (`$testing-integration-test S<X.Y>`)
+
+[Integration Testing Prompt](../../testing/integration-test/SKILL.md)
+
+#### Phase 4B.3 Purpose
+
+Verify that story `S<X.Y>`'s implemented steps compose correctly through their real collaborators after all of its steps pass Phase 4B.1 unit tests.
+
+**Required Inputs:**
+
+- Story Steps Report (`S<X.Y>-story-steps.md`) and Sprint story
+- Implementation files for all of the story's steps
+- Project's dependency definition file and test runner config
+
+**Key Outputs → [Feed into next story or Phase 4B.4]:**
+
+- Passing integration tests and story integration report (`docs/testing/S<X.Y>_integration_report.md`)
+
+### Phase 4B.4: E2E Testing (`$testing-e2e-test`)
+
+[E2E Testing Prompt](../../testing/e2e-test/SKILL.md)
+
+#### Phase 4B.4 Purpose
+
+Verify that the sprint's implemented stories compose into working critical-path user journeys at sprint close, after every story in the sprint completes Phases 4B.1–4B.3.
+
+**Required Inputs:**
+
+- Sprint stories (`docs/sprints/sprint_[number]_stories.md`)
+- Story Steps Reports for the sprint's stories
+- Project's dependency definition file and E2E tooling config
+
+**Key Outputs:**
+
+- Passing E2E tests and sprint E2E report (`docs/testing/sprint_[number]_e2e_report.md`)
 
 ## Workflow Chain Execution
 
@@ -354,20 +430,44 @@ If unit tests fail, route the failure back to Phase 4A to fix the implementation
    - Requires complete story analysis outputs
    - Execute for each story and step, in sequence
 
-7. **Generate Unit Tests:**
+7. **Generate Unit Tests (Phase 4B.1):**
 
    ```cmd
    $testing-unit-test S<X.Y> [step-number]
    ```
 
    - Requires implemented code changes for the step
-   - Run after each implementation step, or as needed
+   - Run after each implementation step; iterate steps 6–7 until all steps of `S<X.Y>` pass
 
-8. **Iterate to the next open story:**
+8. **Generate Component Tests (Phase 4B.2 — conditional, UI stories):**
 
-   After Phase 4B passes for a story, return to step 5 with the next open
-   story's `S<X.Y>` ID and repeat steps 5-7 until every story in the sprint
-   is implemented and unit tested.
+   ```cmd
+   $testing-component-test S<X.Y>
+   ```
+
+   - Run once per UI/frontend story after all of its steps pass Phase 4B.1; skip for non-UI stories
+
+9. **Generate Integration Tests (Phase 4B.3):**
+
+   ```cmd
+   $testing-integration-test S<X.Y>
+   ```
+
+   - Run once per story after all of its steps pass Phase 4B.1 (and Phase 4B.2 for UI stories)
+
+10. **Iterate to the next open story:**
+
+   After Phases 4B.1–4B.3 pass for a story, return to step 5 with the next open
+   story's `S<X.Y>` ID and repeat steps 5–9 until every story in the sprint
+   is implemented and tested.
+
+11. **Run E2E Tests (Phase 4B.4 — sprint close):**
+
+   ```cmd
+   $testing-e2e-test
+   ```
+
+   - Run once at sprint close after all sprint stories complete Phases 4B.1–4B.3
 
 ## Chain Dependencies
 
@@ -454,11 +554,9 @@ demand at defined checkpoints rather than baked into the phases:
 
 | Skill | When to invoke |
 | --- | --- |
-| `$code-review <file>` | After each Phase 4A step, before its Phase 4B unit test |
+| `$code-review <file>` | After each Phase 4A step, before its Phase 4B.1 unit test |
 | `$ci-pipeline` | When designing or changing CI/CD workflows — continuous, per PR/merge, not release-bound |
-| `$testing-integration-test S<X.Y>` | Per story, after the Phase 4A/4B loop completes all of that story's steps |
-| `$code-security-audit [target]` | On the sprint branch diff before sprint close; its reproducer tests feed Phase 4B |
-| `$testing-e2e-test` | At sprint close, after the Phase 4A/4B loop completes for all stories; shares the session with `$code-security-audit` |
+| `$code-security-audit [target]` | On the sprint branch diff before sprint close; shares the sprint-close session with Phase 4B.4 (`$testing-e2e-test`); its reproducer tests feed Phase 4B.1 |
 | `$deployment-release` | When a release is ready — after the sprint-close gates; produces the runbook and executes with rollback triggers |
 | `$monitoring-observability` | When establishing or overhauling the monitoring stack — always-on operations, not release-bound |
 | `$incident-response` | When an incident is active or a postmortem is due — on-demand operations, not release-bound |
@@ -475,7 +573,7 @@ demand at defined checkpoints rather than baked into the phases:
 
 Record of SDLC areas covered by this chain and its on-demand skills:
 
-- [x] Integration / end-to-end testing (unit: Phase 4B; integration: `$testing-integration-test` per story; E2E: `$testing-e2e-test` at sprint close)
+- [x] Unit / component / integration / end-to-end testing (unit: Phase 4B.1 per step; component: Phase 4B.2 per UI story; integration: Phase 4B.3 per story; E2E: Phase 4B.4 at sprint close)
 - [x] Deployment / release workflow (covered by `$deployment-release`)
 - [x] CI/CD pipeline management (covered by `$ci-pipeline`; conventions reference: `.agent/specs/references/ci-cd-best-practices.md`)
 - [x] Monitoring / observability (covered by `$monitoring-observability`; deployment-window monitoring: `$deployment-release` STEP 5)
