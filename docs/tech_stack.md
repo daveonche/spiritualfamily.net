@@ -3,7 +3,7 @@
 ## Core Technology
 
 - elgg/elgg 7.1.4 (raised from 7.1.0 2026-11-29; latest stable 7.x per Packagist)
-- PHP 8.4 (platform pin; raised from 8.3 2026-11-29 — 8.3 EOL 2027-12-31 vs 8.4 EOL 2028-12-31 per endoflife.date)
+- PHP 8.5.13 (platform pin; raised from 8.2.21 2026-11-30 — newest exact tag shipped by the upstream base `coldtrick/elgg_webserver` per the Docker Hub tag listing; elgg/elgg 7.1.4 requires `php >= 8.3`)
 - Composer with asset-packagist.org repository
 
 ## Required Dependencies
@@ -105,9 +105,9 @@ Elgg 2.3 core per REQ-FR-PU-7: embed, legacy_urls, diagnostics, logbrowser, logr
 
 ## Compatibility Matrix
 
-| Dependency | elgg/elgg 7.1.4 | PHP 8.4 | Evidence |
+| Dependency | elgg/elgg 7.1.4 | PHP 8.5.13 | Evidence |
 | --- | :---: | :---: | --- |
-| coldtrick/event_manager v21.2 | ✓ | ✓ | conflict `elgg/elgg <7.0`; dompdf ~3.1.0 supports PHP 8.4 (`php ^7.1 \|\| ^8.0` at v3.1.6) |
+| coldtrick/event_manager v21.2 | ✓ | ✓ | conflict `elgg/elgg <7.0`; dompdf ~3.1.0 supports PHP 8.5 (`php ^7.1 \|\| ^8.0` at v3.1.6) |
 | coldtrick/newsletter v13.0 | ✓ | ✓ | no elgg constraint declared at v13.0 (conflict `elgg/elgg <7.0` from v13.0.1) |
 | coldtrick/questions v15.0 | ✓ | ✓ | conflict `elgg/elgg <7.0` |
 | coldtrick/site_announcements v13.0 | ✓ | ✓ | no elgg constraint declared at v13.0 (conflict `elgg/elgg <7.0` from v13.0.1) |

@@ -3,7 +3,12 @@
 namespace Elgg\WebServices;
 
 use Elgg\Collections\CollectionItemInterface;
+use Elgg\Exceptions\AuthenticationException;
 use Elgg\Exceptions\DomainException;
+use Elgg\Exceptions\Http\BadRequestException;
+use Elgg\Exceptions\Http\MethodNotAllowedException;
+use Elgg\Exceptions\Http\NotImplementedException;
+use Elgg\Exceptions\HttpException;
 use Elgg\Exceptions\InvalidArgumentException;
 use Elgg\Request;
 
@@ -22,13 +27,6 @@ use Elgg\Request;
  */
 class ApiMethod implements CollectionItemInterface {
 
-	/**
-	 * @var callable
-	 */
-	protected $callback;
-	
-	protected string $method;
-	
 	protected array $params = [];
 	
 	protected string $description = '';
@@ -47,9 +45,7 @@ class ApiMethod implements CollectionItemInterface {
 	 * @param string   $method   the API method name
 	 * @param callable $callback Callback function when the API method is called
 	 */
-	public function __construct(string $method, $callback) {
-		$this->method = $method;
-		$this->callback = $callback;
+	public function __construct(protected string $method, protected $callback) {
 	}
 	
 	/**
@@ -62,8 +58,7 @@ class ApiMethod implements CollectionItemInterface {
 	 * @throws \Elgg\Exceptions\DomainException
 	 * @throws \Elgg\Exceptions\InvalidArgumentException
 	 */
-	public function __set($name, $value): void {
-		
+	public function __set(string $name, mixed $value): void {
 		switch ($name) {
 			case 'method':
 			case 'callback':
@@ -131,7 +126,7 @@ class ApiMethod implements CollectionItemInterface {
 	 *
 	 * @return mixed
 	 */
-	public function __get($name) {
+	public function __get(string $name) {
 		return $this->$name;
 	}
 	
@@ -142,7 +137,7 @@ class ApiMethod implements CollectionItemInterface {
 	 *
 	 * @return bool
 	 */
-	public function __isset($name): bool {
+	public function __isset(string $name): bool {
 		return isset($this->$name);
 	}
 	
@@ -216,24 +211,46 @@ class ApiMethod implements CollectionItemInterface {
 	 * @param Request $request the Elgg request
 	 *
 	 * @return \GenericResult The result of the execution
-	 * @throws \APIException
+	 * @throws HttpException
 	 */
-	public function execute(Request $request) {
+	public function execute(Request $request): \GenericResult {
+		try {
+			$this->assertApiAuthentication();
+		} catch (AuthenticationException $e) {
+			$result = \ErrorResult::getInstance($e->getMessage(), \ErrorResult::RESULT_FAIL_APIKEY_INVALID, $e);
+			$result->setHttpStatus(ELGG_HTTP_FORBIDDEN);
+			
+			return $result;
+		}
+		
+		try {
+			$this->assertUserAuthentication();
+		} catch (AuthenticationException $e) {
+			$result = \ErrorResult::getInstance($e->getMessage(), \ErrorResult::RESULT_FAIL_AUTHTOKEN, $e);
+			$result->setHttpStatus(ELGG_HTTP_FORBIDDEN);
+			
+			return $result;
+		}
+		
 		$handlers = _elgg_services()->handlers;
 		
 		$callable = $handlers->resolveCallable($this->callback);
 		
 		// function must be callable
 		if (empty($callable)) {
-			throw new \APIException(elgg_echo('APIException:FunctionDoesNotExist', [$this->method]));
+			throw new NotImplementedException(elgg_echo('APIException:FunctionDoesNotExist', [$this->method]));
 		}
 		
 		// check http call method
 		if ($this->call_method !== $request->getMethod()) {
-			throw new \APIException(elgg_echo('APIException:InvalidCallMethod', [$this->method, $this->call_method]));
+			throw new MethodNotAllowedException(elgg_echo('APIException:InvalidCallMethod', [$this->method, $this->call_method]));
 		}
 		
-		$parameters = $this->getParameters($request);
+		try {
+			$parameters = $this->getParameters($request);
+		} catch (\APIException $e) {
+			throw new BadRequestException($e->getMessage(), 0, $e);
+		}
 		
 		if ($this->supply_associative) {
 			$result = call_user_func($callable, $parameters);
@@ -250,7 +267,7 @@ class ApiMethod implements CollectionItemInterface {
 		}
 		
 		if ($result === false) {
-			throw new \APIException(elgg_echo('APIException:FunctionParseError', [
+			return \ErrorResult::getInstance(elgg_echo('APIException:FunctionParseError', [
 				$handlers->describeCallable($this->callback),
 				var_export($parameters, true),
 			]));
@@ -258,7 +275,7 @@ class ApiMethod implements CollectionItemInterface {
 		
 		if ($result === null) {
 			// If no value
-			throw new \APIException(elgg_echo('APIException:FunctionNoReturn', [
+			return \ErrorResult::getInstance(elgg_echo('APIException:FunctionNoReturn', [
 				$handlers->describeCallable($this->callback),
 				var_export($parameters, true),
 			]));
@@ -269,11 +286,54 @@ class ApiMethod implements CollectionItemInterface {
 	}
 	
 	/**
+	 * Check the API authentication
+	 *
+	 * @return void
+	 * @throws AuthenticationException
+	 * @since 7.1
+	 */
+	final protected function assertApiAuthentication(): void {
+		if (!$this->require_api_auth) {
+			return;
+		}
+		
+		if (!elgg_pam_authenticate('api')) {
+			throw new AuthenticationException(elgg_echo('APIException:APIAuthenticationFailed'));
+		}
+	}
+	
+	/**
+	 * Check the user authentication
+	 *
+	 * @return void
+	 * @throws AuthenticationException
+	 * @since 7.1
+	 */
+	final protected function assertUserAuthentication(): void {
+		$exception = null;
+		try {
+			$user_authenticated = elgg_pam_authenticate('api:user');
+		} catch (AuthenticationException $exception) {
+			// user authentication failed
+			$user_authenticated = false;
+		}
+		
+		// check if user authentication is required
+		if ($this->require_user_auth && $user_authenticated !== true) {
+			if ($exception instanceof AuthenticationException) {
+				throw $exception;
+			}
+			
+			throw new AuthenticationException(elgg_echo('SecurityException:authenticationfailed'));
+		}
+	}
+	
+	/**
 	 * Get a readable version of the api endpoint callable
 	 *
 	 * @return string
 	 */
-	public function describeCallable() {
+	public function describeCallable(): string {
 		return _elgg_services()->handlers->describeCallable($this->callback);
 	}
 	
@@ -285,21 +345,21 @@ class ApiMethod implements CollectionItemInterface {
 	 * @param Request $request the Elgg request
 	 *
 	 * @return array containing parameters as key => value
-	 * @throws \APIException
+	 * @throws BadRequestException
 	 */
-	protected function getParameters(Request $request) {
+	protected function getParameters(Request $request): array {
 		$sanitised = [];
 		
 		// if there are parameters, sanitize them
 		foreach ($this->params as $key => $settings) {
 			$default = elgg_extract('default', $settings);
 			
-			// Make things go through the sanitiser
+			// Make things go through the sanitizer
 			$value = $request->getParam($key, $default);
 			
 			// check required
 			if ((bool) elgg_extract('required', $settings) && elgg_is_empty($value)) {
-				throw new \APIException(elgg_echo('APIException:MissingParameterInMethod', [$key, $this->method]));
+				throw new BadRequestException(elgg_echo('APIException:MissingParameterInMethod', [$key, $this->method]));
 			}
 			
 			// type cast
@@ -317,9 +377,9 @@ class ApiMethod implements CollectionItemInterface {
 	 * @param string $type  required type
 	 *
 	 * @return mixed
-	 * @throws \APIException
+	 * @throws BadRequestException
 	 */
-	protected function typeCastParameter(string $key, $value, string $type) {
+	protected function typeCastParameter(string $key, mixed $value, string $type): mixed {
 		if (is_null($value)) {
 			return null;
 		}
@@ -348,12 +408,12 @@ class ApiMethod implements CollectionItemInterface {
 			case 'array':
 				// we can handle an array of strings, maybe ints, definitely not booleans or other arrays
 				if (!is_array($value)) {
-					throw new \APIException(elgg_echo('APIException:ParameterNotArray', [$key]));
+					throw new BadRequestException(elgg_echo('APIException:ParameterNotArray', [$key]));
 				}
 				return $value;
 				
 			default:
-				throw new \APIException(elgg_echo('APIException:UnrecognisedTypeCast', [$type, $key, $this->method]));
+				throw new BadRequestException(elgg_echo('APIException:UnrecognisedTypeCast', [$type, $key, $this->method]));
 		}
 	}
 	
@@ -364,15 +424,15 @@ class ApiMethod implements CollectionItemInterface {
 	 */
 	
 	/**
-	 * {@inheritDoc}
+	 * {@inheritdoc}
 	 */
-	public function getPriority() {
+	public function getPriority(): int {
 		// methods don't have a priority, only needed for CollectionItemInterface
 		return 1;
 	}
 
 	/**
-	 * {@inheritDoc}
+	 * {@inheritdoc}
 	 *
 	 * @return string
 	 */

@@ -18,6 +18,8 @@ namespace Cake\Database;
 
 use Cake\Database\Expression\AggregateExpression;
 use Cake\Database\Expression\FunctionExpression;
+use Cake\Database\Expression\QueryExpression;
+use Cake\Database\Expression\StringAggExpression;
 use InvalidArgumentException;
 
 /**
@@ -33,6 +35,10 @@ class FunctionsBuilder
 {
     /**
      * Returns a FunctionExpression representing a call to SQL RAND function.
+     *
+     * Driver transformations:
+     *  - **Postgres**: random()
+     *  - **Sqlite**: abs(random() % 1)
      *
      * @return \Cake\Database\Expression\FunctionExpression
      */
@@ -107,7 +113,33 @@ class FunctionsBuilder
     }
 
     /**
+     * Returns an AggregateExpression representing a portable string aggregation call.
+     *
+     * @param \Cake\Database\ExpressionInterface|string $expression The value to aggregate.
+     * @param string $separator The separator inserted between values.
+     * @param \Cake\Database\ExpressionInterface|array|string|null $orderBy Aggregate-local ordering.
+     * @param array $types List of types to bind to the arguments.
+     * @return \Cake\Database\Expression\StringAggExpression
+     */
+    public function stringAgg(
+        ExpressionInterface|string $expression,
+        string $separator,
+        ExpressionInterface|array|string|null $orderBy = null,
+        array $types = [],
+    ): StringAggExpression {
+        $params = $this->toLiteralParam($expression);
+        $params[] = $separator;
+
+        return new StringAggExpression($params, $types, $orderBy);
+    }
+
+    /**
      * Returns a FunctionExpression representing a string concatenation
+     *
+     * Driver transformations:
+     *  - **Postgres**: expression1 || expression2 || expression3 ...
+     *  - **Sqlite**: expression1 || expression2 || expression3 ...
+     *  - **SqlServer**: expression1 + expression2 + expression3 ...
      *
      * @param array $args List of strings or expressions to concatenate
      * @param array $types list of types to bind to the arguments
@@ -137,12 +169,19 @@ class FunctionsBuilder
      * is the default type name. Use `setReturnType()` to update it.
      *
      * @param \Cake\Database\ExpressionInterface|string $field Field or expression to cast.
-     * @param string $dataType The SQL data type. Must be a simple alphanumeric string.
+     * @param string $dataType The SQL data type.
      * @return \Cake\Database\Expression\FunctionExpression
      */
     public function cast(ExpressionInterface|string $field, string $dataType): FunctionExpression
     {
-        $this->ensureSimpleString('dataType', $dataType);
+        if (
+            !preg_match(
+                '/^[a-zA-Z][a-zA-Z0-9_.]*(?:\s[a-zA-Z0-9_.]*)?(?:(?:[\[\]]*?)|(?:\(\s*\d+\s*(?:,\s*\d+\s*)?\)))?$/',
+                $dataType,
+            )
+        ) {
+            throw new InvalidArgumentException('cast() `dataType` must be a SQL data type');
+        }
         $expression = new FunctionExpression('CAST', $this->toLiteralParam($field));
 
         return $expression->setConjunction(' AS')->add([$dataType => 'literal']);
@@ -151,6 +190,11 @@ class FunctionsBuilder
     /**
      * Returns a FunctionExpression representing the difference in days between
      * two dates.
+     *
+     * Driver transformations:
+     *  - **Postgres**: expression1 - expression2
+     *  - **Sqlite**: ROUND(JULIANDAY(expression1) - JULIANDAY(expression2))
+     *  - **SqlServer**: datediff(day, expression1, expression2)
      *
      * @param array $args List of expressions to obtain the difference in days.
      * @param array $types list of types to bind to the arguments
@@ -180,6 +224,11 @@ class FunctionsBuilder
     /**
      * Returns the specified date part from the SQL expression.
      *
+     * Driver transformations:
+     *  - **Postgres**: extract(part FROM expression)
+     *  - **Sqlite**: strftime('%part', expression)
+     *  - **SqlServer**: datepart(part, expression)
+     *
      * @param string $part Part of the date to return. Must be a simple alphanumeric string.
      * @param \Cake\Database\ExpressionInterface|string $expression Expression to obtain the date part from.
      * @param array $types list of types to bind to the arguments
@@ -187,7 +236,7 @@ class FunctionsBuilder
      */
     public function extract(string $part, ExpressionInterface|string $expression, array $types = []): FunctionExpression
     {
-        $this->ensureSimpleString('part', $part);
+        QueryExpression::ensureSimpleString('part', $part);
         $expression = new FunctionExpression('EXTRACT', $this->toLiteralParam($expression), $types, 'integer');
 
         return $expression->setConjunction(' FROM')->add([$part => 'literal'], [], true);
@@ -195,6 +244,11 @@ class FunctionsBuilder
 
     /**
      * Add the time unit to the date expression
+     *
+     * Driver transformations:
+     *  - **Postgres**: expression + interval 'value unit'
+     *  - **Sqlite**: datetime(expression, 'value unit')
+     *  - **SqlServer**: dateadd(unit, value, expression)
      *
      * @param \Cake\Database\ExpressionInterface|string $expression Expression to obtain the date part from.
      * @param string|int $value Value to be added. Use negative to subtract.
@@ -211,7 +265,7 @@ class FunctionsBuilder
         if (!is_numeric($value)) {
             $value = 0;
         }
-        $this->ensureSimpleString('unit', $unit);
+        QueryExpression::ensureSimpleString('unit', $unit);
         $interval = $value . ' ' . $unit;
         $expression = new FunctionExpression('DATE_ADD', $this->toLiteralParam($expression), $types, 'datetime');
 
@@ -221,6 +275,11 @@ class FunctionsBuilder
     /**
      * Returns a FunctionExpression representing a call to SQL WEEKDAY function.
      * 1 - Sunday, 2 - Monday, 3 - Tuesday...
+     *
+     * Driver transformations:
+     *  - **Postgres**: extract(DOW FROM expression) + 1
+     *  - **Sqlite**: strftime('%w', expression) + 1
+     *  - **SqlServer**: datepart(WEEKDAY, expression)
      *
      * @param \Cake\Database\ExpressionInterface|string $expression the function argument
      * @param array $types list of types to bind to the arguments
@@ -248,6 +307,20 @@ class FunctionsBuilder
      * Returns a FunctionExpression representing a call that will return the current
      * date and time. By default it returns both date and time, but you can also
      * make it generate only the date or only the time.
+     *
+     * Driver transformations:
+     *  - **Postgres**:
+     *    - datetime: localtimestamp(0)
+     *    - date: cast(localtimestamp(0) AS date)
+     *    - time: cast(localtimestamp(0) AS time)
+     *  - **Sqlite**:
+     *    - datetime: datetime('now')
+     *    - date: date('now')
+     *    - time: time('now')
+     *  - **SqlServer**:
+     *    - datetime: getutcdate()
+     *    - date: convert(date, getutcdate())
+     *    - time: convert(time, getutcdate())
      *
      * @param string $type (datetime|date|time)
      * @return \Cake\Database\Expression\FunctionExpression
@@ -331,6 +404,10 @@ class FunctionsBuilder
     /**
      * Returns a FunctionExpression representing the Json Value
      *
+     * Driver transformations:
+     *  - **Postgres**: jsonb_path_query
+     *  - **Sqlite**: json_extract
+     *
      * @param \Cake\Database\ExpressionInterface|string $expression The Json value or json field
      * @param string $jsonPath A valid JSON PATH Query
      * @param array $types list of types to bind to the arguments
@@ -352,7 +429,7 @@ class FunctionsBuilder
      * @param string $name The SQL aggregate function name
      * @param array $params Array of arguments to be passed to the function.
      *     Can be an associative array with the literal value or identifier:
-     *     `['value' => 'literal']` or `['value' => 'identifier']
+     *     `['value' => 'literal']` or `['value' => 'identifier']`
      * @param array $types Array of types that match the names used in `$params`:
      *     `['name' => 'type']`
      * @param string $return Return type of the entire expression. Defaults to float.
@@ -394,20 +471,5 @@ class FunctionsBuilder
         }
 
         return [$expression];
-    }
-
-    /**
-     * Ensures that string values are simple ascii values with no whitespace
-     *
-     * @param string $parameterName The name of the parameter being checked.
-     * @param string $value The value to check
-     * @return void
-     */
-    protected function ensureSimpleString(string $parameterName, string $value): void
-    {
-        if (preg_match('/^[a-zA-Z0-9]+$/', $value)) {
-            return;
-        }
-        throw new InvalidArgumentException("Argument `{$parameterName}` must be an alphanumeric string");
     }
 }

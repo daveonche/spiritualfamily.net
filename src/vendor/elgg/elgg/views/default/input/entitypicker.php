@@ -10,6 +10,7 @@
  *                               If using custom options, make sure to impose a signed request gatekeeper in the resource view
  * @uses $vars['placeholder']    Optional placeholder text for the input
  * @uses $vars['item_view']      The item view to use for the display of the values (default 'input/autocomplete/item')
+ * @uses $vars['sortable']       Boolean to control if items in the list are sortable
  *
  * Defaults to lazy load entity lists in alphabetical order. User needs to type two characters before seeing the user popup list.
  *
@@ -20,6 +21,12 @@
 $name = elgg_extract('name', $vars, 'entities', false);
 
 $guids = (array) elgg_extract('values', $vars, elgg_extract('value', $vars, []));
+$limit = (int) elgg_extract('limit', $vars, 0);
+
+$save_as_array = (bool) elgg_extract('save_as_array', $vars, true);
+if ($limit !== 1) {
+	$save_as_array = true;
+}
 
 $params = elgg_extract('options', $vars, []);
 
@@ -33,10 +40,11 @@ if (!empty($params)) {
 }
 
 $params['view'] = 'json'; // force json viewtype
+$params['save_as_array'] = $save_as_array;
 
 $wrapper_options = [
 	'class' => elgg_extract_class($vars, ['elgg-entity-picker']),
-	'data-limit' => (int) elgg_extract('limit', $vars, 0),
+	'data-limit' => $limit,
 	'data-name' => $name,
 	'data-match-on' => elgg_extract('match_on', $vars, 'entities', false),
 	'data-handler' => elgg_http_add_url_query_elements(elgg_extract('handler', $vars, 'livesearch'), $params),
@@ -66,19 +74,25 @@ foreach ($guids as $guid) {
 	$items .= elgg_view($item_view, [
 		'entity' => $entity,
 		'input_name' => $name,
+		'save_as_array' => $save_as_array,
 	]);
 }
 
-$picker .= elgg_format_element('ul', ['class' => [
+$list_class = [
 	'elgg-list',
 	'elgg-entity-picker-list',
-]], $items);
+];
+if (elgg_extract('sortable', $vars)) {
+	$list_class[] = 'elgg-entity-picker-sortable';
+}
+
+$picker .= elgg_format_element('ul', ['class' => $list_class], $items);
 
 echo elgg_format_element('div', $wrapper_options, $picker);
 
 ?>
-<script>
-	import('input/entitypicker').then((entitypicker) => {
-		entitypicker.default.setup('.elgg-entity-picker[data-name="' + <?= json_encode($name) ?> + '"]');
-	});
+<script type="module">
+	import entitypicker from 'input/entitypicker';
+	
+	entitypicker.setup('.elgg-entity-picker[data-name=<?= json_encode($name) ?>]');
 </script>

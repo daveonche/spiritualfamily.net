@@ -17,7 +17,7 @@ return [
 	],
 	'all' => [
 		'all' => [
-			\Elgg\Notifications\EnqueueEventHandler::class => [
+			\Elgg\Notifications\Events\Enqueue::class => [
 				'priority' => 700,
 			],
 		],
@@ -40,11 +40,6 @@ return [
 	'cache:clear:before' => [
 		'system' => [
 			'\Elgg\Cache\EventHandlers::disable' => [],
-		],
-	],
-	'cache:generate' => [
-		'css' => [
-			\Elgg\Views\PreProcessCssHandler::class => [],
 		],
 	],
 	'cache:invalidate' => [
@@ -83,11 +78,11 @@ return [
 	],
 	'create:after' => [
 		'all' => [
-			\Elgg\Notifications\MentionsEnqueueEventHandler::class => [],
+			\Elgg\Notifications\Events\MentionsEnqueue::class => [],
 		],
 		'object' => [
 			\Elgg\Comments\AutoSubscribeHandler::class => [],
-			\Elgg\Notifications\CreateContentEventHandler::class => [],
+			\Elgg\Notifications\Events\CreateContent::class => [],
 			\Elgg\Upgrade\CreateAdminNoticeHandler::class => [],
 		],
 		'river' => [
@@ -158,6 +153,12 @@ return [
 		],
 		'all' => [
 			\Elgg\Forms\PrepareFields::class => ['priority' => 9999],
+		],
+	],
+	'form:register:fields' => [
+		'all' => [
+			'Elgg\Forms\RegisterFields::addEntityGUID' => [],
+			'Elgg\Forms\RegisterFields::addEntityToAccessInput' => [],
 		],
 	],
 	'head' => [
@@ -262,6 +263,7 @@ return [
 			'Elgg\Menus\Annotation::registerDelete' => [],
 		],
 		'menu:entity' => [
+			'Elgg\Menus\Entity::registerAdminParent' => [],
 			'Elgg\Menus\Entity::registerDelete' => [],
 			'Elgg\Menus\Entity::registerEdit' => [],
 			'Elgg\Menus\Entity::registerTrash' => ['priority' => 501], // needs to be after registerDelete
@@ -294,7 +296,8 @@ return [
 			'Elgg\Menus\FilterSortItems::registerSortingDropdown' => ['priority' => 9999],
 		],
 		'menu:filter:filter' => [
-			'Elgg\Menus\Filter::registerFilterTabs' => ['priority' => 1],
+			'Elgg\Menus\Filter::registerAllFilterTab' => ['priority' => 1],
+			'Elgg\Menus\Filter::registerMineFilterTab' => ['priority' => 1],
 		],
 		'menu:filter:profile/edit' => [
 			'Elgg\Menus\Filter::registerAvatarEdit' => [],
@@ -402,7 +405,6 @@ return [
 	'simplecache:generate' => [
 		'css' => [
 			\Elgg\Views\CalculateSRI::class => ['priority' => 999],
-			\Elgg\Views\PreProcessCssHandler::class => [],
 			\Elgg\Views\MinifyHandler::class => [],
 		],
 		'js' => [
@@ -415,7 +417,7 @@ return [
 			\Elgg\Comments\SyncContainerAccessHandler::class => [
 				'priority' => 600,
 			],
-			\Elgg\Notifications\MentionsEnqueueEventHandler::class => [],
+			\Elgg\Notifications\Events\MentionsEnqueue::class => [],
 		],
 		'group' => [
 			\Elgg\Icons\MoveIconsOnOwnerChangeHandler::class => [],
@@ -428,6 +430,7 @@ return [
 	],
 	'usersettings:save' => [
 		'user' => [
+			'Elgg\Users\Settings::setColorScheme' => [],
 			'Elgg\Users\Settings::setDefaultAccess' => [],
 			'Elgg\Users\Settings::setEmail' => [],
 			'Elgg\Users\Settings::setLanguage' => [],
@@ -455,6 +458,9 @@ return [
 		],
 		'page/components/list' => [
 			'Elgg\Comments\Preloader::preload' => [],
+		],
+		'page/elements/html' => [
+			\Elgg\Page\AddColorSchemeHandler::class => [],
 		],
 	],
 ];

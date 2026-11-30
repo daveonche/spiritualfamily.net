@@ -25,7 +25,7 @@ class Topbar {
 			return;
 		}
 		
-		/* @var $return MenuItems */
+		/** @var MenuItems $return */
 		$return = $event->getValue();
 		
 		$return[] = \ElggMenuItem::factory([
@@ -36,7 +36,7 @@ class Topbar {
 			]),
 			'text' => elgg_echo('account'),
 			'href' => false,
-			'link_class' => 'elgg-avatar-small',
+			'link_class' => ['elgg-avatar', 'elgg-avatar-small'],
 			'priority' => 800,
 			'section' => 'alt',
 		]);
@@ -90,7 +90,7 @@ class Topbar {
 			return;
 		}
 		
-		/* @var $return MenuItems */
+		/** @var MenuItems $return */
 		$return = $event->getValue();
 		
 		$return[] = \ElggMenuItem::factory( [

@@ -6,6 +6,7 @@ use Elgg\Database;
 use Elgg\Database\RelationshipsTable;
 use Elgg\Database\Select;
 use Elgg\Exceptions\InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 
 class SubscriptionsServiceUnitTest extends \Elgg\UnitTestCase {
@@ -184,34 +185,26 @@ class SubscriptionsServiceUnitTest extends \Elgg\UnitTestCase {
 		
 		$this->assertEquals($subscriptions, $this->service->getSubscriptionsForContainer($container_guid, $methods));
 	}
-	
-	/**
-	 * @dataProvider invalidTypeSubtypeActionProvider
-	 */
+
+	#[DataProvider('invalidTypeSubtypeActionProvider')]
 	public function testAddSubscriptionThrowsExceptionWithInvalidTypeSubtypeActionInput($type, $subtype, $action) {
 		$this->expectException(InvalidArgumentException::class);
 		$this->service->addSubscription($this->object->owner_guid, 'apples', $this->object->guid, $type, $subtype, $action);
 	}
-	
-	/**
-	 * @dataProvider invalidTypeSubtypeActionProvider
-	 */
+
+	#[DataProvider('invalidTypeSubtypeActionProvider')]
 	public function testHasSubscriptionThrowsExceptionWithInvalidTypeSubtypeActionInput($type, $subtype, $action) {
 		$this->expectException(InvalidArgumentException::class);
 		$this->service->hasSubscription($this->object->owner_guid, 'apples', $this->object->guid, $type, $subtype, $action);
 	}
-	
-	/**
-	 * @dataProvider invalidTypeSubtypeActionProvider
-	 */
+
+	#[DataProvider('invalidTypeSubtypeActionProvider')]
 	public function testRemoveSubscriptionThrowsExceptionWithInvalidTypeSubtypeActionInput($type, $subtype, $action) {
 		$this->expectException(InvalidArgumentException::class);
 		$this->service->removeSubscription($this->object->owner_guid, 'apples', $this->object->guid, $type, $subtype, $action);
 	}
-	
-	/**
-	 * @dataProvider invalidTypeSubtypeActionProvider
-	 */
+
+	#[DataProvider('invalidTypeSubtypeActionProvider')]
 	public function testGetEntitySubscriptionsThrowsExceptionWithInvalidTypeSubtypeActionInput($type, $subtype, $action) {
 		$this->expectException(InvalidArgumentException::class);
 		$this->service->getEntitySubscriptions($this->object->guid, $this->object->owner_guid, ['apples'], $type, $subtype, $action);
@@ -225,6 +218,24 @@ class SubscriptionsServiceUnitTest extends \Elgg\UnitTestCase {
 			['foo', 'bar', null],
 			['foo', null, 'bar'],
 			[null, 'foo', 'bar'],
+		];
+	}
+
+	#[DataProvider('relationshipNameProvider')]
+	public function testGetSubscriptionRelationshipName($expected, $method, $type = null, $subtype = null, $action = null) {
+		$this->assertEquals($expected, $this->service->getSubscriptionRelationshipName($method, $type, $subtype, $action));
+	}
+
+	public static function relationshipNameProvider() {
+		return [
+			['notify:site', 'site'],
+			['notify:site', 'site', 'type', null, null],
+			['notify:site', 'site', null, 'subtype', null],
+			['notify:site', 'site', null, null, 'action'],
+			['notify:site', 'site', 'type', 'subtype', null],
+			['notify:site', 'site', 'type', null, 'action'],
+			['notify:site', 'site', null, 'subtype', 'action'],
+			['notify:type:subtype:action:site', 'site', 'type', 'subtype', 'action'],
 		];
 	}
 }

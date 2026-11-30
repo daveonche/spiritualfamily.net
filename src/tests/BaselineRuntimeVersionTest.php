@@ -9,10 +9,10 @@
 class BaselineRuntimeVersionTest extends \PHPUnit\Framework\TestCase
 {
 	/** The single pinned PHP runtime version (docs/baseline/baseline.md). */
-	const PINNED_RUNTIME_VERSION = '8.2.21';
+	const PINNED_RUNTIME_VERSION = '8.5.13';
 
-	/** Minimum PHP required by the pinned Elgg 6.3.10 core. */
-	const MIN_PHP_REQUIRED_BY_CORE = '8.2';
+	/** Minimum PHP required by the pinned Elgg 7.1.4 core. */
+	const MIN_PHP_REQUIRED_BY_CORE = '8.3';
 
 	private function srcDir()
 	{
@@ -74,7 +74,7 @@ class BaselineRuntimeVersionTest extends \PHPUnit\Framework\TestCase
 		$this->assertArrayHasKey('require', $coreComposer);
 		$this->assertArrayHasKey('php', $coreComposer['require']);
 		$this->assertSame(
-			'>=8.2',
+			'>=8.3',
 			$coreComposer['require']['php'],
 			'Pinned core no longer declares the expected PHP constraint'
 		);

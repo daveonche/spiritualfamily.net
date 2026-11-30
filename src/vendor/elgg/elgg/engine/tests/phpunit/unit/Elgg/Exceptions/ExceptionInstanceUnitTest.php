@@ -4,12 +4,11 @@ namespace Elgg\Exceptions;
 
 use Elgg\Project\Paths;
 use Elgg\UnitTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class ExceptionInstanceUnitTest extends UnitTestCase {
 	
-	/**
-	 * @dataProvider exceptionProvider
-	 */
+	#[DataProvider('exceptionProvider')]
 	public function testImplementsInterface($exception_class) {
 		if (!class_exists($exception_class)) {
 			// could be an interface
@@ -27,7 +26,7 @@ class ExceptionInstanceUnitTest extends UnitTestCase {
 		
 		$directory = new \RecursiveDirectoryIterator($path);
 		$iterator = new \RecursiveIteratorIterator($directory);
-		/* @var $file_info \SplFileInfo */
+		/** @var \SplFileInfo $file_info */
 		foreach ($iterator as $file_info) {
 			if (!$file_info->isFile()) {
 				continue;

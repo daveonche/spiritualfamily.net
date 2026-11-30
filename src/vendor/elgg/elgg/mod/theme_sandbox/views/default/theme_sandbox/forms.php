@@ -2,7 +2,7 @@
 $ipsum = elgg_view('theme_sandbox/demo/ipsum');
 ?>
 <form action="#">
-	<fieldset>
+	<fieldset class="elgg-fieldset">
 		<legend>Fieldset Legend</legend>
 		<?php
 		echo elgg_view_field([
@@ -483,10 +483,11 @@ $ipsum = elgg_view('theme_sandbox/demo/ipsum');
 			'#type' => 'userpicker',
 			'name' => 'f13',
 			'id' => 'f13',
+			'sortable' => true,
 			'value' => array_map(function ($e) {
 				return $e->guid;
 			}, elgg_get_entities(['types' => 'user', 'limit' => 5])),
-			'#label' => 'User picker input (.elgg-user-picker) with values:',
+			'#label' => 'User picker input (.elgg-user-picker) with sortable values:',
 		]);
 
 		echo elgg_view_field([
@@ -737,4 +738,5 @@ $body .= elgg_view_field([
 echo elgg_view('input/form', [
 	'body' => $body,
 	'action' => '#',
+	'class' => 'mtl',
 ]);

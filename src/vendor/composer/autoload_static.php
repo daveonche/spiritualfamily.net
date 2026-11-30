@@ -9,20 +9,99 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
     public static $files = array (
         '6e3fae29631ef280660b3cdad06f25a8' => __DIR__ . '/..' . '/symfony/deprecation-contracts/function.php',
         '0e6d7bf4a5811bfa5cf40c5ccd6fae6a' => __DIR__ . '/..' . '/symfony/polyfill-mbstring/bootstrap.php',
-        '320cde22f66dd4f5d3fd621d3e88b98f' => __DIR__ . '/..' . '/symfony/polyfill-ctype/bootstrap.php',
-        'e69f7f6ee287b969198c3c9d6777bd38' => __DIR__ . '/..' . '/symfony/polyfill-intl-normalizer/bootstrap.php',
         '72142d7b40a3a0b14e91825290b5ad82' => __DIR__ . '/..' . '/cakephp/core/functions.php',
+        'e69f7f6ee287b969198c3c9d6777bd38' => __DIR__ . '/..' . '/symfony/polyfill-intl-normalizer/bootstrap.php',
+        '320cde22f66dd4f5d3fd621d3e88b98f' => __DIR__ . '/..' . '/symfony/polyfill-ctype/bootstrap.php',
+        'f598d06aa772fa33d905e87be6398fb1' => __DIR__ . '/..' . '/symfony/polyfill-intl-idn/bootstrap.php',
+        '948ad5488880985ff1c06721a4e447fe' => __DIR__ . '/..' . '/cakephp/utility/bootstrap.php',
         '8825ede83f2f289127722d4e842cf7e8' => __DIR__ . '/..' . '/symfony/polyfill-intl-grapheme/bootstrap.php',
         'a4a119a56e50fbb293281d9a48007e0e' => __DIR__ . '/..' . '/symfony/polyfill-php80/bootstrap.php',
-        'c9d07b32a2e02bc0fc582d4f0c1b56cc' => __DIR__ . '/..' . '/laminas/laminas-servicemanager/src/autoload.php',
-        'f598d06aa772fa33d905e87be6398fb1' => __DIR__ . '/..' . '/symfony/polyfill-intl-idn/bootstrap.php',
+        '028fdea3165c4ba1ecccc83b7fec69fc' => __DIR__ . '/..' . '/cakephp/collection/functions.php',
         'b6b991a57620e2fb6b2f66f03fe9ddc2' => __DIR__ . '/..' . '/symfony/string/Resources/functions.php',
         '7b11c4dc42b3b3023073cb14e519683c' => __DIR__ . '/..' . '/ralouphie/getallheaders/src/getallheaders.php',
         '0174385c3be07e86008907d06ee66531' => __DIR__ . '/..' . '/sabberworm/php-css-parser/src/Rule/Rule.php',
         '98aea6e41b9cb79b379b10f37ba1f0b7' => __DIR__ . '/..' . '/sabberworm/php-css-parser/src/RuleSet/RuleContainer.php',
-        '662a729f963d39afe703c9d9b7ab4a8c' => __DIR__ . '/..' . '/symfony/polyfill-php83/bootstrap.php',
-        '948ad5488880985ff1c06721a4e447fe' => __DIR__ . '/..' . '/cakephp/utility/bootstrap.php',
-        'bc8d758335d4e980187df1bfef1c8f49' => __DIR__ . '/..' . '/css-crush/css-crush/lib/functions.php',
+        '72243e5536b63e298acb6476f01f1aff' => __DIR__ . '/..' . '/thecodingmachine/safe/lib/special_cases.php',
+        '3f648889e687f31c52f949ba8a9d0873' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/apache.php',
+        'eeb4581d958421a4244aaa4167c6a575' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/apcu.php',
+        '04cb0b3c1dac5b5ddb23c14e3d66dbe9' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/array.php',
+        '450b332a74a9a21e043c5e953485a791' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/bzip2.php',
+        '6e9b7954ecfd7cbb9ca239319d1acdb6' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/calendar.php',
+        '2c6d7e8bd2de9a272a9d4d43b0a4304a' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/classobj.php',
+        '0b8231c1ad0865447c988a4c16b4001f' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/com.php',
+        '7643a71fe1c3256058c8fee234cb86e5' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/cubrid.php',
+        '68e1365710575942efc1d55000032cee' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/curl.php',
+        '02fd26bca803106c5b942a7197c3ad8b' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/datetime.php',
+        'f4817dcbd956cd221b1c31f6fbd5749c' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/dir.php',
+        '51c3f2d10ca61a70dbcea0e38d8e902d' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/eio.php',
+        '1d34f34327ca3e81535963016e3be2c3' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/errorfunc.php',
+        '4fd0ba2d3717b0424d474bebfdafa2b4' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/exec.php',
+        '98f4dae054bc7fb19c13be14935cbdd3' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/fileinfo.php',
+        '5530ae063ba88323eaf0a07904efdf85' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/filesystem.php',
+        '633f4f134975d70e97bddad83348e91a' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/filter.php',
+        'fbd163fc68c5faf73d5ed4002ffd836d' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/fpm.php',
+        '21b511999d61411fab0692ff8795bbed' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/ftp.php',
+        '85fbd73fc92365cd90526b0ea03cae3a' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/funchand.php',
+        'a2e4c6dfdbf36f56f1945ddcbd54e289' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/gettext.php',
+        '51df9c146e0b7dcbdf358d8abd24dbdc' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/gmp.php',
+        '93bb7fe678d7dcfb1322f8e3475a48b0' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/gnupg.php',
+        'c171ba99cf316379ff66468392bf4950' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/hash.php',
+        '5ab4aad4c28e468209fbfcceb2e5e6a5' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/ibase.php',
+        '4d57409c5e8e576b0c64c08d9d731cfb' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/ibmDb2.php',
+        'eeb246d5403972a9d62106e4a4883496' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/iconv.php',
+        'c28a05f498c01b810a714f7214b7a8da' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/image.php',
+        '8063cd92acdf00fd978b5599eb7cc142' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/imap.php',
+        '8bd26dbe768e9c9599edad7b198e5446' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/info.php',
+        'd4362910bde43c0f956b52527effd7d4' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/inotify.php',
+        '696ba49197d9b55f0428a12bb5a818e1' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/json.php',
+        '9818aaa99c8647c63f8ef62b7a368160' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/ldap.php',
+        'bcf523ff2a195eb08e0fbb668ed784d0' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/libxml.php',
+        '7818c4082deb0ccb1a55dcd273f025ce' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/litespeed.php',
+        '68be68a9a8b95bb56cab6109ff03bc88' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/lzf.php',
+        'bdca804bb0904ea9f53f328dfc0bb8a5' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/mailparse.php',
+        'b0a3fcac3eaf55445796d6af26b89366' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/mbstring.php',
+        '98de16b8db03eb0cb4d318b4402215a6' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/misc.php',
+        '7cefd81607cd21b8b3a15656eb6465f5' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/mysql.php',
+        'aaf438b080089c6d0686679cd34aa72e' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/mysqli.php',
+        'cbac956836b72483dcff1ac39d5c0a0f' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/network.php',
+        '6c8f89dfbdc117d7871f572269363f25' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/oci8.php',
+        '169a669966a45c06bf55ed029122729b' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/opcache.php',
+        'def61bf4fecd4d4bca7354919cd69302' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/openssl.php',
+        '26bb010649a6d32d4120181458aa6ef2' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/outcontrol.php',
+        '002ebcb842e2c0d5b7f67fe64cc93158' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/pcntl.php',
+        '86df38612982dade72c7085ce7eca81f' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/pcre.php',
+        '1fc22f445c69ea8706e82fce301c0831' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/pgsql.php',
+        'c70b42561584f7144bff38cd63c4eef3' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/posix.php',
+        '9923214639c32ca5173db03a177d3b63' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/ps.php',
+        '7e9c3f8eae2b5bf42205c4f1295cb7a7' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/pspell.php',
+        '91aa91f6245c349c2e2e88bd0025f199' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/readline.php',
+        'ccf972e9e1fd8935f45f95e13b54ad59' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/rnp.php',
+        'd43773cacb9e5e8e897aa255e32007d1' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/rpminfo.php',
+        'f053a3849e9e8383762b34b91db0320b' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/rrd.php',
+        '775b964f72f827a1bf87c65ab5b10800' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/sem.php',
+        '816428bd69c29ab5e1ed622af5dca0cd' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/session.php',
+        '5093e233bedbefaef0df262bfbab0a5c' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/shmop.php',
+        'b080617b1d949683c2e37f8f01dc0e15' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/sockets.php',
+        '2708aa182ddcfe6ce27c96acaaa40f69' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/sodium.php',
+        'f1b96cb260a5baeea9a7285cda82a1ec' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/solr.php',
+        '3fd8853757d0fe3557c179efb807afeb' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/spl.php',
+        '9312ce96a51c846913fcda5f186d58dd' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/sqlsrv.php',
+        'd3eb383ad0b8b962b29dc4afd29d6715' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/ssdeep.php',
+        '42a09bc448f441a0b9f9367ea975c0bf' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/ssh2.php',
+        'ef711077d356d1b33ca0b10b67b0be8f' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/stream.php',
+        '764b09f6df081cbb2807b97c6ace3866' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/strings.php',
+        'ef241678769fee4a44aaa288f3b78aa1' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/swoole.php',
+        '0efc8f6778cba932b9e2a89e28de2452' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/uodbc.php',
+        'd383d32907b98af53ee9208c62204fd0' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/uopz.php',
+        '2fd2e4060f7fe772660f002ce38f0b71' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/url.php',
+        '782249e03deebeaf57b9991ff5493aa0' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/var.php',
+        '344440cd1cd7200fdb4f12af0d3c587f' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/xdiff.php',
+        '3599f369219c658a5fb6c4fe66832f62' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/xml.php',
+        '7fcd313da9fae337051b091b3492c21b' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/xmlrpc.php',
+        'd668c74cfa92d893b582356733d9a80e' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/yaml.php',
+        '4af1dca6db8c527c6eed27bff85ff0e5' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/yaz.php',
+        'fe43ca06499ac37bc2dedd823af71eb5' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/zip.php',
+        '356736db98a6834f0a886b8d509b0ecd' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/zlib.php',
         '37a3dc5111fe8f707ab4c132ef1dbc62' => __DIR__ . '/..' . '/guzzlehttp/guzzle/src/functions_include.php',
         'ef836782e1b8d747e78815386b148139' => __DIR__ . '/..' . '/htmlawed/htmlawed/htmLawed.php',
         '6124b4c8570aa390c21fafd04a26c69f' => __DIR__ . '/..' . '/myclabs/deep-copy/src/DeepCopy/deep_copy.php',
@@ -33,13 +112,8 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
     );
 
     public static $prefixLengthsPsr4 = array (
-        'W' =>
-        array (
-            'Webmozart\\Assert\\' => 17,
-        ),
         'S' =>
         array (
-            'Symfony\\Polyfill\\Php83\\' => 23,
             'Symfony\\Polyfill\\Php80\\' => 23,
             'Symfony\\Polyfill\\Mbstring\\' => 26,
             'Symfony\\Polyfill\\Intl\\Normalizer\\' => 33,
@@ -47,12 +121,15 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
             'Symfony\\Polyfill\\Intl\\Grapheme\\' => 31,
             'Symfony\\Polyfill\\Ctype\\' => 23,
             'Symfony\\Contracts\\Service\\' => 26,
+            'Symfony\\Contracts\\EventDispatcher\\' => 34,
             'Symfony\\Component\\VarDumper\\' => 28,
             'Symfony\\Component\\String\\' => 25,
             'Symfony\\Component\\Routing\\' => 26,
             'Symfony\\Component\\Mime\\' => 23,
+            'Symfony\\Component\\Mailer\\' => 25,
             'Symfony\\Component\\HttpFoundation\\' => 33,
             'Symfony\\Component\\Filesystem\\' => 29,
+            'Symfony\\Component\\EventDispatcher\\' => 34,
             'Symfony\\Component\\CssSelector\\' => 30,
             'Symfony\\Component\\Console\\' => 26,
             'Symfony\\Component\\Config\\' => 25,
@@ -68,6 +145,7 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
             'Psr\\Log\\' => 8,
             'Psr\\Http\\Message\\' => 17,
             'Psr\\Http\\Client\\' => 16,
+            'Psr\\EventDispatcher\\' => 20,
             'Psr\\Container\\' => 14,
             'Psr\\Clock\\' => 10,
             'Psr\\Cache\\' => 10,
@@ -88,12 +166,6 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
         array (
             'League\\Container\\' => 17,
             'Laravel\\SerializableClosure\\' => 28,
-            'Laminas\\Validator\\' => 18,
-            'Laminas\\Stdlib\\' => 15,
-            'Laminas\\ServiceManager\\' => 23,
-            'Laminas\\Mime\\' => 13,
-            'Laminas\\Mail\\' => 13,
-            'Laminas\\Loader\\' => 15,
         ),
         'J' =>
         array (
@@ -124,38 +196,33 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
             'Eloquent\\Enumeration\\' => 21,
             'Eloquent\\Composer\\Configuration\\' => 32,
             'Elgg\\' => 5,
+            'Egulias\\EmailValidator\\' => 23,
         ),
         'D' =>
         array (
             'Doctrine\\Instantiator\\' => 22,
             'Doctrine\\Deprecations\\' => 22,
             'Doctrine\\DBAL\\' => 14,
+            'Doctrine\\Common\\Lexer\\' => 22,
             'DeepCopy\\' => 9,
             'DI\\' => 3,
         ),
         'C' =>
         array (
-            'CssCrush\\' => 9,
             'Cron\\' => 5,
             'Composer\\Semver\\' => 16,
             'Composer\\Installers\\' => 20,
             'Cake\\Utility\\' => 13,
+            'Cake\\Event\\' => 11,
             'Cake\\Datasource\\' => 16,
             'Cake\\Database\\' => 14,
             'Cake\\Core\\' => 10,
+            'Cake\\Collection\\' => 16,
             'Cake\\Chronos\\' => 13,
         ),
     );
 
     public static $prefixDirsPsr4 = array (
-        'Webmozart\\Assert\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/webmozart/assert/src',
-        ),
-        'Symfony\\Polyfill\\Php83\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/symfony/polyfill-php83',
-        ),
         'Symfony\\Polyfill\\Php80\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/polyfill-php80',
@@ -184,6 +251,10 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
         array (
             0 => __DIR__ . '/..' . '/symfony/service-contracts',
         ),
+        'Symfony\\Contracts\\EventDispatcher\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/symfony/event-dispatcher-contracts',
+        ),
         'Symfony\\Component\\VarDumper\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/var-dumper',
@@ -200,6 +271,10 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
         array (
             0 => __DIR__ . '/..' . '/symfony/mime',
         ),
+        'Symfony\\Component\\Mailer\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/symfony/mailer',
+        ),
         'Symfony\\Component\\HttpFoundation\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/http-foundation',
@@ -207,6 +282,10 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
         'Symfony\\Component\\Filesystem\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/filesystem',
+        ),
+        'Symfony\\Component\\EventDispatcher\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/symfony/event-dispatcher',
         ),
         'Symfony\\Component\\CssSelector\\' =>
         array (
@@ -244,6 +323,10 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
         'Psr\\Http\\Client\\' =>
         array (
             0 => __DIR__ . '/..' . '/psr/http-client/src',
+        ),
+        'Psr\\EventDispatcher\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/psr/event-dispatcher/src',
         ),
         'Psr\\Container\\' =>
         array (
@@ -301,31 +384,6 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
         array (
             0 => __DIR__ . '/..' . '/laravel/serializable-closure/src',
         ),
-        'Laminas\\Validator\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/laminas/laminas-validator/src',
-        ),
-        'Laminas\\Stdlib\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/laminas/laminas-stdlib/src',
-        ),
-        'Laminas\\ServiceManager\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/laminas/laminas-servicemanager/src',
-        ),
-        'Laminas\\Mime\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/elgg/elgg/engine/vendor_classes/Laminas/Mime',
-            1 => __DIR__ . '/..' . '/laminas/laminas-mime/src',
-        ),
-        'Laminas\\Mail\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/laminas/laminas-mail/src',
-        ),
-        'Laminas\\Loader\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/laminas/laminas-loader/src',
-        ),
         'JsonSchema\\' =>
         array (
             0 => __DIR__ . '/..' . '/justinrainbow/json-schema/src/JsonSchema',
@@ -356,7 +414,7 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
         ),
         'GO\\' =>
         array (
-            0 => __DIR__ . '/..' . '/peppeocchi/php-cron-scheduler/src/GO',
+            0 => __DIR__ . '/..' . '/elgg/php-cron-scheduler/src/GO',
         ),
         'Faker\\' =>
         array (
@@ -364,19 +422,23 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
         ),
         'Eloquent\\Enumeration\\' =>
         array (
-            0 => __DIR__ . '/..' . '/eloquent/enumeration/src',
+            0 => __DIR__ . '/..' . '/elgg/enumeration/src',
         ),
         'Eloquent\\Composer\\Configuration\\' =>
         array (
-            0 => __DIR__ . '/..' . '/eloquent/composer-config-reader/src',
+            0 => __DIR__ . '/..' . '/elgg/composer-config-reader/src',
         ),
         'Elgg\\' =>
         array (
             0 => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg',
         ),
+        'Egulias\\EmailValidator\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/egulias/email-validator/src',
+        ),
         'Doctrine\\Instantiator\\' =>
         array (
-            0 => __DIR__ . '/..' . '/doctrine/instantiator/src/Doctrine/Instantiator',
+            0 => __DIR__ . '/..' . '/doctrine/instantiator/src',
         ),
         'Doctrine\\Deprecations\\' =>
         array (
@@ -386,6 +448,10 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
         array (
             0 => __DIR__ . '/..' . '/doctrine/dbal/src',
         ),
+        'Doctrine\\Common\\Lexer\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/doctrine/lexer/src',
+        ),
         'DeepCopy\\' =>
         array (
             0 => __DIR__ . '/..' . '/myclabs/deep-copy/src/DeepCopy',
@@ -393,10 +459,6 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
         'DI\\' =>
         array (
             0 => __DIR__ . '/..' . '/php-di/php-di/src',
-        ),
-        'CssCrush\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/elgg/elgg/engine/vendor_classes/CssCrush',
         ),
         'Cron\\' =>
         array (
@@ -414,6 +476,10 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
         array (
             0 => __DIR__ . '/..' . '/cakephp/utility',
         ),
+        'Cake\\Event\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/cakephp/event',
+        ),
         'Cake\\Datasource\\' =>
         array (
             0 => __DIR__ . '/..' . '/cakephp/datasource',
@@ -426,34 +492,19 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
         array (
             0 => __DIR__ . '/..' . '/cakephp/core',
         ),
+        'Cake\\Collection\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/cakephp/collection',
+        ),
         'Cake\\Chronos\\' =>
         array (
             0 => __DIR__ . '/..' . '/cakephp/chronos/src',
         ),
     );
 
-    public static $prefixesPsr0 = array (
-        'C' =>
-        array (
-            'CssCrush' =>
-            array (
-                0 => __DIR__ . '/..' . '/css-crush/css-crush/lib',
-            ),
-        ),
-    );
-
     public static $classMap = array (
         'Attribute' => __DIR__ . '/..' . '/symfony/polyfill-php80/Resources/stubs/Attribute.php',
         'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
-        'DateError' => __DIR__ . '/..' . '/symfony/polyfill-php83/Resources/stubs/DateError.php',
-        'DateException' => __DIR__ . '/..' . '/symfony/polyfill-php83/Resources/stubs/DateException.php',
-        'DateInvalidOperationException' => __DIR__ . '/..' . '/symfony/polyfill-php83/Resources/stubs/DateInvalidOperationException.php',
-        'DateInvalidTimeZoneException' => __DIR__ . '/..' . '/symfony/polyfill-php83/Resources/stubs/DateInvalidTimeZoneException.php',
-        'DateMalformedIntervalStringException' => __DIR__ . '/..' . '/symfony/polyfill-php83/Resources/stubs/DateMalformedIntervalStringException.php',
-        'DateMalformedPeriodStringException' => __DIR__ . '/..' . '/symfony/polyfill-php83/Resources/stubs/DateMalformedPeriodStringException.php',
-        'DateMalformedStringException' => __DIR__ . '/..' . '/symfony/polyfill-php83/Resources/stubs/DateMalformedStringException.php',
-        'DateObjectError' => __DIR__ . '/..' . '/symfony/polyfill-php83/Resources/stubs/DateObjectError.php',
-        'DateRangeError' => __DIR__ . '/..' . '/symfony/polyfill-php83/Resources/stubs/DateRangeError.php',
         'ElggAccessCollection' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/ElggAccessCollection.php',
         'ElggAdminNotice' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/ElggAdminNotice.php',
         'ElggAnnotation' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/ElggAnnotation.php',
@@ -478,12 +529,12 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
         'ElggSite' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/ElggSite.php',
         'ElggSystemMessage' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/ElggSystemMessage.php',
         'ElggTempFile' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/ElggTempFile.php',
+        'ElggUndefinedObject' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/ElggUndefinedObject.php',
         'ElggUpgrade' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/ElggUpgrade.php',
         'ElggUser' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/ElggUser.php',
         'ElggWidget' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/ElggWidget.php',
         'Elgg\\ActionsService' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/ActionsService.php',
         'Elgg\\Ajax\\Controller' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Ajax/Controller.php',
-        'Elgg\\Ajax\\Response' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Ajax/Response.php',
         'Elgg\\Ajax\\Service' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Ajax/Service.php',
         'Elgg\\Application' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Application.php',
         'Elgg\\Application\\BootHandler' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Application/BootHandler.php',
@@ -495,7 +546,6 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
         'Elgg\\Application\\ShutdownHandler' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Application/ShutdownHandler.php',
         'Elgg\\Application\\SystemEventHandlers' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Application/SystemEventHandlers.php',
         'Elgg\\Assets\\CssCompiler' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Assets/CssCompiler.php',
-        'Elgg\\Assets\\CssCrushProcess' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Assets/CssCrushProcess.php',
         'Elgg\\Assets\\ExternalFiles' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Assets/ExternalFiles.php',
         'Elgg\\Assets\\ImageFetcherService' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Assets/ImageFetcherService.php',
         'Elgg\\AuthenticationService' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/AuthenticationService.php',
@@ -510,8 +560,6 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
         'Elgg\\Cache\\CompositeCache' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Cache/CompositeCache.php',
         'Elgg\\Cache\\Config\\Files' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Cache/Config/Files.php',
         'Elgg\\Cache\\Config\\LocalFiles' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Cache/Config/LocalFiles.php',
-        'Elgg\\Cache\\Config\\Memcached' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Cache/Config/Memcached.php',
-        'Elgg\\Cache\\Config\\Redis' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Cache/Config/Redis.php',
         'Elgg\\Cache\\EntityCache' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Cache/EntityCache.php',
         'Elgg\\Cache\\EventHandlers' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Cache/EventHandlers.php',
         'Elgg\\Cache\\MetadataCache' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Cache/MetadataCache.php',
@@ -564,8 +612,14 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
         'Elgg\\Context' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Context.php',
         'Elgg\\Controllers\\CommentEntityRedirector' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Controllers/CommentEntityRedirector.php',
         'Elgg\\Controllers\\Cron' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Controllers/Cron.php',
+        'Elgg\\Controllers\\CsvDownloadAction' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Controllers/CsvDownloadAction.php',
+        'Elgg\\Controllers\\DownloadAction' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Controllers/DownloadAction.php',
         'Elgg\\Controllers\\EntityEditAction' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Controllers/EntityEditAction.php',
         'Elgg\\Controllers\\GenericAction' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Controllers/GenericAction.php',
+        'Elgg\\Controllers\\GenericContent' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Controllers/GenericContent.php',
+        'Elgg\\Controllers\\GenericContentListing' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Controllers/GenericContentListing.php',
+        'Elgg\\Controllers\\GenericEntity' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Controllers/GenericEntity.php',
+        'Elgg\\Controllers\\JsonDownloadAction' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Controllers/JsonDownloadAction.php',
         'Elgg\\Controllers\\OnlineUsersCount' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Controllers/OnlineUsersCount.php',
         'Elgg\\Controllers\\RefreshCsrfToken' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Controllers/RefreshCsrfToken.php',
         'Elgg\\Controllers\\SecurityTxt' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Controllers/SecurityTxt.php',
@@ -631,18 +685,16 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
         'Elgg\\Di\\DiContainer' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Di/DiContainer.php',
         'Elgg\\Di\\InternalContainer' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Di/InternalContainer.php',
         'Elgg\\Di\\PublicContainer' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Di/PublicContainer.php',
+        'Elgg\\Diagnostics\\DownloadController' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Diagnostics/DownloadController.php',
         'Elgg\\Diagnostics\\Reports' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Diagnostics/Reports.php',
         'Elgg\\Email' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Email.php',
         'Elgg\\EmailService' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/EmailService.php',
-        'Elgg\\Email\\Address' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Email/Address.php',
         'Elgg\\Email\\Attachment' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Email/Attachment.php',
         'Elgg\\Email\\DefaultMessageIdHeaderHandler' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Email/DefaultMessageIdHeaderHandler.php',
         'Elgg\\Email\\DelayedEmailService' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Email/DelayedEmailService.php',
         'Elgg\\Email\\DelayedQueue\\CronHandler' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Email/DelayedQueue/CronHandler.php',
         'Elgg\\Email\\DelayedQueue\\DatabaseRecord' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Email/DelayedQueue/DatabaseRecord.php',
         'Elgg\\Email\\DelayedQueue\\EnqueueHandler' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Email/DelayedQueue/EnqueueHandler.php',
-        'Elgg\\Email\\HtmlPart' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Email/HtmlPart.php',
-        'Elgg\\Email\\PlainTextPart' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Email/PlainTextPart.php',
         'Elgg\\Email\\SaveUserSettingsHandler' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Email/SaveUserSettingsHandler.php',
         'Elgg\\Email\\ThreadHeadersHandler' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Email/ThreadHeadersHandler.php',
         'Elgg\\EntityCapabilitiesService' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/EntityCapabilitiesService.php',
@@ -688,6 +740,7 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
         'Elgg\\Exceptions\\Http\\Gatekeeper\\WalledGardenException' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Exceptions/Http/Gatekeeper/WalledGardenException.php',
         'Elgg\\Exceptions\\Http\\GoneException' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Exceptions/Http/GoneException.php',
         'Elgg\\Exceptions\\Http\\InternalServerErrorException' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Exceptions/Http/InternalServerErrorException.php',
+        'Elgg\\Exceptions\\Http\\LoginException' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Exceptions/Http/LoginException.php',
         'Elgg\\Exceptions\\Http\\MethodNotAllowedException' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Exceptions/Http/MethodNotAllowedException.php',
         'Elgg\\Exceptions\\Http\\NotImplementedException' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Exceptions/Http/NotImplementedException.php',
         'Elgg\\Exceptions\\Http\\PageNotFoundException' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Exceptions/Http/PageNotFoundException.php',
@@ -699,7 +752,6 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
         'Elgg\\Exceptions\\InvalidArgumentException' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Exceptions/InvalidArgumentException.php',
         'Elgg\\Exceptions\\LengthException' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Exceptions/LengthException.php',
         'Elgg\\Exceptions\\LogicException' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Exceptions/LogicException.php',
-        'Elgg\\Exceptions\\LoginException' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Exceptions/LoginException.php',
         'Elgg\\Exceptions\\OutOfBoundsException' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Exceptions/OutOfBoundsException.php',
         'Elgg\\Exceptions\\OutOfRangeException' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Exceptions/OutOfRangeException.php',
         'Elgg\\Exceptions\\OverflowException' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Exceptions/OverflowException.php',
@@ -732,6 +784,7 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
         'Elgg\\Forms\\FieldsService' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Forms/FieldsService.php',
         'Elgg\\Forms\\PrepareFields' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Forms/PrepareFields.php',
         'Elgg\\Forms\\PrepareSecurityTxt' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Forms/PrepareSecurityTxt.php',
+        'Elgg\\Forms\\RegisterFields' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Forms/RegisterFields.php',
         'Elgg\\Forms\\StickyForms' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Forms/StickyForms.php',
         'Elgg\\Friends\\AclNameHandler' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Friends/AclNameHandler.php',
         'Elgg\\Friends\\AddToAclHandler' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Friends/AddToAclHandler.php',
@@ -747,7 +800,6 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
         'Elgg\\Http\\DownloadResponse' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Http/DownloadResponse.php',
         'Elgg\\Http\\ErrorResponse' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Http/ErrorResponse.php',
         'Elgg\\Http\\HttpProtocolTransport' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Http/HttpProtocolTransport.php',
-        'Elgg\\Http\\Input' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Http/Input.php',
         'Elgg\\Http\\OkResponse' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Http/OkResponse.php',
         'Elgg\\Http\\OutputBufferTransport' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Http/OutputBufferTransport.php',
         'Elgg\\Http\\RedirectResponse' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Http/RedirectResponse.php',
@@ -810,23 +862,25 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
         'Elgg\\Menus\\UserUnvalidated' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Menus/UserUnvalidated.php',
         'Elgg\\Menus\\WalledGarden' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Menus/WalledGarden.php',
         'Elgg\\Menus\\Widget' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Menus/Widget.php',
-        'Elgg\\Notifications\\CreateCommentEventHandler' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Notifications/CreateCommentEventHandler.php',
-        'Elgg\\Notifications\\CreateContentEventHandler' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Notifications/CreateContentEventHandler.php',
-        'Elgg\\Notifications\\EnqueueEventHandler' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Notifications/EnqueueEventHandler.php',
+        'Elgg\\Notifications\\Events\\CreateContent' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Notifications/Events/CreateContent.php',
+        'Elgg\\Notifications\\Events\\Enqueue' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Notifications/Events/Enqueue.php',
+        'Elgg\\Notifications\\Events\\MentionsEnqueue' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Notifications/Events/MentionsEnqueue.php',
         'Elgg\\Notifications\\Handlers\\AddUser' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Notifications/Handlers/AddUser.php',
         'Elgg\\Notifications\\Handlers\\AdminValidation' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Notifications/Handlers/AdminValidation.php',
         'Elgg\\Notifications\\Handlers\\BanUser' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Notifications/Handlers/BanUser.php',
         'Elgg\\Notifications\\Handlers\\ChangeUserPassword' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Notifications/Handlers/ChangeUserPassword.php',
         'Elgg\\Notifications\\Handlers\\ConfirmEmailChange' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Notifications/Handlers/ConfirmEmailChange.php',
         'Elgg\\Notifications\\Handlers\\ConfirmPasswordChange' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Notifications/Handlers/ConfirmPasswordChange.php',
+        'Elgg\\Notifications\\Handlers\\CreateComment' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Notifications/Handlers/CreateComment.php',
+        'Elgg\\Notifications\\Handlers\\MakeAdminUser' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Notifications/Handlers/MakeAdminUser.php',
+        'Elgg\\Notifications\\Handlers\\Mentions' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Notifications/Handlers/Mentions.php',
+        'Elgg\\Notifications\\Handlers\\RemoveAdminUser' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Notifications/Handlers/RemoveAdminUser.php',
         'Elgg\\Notifications\\Handlers\\RequestUserPassword' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Notifications/Handlers/RequestUserPassword.php',
         'Elgg\\Notifications\\Handlers\\ResetUserPassword' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Notifications/Handlers/ResetUserPassword.php',
+        'Elgg\\Notifications\\Handlers\\UnbanUser' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Notifications/Handlers/UnbanUser.php',
         'Elgg\\Notifications\\Handlers\\ValidateUser' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Notifications/Handlers/ValidateUser.php',
         'Elgg\\Notifications\\InstantNotificationEvent' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Notifications/InstantNotificationEvent.php',
         'Elgg\\Notifications\\InstantNotificationEventHandler' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Notifications/InstantNotificationEventHandler.php',
-        'Elgg\\Notifications\\MakeAdminUserEventHandler' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Notifications/MakeAdminUserEventHandler.php',
-        'Elgg\\Notifications\\MentionsEnqueueEventHandler' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Notifications/MentionsEnqueueEventHandler.php',
-        'Elgg\\Notifications\\MentionsEventHandler' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Notifications/MentionsEventHandler.php',
         'Elgg\\Notifications\\NonConfigurableNotificationEventHandler' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Notifications/NonConfigurableNotificationEventHandler.php',
         'Elgg\\Notifications\\Notification' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Notifications/Notification.php',
         'Elgg\\Notifications\\NotificationEvent' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Notifications/NotificationEvent.php',
@@ -834,13 +888,11 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
         'Elgg\\Notifications\\NotificationsQueue' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Notifications/NotificationsQueue.php',
         'Elgg\\Notifications\\NotificationsService' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Notifications/NotificationsService.php',
         'Elgg\\Notifications\\ProcessQueueCronHandler' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Notifications/ProcessQueueCronHandler.php',
-        'Elgg\\Notifications\\RegisterSubscriptionMenuItemsHandler' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Notifications/RegisterSubscriptionMenuItemsHandler.php',
-        'Elgg\\Notifications\\RemoveAdminUserEventHandler' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Notifications/RemoveAdminUserEventHandler.php',
         'Elgg\\Notifications\\SendEmailHandler' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Notifications/SendEmailHandler.php',
         'Elgg\\Notifications\\SubscriptionNotificationEvent' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Notifications/SubscriptionNotificationEvent.php',
         'Elgg\\Notifications\\SubscriptionsService' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Notifications/SubscriptionsService.php',
-        'Elgg\\Notifications\\UnbanUserEventHandler' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Notifications/UnbanUserEventHandler.php',
         'Elgg\\PAM\\User\\Password' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/PAM/User/Password.php',
+        'Elgg\\Page\\AddColorSchemeHandler' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Page/AddColorSchemeHandler.php',
         'Elgg\\Page\\AddFaviconLinksHandler' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Page/AddFaviconLinksHandler.php',
         'Elgg\\Page\\AddManifestLinkHandler' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Page/AddManifestLinkHandler.php',
         'Elgg\\Page\\AddMetasHandler' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Page/AddMetasHandler.php',
@@ -869,6 +921,7 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
         'Elgg\\Router\\Middleware\\Gatekeeper' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Router/Middleware/Gatekeeper.php',
         'Elgg\\Router\\Middleware\\GroupPageOwnerCanEditGatekeeper' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Router/Middleware/GroupPageOwnerCanEditGatekeeper.php',
         'Elgg\\Router\\Middleware\\GroupPageOwnerGatekeeper' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Router/Middleware/GroupPageOwnerGatekeeper.php',
+        'Elgg\\Router\\Middleware\\GroupToolGatekeeper' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Router/Middleware/GroupToolGatekeeper.php',
         'Elgg\\Router\\Middleware\\LoggedOutGatekeeper' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Router/Middleware/LoggedOutGatekeeper.php',
         'Elgg\\Router\\Middleware\\MaintenanceGatekeeper' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Router/Middleware/MaintenanceGatekeeper.php',
         'Elgg\\Router\\Middleware\\PageOwnerCanEditGatekeeper' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Router/Middleware/PageOwnerCanEditGatekeeper.php',
@@ -902,7 +955,6 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
         'Elgg\\Security\\PasswordGeneratorService' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Security/PasswordGeneratorService.php',
         'Elgg\\Security\\SiteSecret' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Security/SiteSecret.php',
         'Elgg\\Security\\UrlSigner' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Security/UrlSigner.php',
-        'Elgg\\Services\\AjaxResponse' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Services/AjaxResponse.php',
         'Elgg\\SessionManagerService' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/SessionManagerService.php',
         'Elgg\\Structs\\Collection' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Structs/Collection.php',
         'Elgg\\Structs\\Collection\\InMemory' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Structs/Collection/InMemory.php',
@@ -968,7 +1020,6 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
         'Elgg\\Views\\CalculateSRI' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Views/CalculateSRI.php',
         'Elgg\\Views\\HtmlFormatter' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Views/HtmlFormatter.php',
         'Elgg\\Views\\MinifyHandler' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Views/MinifyHandler.php',
-        'Elgg\\Views\\PreProcessCssHandler' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Views/PreProcessCssHandler.php',
         'Elgg\\Views\\TableColumn' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Views/TableColumn.php',
         'Elgg\\Views\\TableColumn\\CallableColumn' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Views/TableColumn/CallableColumn.php',
         'Elgg\\Views\\TableColumn\\ColumnFactory' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Views/TableColumn/ColumnFactory.php',
@@ -982,7 +1033,6 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
         'Elgg\\Widgets\\DefaultWidgetsContainerPermissionsHandler' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Widgets/DefaultWidgetsContainerPermissionsHandler.php',
         'Elgg\\Widgets\\EntityUrlHandler' => __DIR__ . '/..' . '/elgg/elgg/engine/classes/Elgg/Widgets/EntityUrlHandler.php',
         'Normalizer' => __DIR__ . '/..' . '/symfony/polyfill-intl-normalizer/Resources/stubs/Normalizer.php',
-        'Override' => __DIR__ . '/..' . '/symfony/polyfill-php83/Resources/stubs/Override.php',
         'PHPUnit\\Exception' => __DIR__ . '/..' . '/phpunit/phpunit/src/Exception.php',
         'PHPUnit\\Framework\\ActualValueIsNotAnObjectException' => __DIR__ . '/..' . '/phpunit/phpunit/src/Framework/Exception/ActualValueIsNotAnObjectException.php',
         'PHPUnit\\Framework\\Assert' => __DIR__ . '/..' . '/phpunit/phpunit/src/Framework/Assert.php',
@@ -1405,7 +1455,90 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
         'PharIo\\Version\\VersionConstraintValue' => __DIR__ . '/..' . '/phar-io/version/src/VersionConstraintValue.php',
         'PharIo\\Version\\VersionNumber' => __DIR__ . '/..' . '/phar-io/version/src/VersionNumber.php',
         'PhpToken' => __DIR__ . '/..' . '/symfony/polyfill-php80/Resources/stubs/PhpToken.php',
-        'SQLite3Exception' => __DIR__ . '/..' . '/symfony/polyfill-php83/Resources/stubs/SQLite3Exception.php',
+        'Safe\\DateTime' => __DIR__ . '/..' . '/thecodingmachine/safe/lib/DateTime.php',
+        'Safe\\DateTimeImmutable' => __DIR__ . '/..' . '/thecodingmachine/safe/lib/DateTimeImmutable.php',
+        'Safe\\Exceptions\\ApacheException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/ApacheException.php',
+        'Safe\\Exceptions\\ApcuException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/ApcuException.php',
+        'Safe\\Exceptions\\ArrayException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/ArrayException.php',
+        'Safe\\Exceptions\\Bzip2Exception' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/Bzip2Exception.php',
+        'Safe\\Exceptions\\CalendarException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/CalendarException.php',
+        'Safe\\Exceptions\\ClassobjException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/ClassobjException.php',
+        'Safe\\Exceptions\\ComException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/ComException.php',
+        'Safe\\Exceptions\\CubridException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/CubridException.php',
+        'Safe\\Exceptions\\CurlException' => __DIR__ . '/..' . '/thecodingmachine/safe/lib/Exceptions/CurlException.php',
+        'Safe\\Exceptions\\DatetimeException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/DatetimeException.php',
+        'Safe\\Exceptions\\DirException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/DirException.php',
+        'Safe\\Exceptions\\EioException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/EioException.php',
+        'Safe\\Exceptions\\ErrorfuncException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/ErrorfuncException.php',
+        'Safe\\Exceptions\\ExecException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/ExecException.php',
+        'Safe\\Exceptions\\FileinfoException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/FileinfoException.php',
+        'Safe\\Exceptions\\FilesystemException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/FilesystemException.php',
+        'Safe\\Exceptions\\FilterException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/FilterException.php',
+        'Safe\\Exceptions\\FpmException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/FpmException.php',
+        'Safe\\Exceptions\\FtpException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/FtpException.php',
+        'Safe\\Exceptions\\FunchandException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/FunchandException.php',
+        'Safe\\Exceptions\\GettextException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/GettextException.php',
+        'Safe\\Exceptions\\GmpException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/GmpException.php',
+        'Safe\\Exceptions\\GnupgException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/GnupgException.php',
+        'Safe\\Exceptions\\HashException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/HashException.php',
+        'Safe\\Exceptions\\IbaseException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/IbaseException.php',
+        'Safe\\Exceptions\\IbmDb2Exception' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/IbmDb2Exception.php',
+        'Safe\\Exceptions\\IconvException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/IconvException.php',
+        'Safe\\Exceptions\\ImageException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/ImageException.php',
+        'Safe\\Exceptions\\ImapException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/ImapException.php',
+        'Safe\\Exceptions\\InfoException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/InfoException.php',
+        'Safe\\Exceptions\\InotifyException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/InotifyException.php',
+        'Safe\\Exceptions\\JsonException' => __DIR__ . '/..' . '/thecodingmachine/safe/lib/Exceptions/JsonException.php',
+        'Safe\\Exceptions\\LdapException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/LdapException.php',
+        'Safe\\Exceptions\\LibxmlException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/LibxmlException.php',
+        'Safe\\Exceptions\\LitespeedException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/LitespeedException.php',
+        'Safe\\Exceptions\\LzfException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/LzfException.php',
+        'Safe\\Exceptions\\MailparseException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/MailparseException.php',
+        'Safe\\Exceptions\\MbstringException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/MbstringException.php',
+        'Safe\\Exceptions\\MiscException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/MiscException.php',
+        'Safe\\Exceptions\\MysqlException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/MysqlException.php',
+        'Safe\\Exceptions\\MysqliException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/MysqliException.php',
+        'Safe\\Exceptions\\NetworkException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/NetworkException.php',
+        'Safe\\Exceptions\\Oci8Exception' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/Oci8Exception.php',
+        'Safe\\Exceptions\\OpcacheException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/OpcacheException.php',
+        'Safe\\Exceptions\\OpensslException' => __DIR__ . '/..' . '/thecodingmachine/safe/lib/Exceptions/OpensslException.php',
+        'Safe\\Exceptions\\OutcontrolException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/OutcontrolException.php',
+        'Safe\\Exceptions\\PcntlException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/PcntlException.php',
+        'Safe\\Exceptions\\PcreException' => __DIR__ . '/..' . '/thecodingmachine/safe/lib/Exceptions/PcreException.php',
+        'Safe\\Exceptions\\PgsqlException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/PgsqlException.php',
+        'Safe\\Exceptions\\PosixException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/PosixException.php',
+        'Safe\\Exceptions\\PsException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/PsException.php',
+        'Safe\\Exceptions\\PspellException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/PspellException.php',
+        'Safe\\Exceptions\\ReadlineException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/ReadlineException.php',
+        'Safe\\Exceptions\\RnpException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/RnpException.php',
+        'Safe\\Exceptions\\RpminfoException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/RpminfoException.php',
+        'Safe\\Exceptions\\RrdException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/RrdException.php',
+        'Safe\\Exceptions\\SafeExceptionInterface' => __DIR__ . '/..' . '/thecodingmachine/safe/lib/Exceptions/SafeExceptionInterface.php',
+        'Safe\\Exceptions\\SemException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/SemException.php',
+        'Safe\\Exceptions\\SessionException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/SessionException.php',
+        'Safe\\Exceptions\\ShmopException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/ShmopException.php',
+        'Safe\\Exceptions\\SimplexmlException' => __DIR__ . '/..' . '/thecodingmachine/safe/lib/Exceptions/SimplexmlException.php',
+        'Safe\\Exceptions\\SocketsException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/SocketsException.php',
+        'Safe\\Exceptions\\SodiumException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/SodiumException.php',
+        'Safe\\Exceptions\\SolrException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/SolrException.php',
+        'Safe\\Exceptions\\SplException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/SplException.php',
+        'Safe\\Exceptions\\SqlsrvException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/SqlsrvException.php',
+        'Safe\\Exceptions\\SsdeepException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/SsdeepException.php',
+        'Safe\\Exceptions\\Ssh2Exception' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/Ssh2Exception.php',
+        'Safe\\Exceptions\\StreamException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/StreamException.php',
+        'Safe\\Exceptions\\StringsException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/StringsException.php',
+        'Safe\\Exceptions\\SwooleException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/SwooleException.php',
+        'Safe\\Exceptions\\UodbcException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/UodbcException.php',
+        'Safe\\Exceptions\\UopzException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/UopzException.php',
+        'Safe\\Exceptions\\UrlException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/UrlException.php',
+        'Safe\\Exceptions\\VarException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/VarException.php',
+        'Safe\\Exceptions\\XdiffException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/XdiffException.php',
+        'Safe\\Exceptions\\XmlException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/XmlException.php',
+        'Safe\\Exceptions\\XmlrpcException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/XmlrpcException.php',
+        'Safe\\Exceptions\\YamlException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/YamlException.php',
+        'Safe\\Exceptions\\YazException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/YazException.php',
+        'Safe\\Exceptions\\ZipException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/ZipException.php',
+        'Safe\\Exceptions\\ZlibException' => __DIR__ . '/..' . '/thecodingmachine/safe/generated/Exceptions/ZlibException.php',
         'SebastianBergmann\\CliParser\\AmbiguousOptionException' => __DIR__ . '/..' . '/sebastian/cli-parser/src/exceptions/AmbiguousOptionException.php',
         'SebastianBergmann\\CliParser\\Exception' => __DIR__ . '/..' . '/sebastian/cli-parser/src/exceptions/Exception.php',
         'SebastianBergmann\\CliParser\\OptionDoesNotAllowArgumentException' => __DIR__ . '/..' . '/sebastian/cli-parser/src/exceptions/OptionDoesNotAllowArgumentException.php',
@@ -1624,7 +1757,6 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
         return \Closure::bind(function () use ($loader) {
             $loader->prefixLengthsPsr4 = ComposerStaticInitcbafba48efac99853cd7937b1163a173::$prefixLengthsPsr4;
             $loader->prefixDirsPsr4 = ComposerStaticInitcbafba48efac99853cd7937b1163a173::$prefixDirsPsr4;
-            $loader->prefixesPsr0 = ComposerStaticInitcbafba48efac99853cd7937b1163a173::$prefixesPsr0;
             $loader->classMap = ComposerStaticInitcbafba48efac99853cd7937b1163a173::$classMap;
 
         }, null, ClassLoader::class);

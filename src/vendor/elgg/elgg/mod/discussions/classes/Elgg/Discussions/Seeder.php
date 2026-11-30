@@ -25,11 +25,10 @@ class Seeder extends Seed {
 
 		while ($this->getCount() < $this->limit) {
 			try {
-				/* @var $discussion \ElggDiscussion */
+				/** @var \ElggDiscussion $discussion */
 				$discussion = $this->createObject([
 					'subtype' => 'discussion',
 					'container_guid' => $this->getRandomGroup()->guid,
-					'status' => $this->getRandomStatus(),
 					'excerpt' => $this->faker()->sentence(),
 				]);
 			} catch (MaxAttemptsException $e) {
@@ -40,6 +39,8 @@ class Seeder extends Seed {
 			$this->createComments($discussion);
 			$this->createLikes($discussion);
 
+			$discussion->setStatus($this->getRandomStatus());
+			
 			elgg_create_river_item([
 				'action_type' => 'create',
 				'subject_guid' => $discussion->owner_guid,
@@ -56,7 +57,7 @@ class Seeder extends Seed {
 	 * {@inheritdoc}
 	 */
 	public function unseed() {
-		/* @var $discussions \ElggBatch */
+		/** @var \ElggBatch $discussions */
 		$discussions = elgg_get_entities([
 			'type' => 'object',
 			'subtype' => 'discussion',
@@ -66,7 +67,7 @@ class Seeder extends Seed {
 			'batch_inc_offset' => false,
 		]);
 
-		/* @var $discussion \ElggDiscussion */
+		/** @var \ElggDiscussion $discussion */
 		foreach ($discussions as $discussion) {
 			if ($discussion->delete()) {
 				$this->log("Deleted discussion {$discussion->guid}");
@@ -81,7 +82,7 @@ class Seeder extends Seed {
 	}
 
 	/**
-	 * {@inheritDoc}
+	 * {@inheritdoc}
 	 */
 	public static function getType() : string {
 		return 'discussion';
@@ -99,7 +100,7 @@ class Seeder extends Seed {
 	}
 	
 	/**
-	 * {@inheritDoc}
+	 * {@inheritdoc}
 	 */
 	protected function getCountOptions() : array {
 		return [

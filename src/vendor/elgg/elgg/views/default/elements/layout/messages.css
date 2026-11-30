@@ -7,7 +7,11 @@
 	right: 1rem;
 	max-width: 30rem;
 	
-	.elgg-message{
+	display: flex;
+	flex-direction: column;
+	row-gap: 0.5rem;
+	
+	.elgg-message {
 		position: relative;
 		
 		&:before {
@@ -35,13 +39,7 @@
 }
 
 @media (hover: hover) {
-	.elgg-system-messages .elgg-message {
-		&:before {
-			display: none;
-		}
-		
-		&:hover:before {
-			display: block;
-		}
+	.elgg-system-messages .elgg-message:not(:hover):before {
+		display: none;
 	}
 }

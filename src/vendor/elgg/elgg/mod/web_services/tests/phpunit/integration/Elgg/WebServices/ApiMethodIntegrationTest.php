@@ -4,8 +4,11 @@ namespace Elgg\WebServices;
 
 use Elgg\Collections\CollectionItemInterface;
 use Elgg\Exceptions\DomainException;
+use Elgg\Exceptions\Http\BadRequestException;
+use Elgg\Exceptions\Http\NotImplementedException;
 use Elgg\Exceptions\InvalidArgumentException;
 use Elgg\Plugins\IntegrationTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class ApiMethodIntegrationTest extends IntegrationTestCase {
 
@@ -54,9 +57,7 @@ class ApiMethodIntegrationTest extends IntegrationTestCase {
 		$this->assertEquals('GET:foo', $api->getID());
 	}
 	
-	/**
-	 * @dataProvider setterArrayNameProvider
-	 */
+	#[DataProvider('setterArrayNameProvider')]
 	public function testArrayParams($name) {
 		$api = $this->getApiMethod();
 		
@@ -69,10 +70,8 @@ class ApiMethodIntegrationTest extends IntegrationTestCase {
 			['params'],
 		];
 	}
-	
-	/**
-	 * @dataProvider setterStringNameProvider
-	 */
+
+	#[DataProvider('setterStringNameProvider')]
 	public function testStringParams($name) {
 		$api = $this->getApiMethod();
 		
@@ -86,10 +85,8 @@ class ApiMethodIntegrationTest extends IntegrationTestCase {
 			['call_method'],
 		];
 	}
-	
-	/**
-	 * @dataProvider setterBooleanNameProvider
-	 */
+
+	#[DataProvider('setterBooleanNameProvider')]
 	public function testBooleanParams($name) {
 		$api = $this->getApiMethod();
 		
@@ -154,10 +151,8 @@ class ApiMethodIntegrationTest extends IntegrationTestCase {
 		$this->expectException(DomainException::class);
 		$api->call_method = 'PUT';
 	}
-	
-	/**
-	 * @dataProvider supportedCallMethods
-	 */
+
+	#[DataProvider('supportedCallMethods')]
 	public function testSetCallMethodToSupportedValue($value) {
 		$api = $this->getApiMethod();
 		
@@ -173,10 +168,8 @@ class ApiMethodIntegrationTest extends IntegrationTestCase {
 			['POST'],
 		];
 	}
-	
-	/**
-	 * @dataProvider typeCastParameterProvider
-	 */
+
+	#[DataProvider('typeCastParameterProvider')]
 	public function testTypeCastParameter($key, $value, $type, $expected) {
 		$api = $this->getApiMethod();
 		
@@ -211,14 +204,14 @@ class ApiMethodIntegrationTest extends IntegrationTestCase {
 	public function testTypeCastInvalidArray() {
 		$api = $this->getApiMethod();
 		
-		$this->expectException(\APIException::class);
+		$this->expectException(BadRequestException::class);
 		$this->invokeInaccessableMethod($api, 'typeCastParameter', 'foo', '', 'array');
 	}
 	
 	public function testTypeCastInvalidType() {
 		$api = $this->getApiMethod();
 		
-		$this->expectException(\APIException::class);
+		$this->expectException(BadRequestException::class);
 		$this->invokeInaccessableMethod($api, 'typeCastParameter', 'foo', '', 'bar');
 	}
 	
@@ -268,8 +261,38 @@ class ApiMethodIntegrationTest extends IntegrationTestCase {
 			],
 		];
 		
-		$this->expectException(\APIException::class);
+		$this->expectException(BadRequestException::class);
 		$this->invokeInaccessableMethod($api, 'getParameters', $request);
+	}
+	
+	public function testExecuteWithFailedApiAuthentication() {
+		$http_request = $this->prepareHttpRequest('foo', 'GET', [
+			'username' => 'foo',
+		]);
+		$request = new \Elgg\Request(elgg(), $http_request);
+		
+		$api = $this->getApiMethod();
+		$api->require_api_auth = true;
+		
+		$result = $api->execute($request);
+		
+		$this->assertInstanceOf(\ErrorResult::class, $result);
+		$this->assertEquals(\ErrorResult::RESULT_FAIL_APIKEY_INVALID, $this->invokeInaccessableMethod($result, 'getStatusCode'));
+	}
+	
+	public function testExecuteWithFailedUserAuthentication() {
+		$http_request = $this->prepareHttpRequest('foo', 'GET', [
+			'username' => 'foo',
+		]);
+		$request = new \Elgg\Request(elgg(), $http_request);
+		
+		$api = $this->getApiMethod();
+		$api->require_user_auth = true;
+		
+		$result = $api->execute($request);
+		
+		$this->assertInstanceOf(\ErrorResult::class, $result);
+		$this->assertEquals(\ErrorResult::RESULT_FAIL_AUTHTOKEN, $this->invokeInaccessableMethod($result, 'getStatusCode'));
 	}
 	
 	public function testExecute() {
@@ -358,8 +381,8 @@ class ApiMethodIntegrationTest extends IntegrationTestCase {
 		
 		$api = new ApiMethod('foo', 'not_callable');
 		
-		$this->expectException(\APIException::class);
-		$api->execute($request);
+		$this->expectException(NotImplementedException::class);
+		$result = $api->execute($request);
 	}
 	
 	public function testExecuteNoResult() {
@@ -382,7 +405,8 @@ class ApiMethodIntegrationTest extends IntegrationTestCase {
 			],
 		];
 		
-		$this->expectException(\APIException::class);
-		$api->execute($request);
+		$result = $api->execute($request);
+		
+		$this->assertInstanceOf(\ErrorResult::class, $result);
 	}
 }

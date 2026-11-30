@@ -169,7 +169,8 @@ class ViewsService {
 		if (is_array($spec)) {
 			// check for uploaded fontawesome font
 			if ($this->config->font_awesome_zip) {
-				$spec['default']['font-awesome/'] = elgg_get_data_path() . 'fontawesome/webfont/';
+				$spec['default']['font-awesome/css/'] = elgg_get_data_path() . 'fontawesome/webfont/css/';
+				$spec['default']['font-awesome/webfonts/'] = elgg_get_data_path() . 'fontawesome/webfont/webfonts/';
 			}
 			
 			$this->mergeViewsSpec($spec);
@@ -197,7 +198,7 @@ class ViewsService {
 			return false;
 		}
 
-		/* @var $file \SplFileInfo */
+		/** @var \SplFileInfo $file */
 		foreach ($dir as $file) {
 			$path = $file->getPath() .  '/' . $file->getBasename('.php');
 			$path = Paths::sanitize($path, false);

@@ -17,6 +17,7 @@ use Elgg\Database\Clauses\RelationshipWhereClause;
 use Elgg\Database\Clauses\SelectClause;
 use Elgg\Database\Clauses\WhereClause;
 use Elgg\UnitTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class QueryOptionsUnitTest extends UnitTestCase {
 
@@ -106,32 +107,6 @@ class QueryOptionsUnitTest extends UnitTestCase {
 		], $options['type_subtype_pairs']);
 	}
 
-	public function testNormalizesTypeSubtypeOptionsFromPairSingulars() {
-		_elgg_services()->logger->disable();
-
-		$options = $this->options->normalizeOptions([
-			'type_subtype_pair' => ['object' => ['blog']],
-		]);
-
-		$this->assertEquals([
-			'object' => ['blog']
-		], $options['type_subtype_pairs']);
-	}
-
-	public function testNormalizesTypeSubtypeOptionsFromPairAndNonPairSingulars() {
-		_elgg_services()->logger->disable();
-
-		$options = $this->options->normalizeOptions([
-			'type' => 'group',
-			'subtype' => 'community',
-			'type_subtype_pair' => ['object' => ['blog']],
-		]);
-
-		$this->assertEquals([
-			'object' => ['blog'],
-		], $options['type_subtype_pairs']);
-	}
-
 	public function testNormalizesTypeSubtypeOptionsWithoutSubtype() {
 		$options = $this->options->normalizeOptions([
 			'type' => 'group',
@@ -147,20 +122,6 @@ class QueryOptionsUnitTest extends UnitTestCase {
 		$this->options->normalizeOptions([
 			'subtype' => 'blog',
 		]);
-	}
-
-	public function testNormalizesTypeSubtypeOptionsFromPairSingularAndPairPlural() {
-		_elgg_services()->logger->disable();
-
-		$options = $this->options->normalizeOptions([
-			'type_subtype_pair' => ['group' => 'community'],
-			'type_subtype_pairs' => ['object' => 'blog'],
-		]);
-
-		$this->assertEquals([
-			'group' => ['community'],
-			'object' => ['blog'],
-		], $options['type_subtype_pairs']);
 	}
 
 	public function testNormalizesTypeSubtypeOptionsFromPairPlural() {
@@ -225,31 +186,6 @@ class QueryOptionsUnitTest extends UnitTestCase {
 		$this->assertEquals([5], $pair->ids);
 		$this->assertEquals(['status'], $pair->names);
 		$this->assertEquals(['draft'], $pair->values);
-	}
-	
-	public function testNormalizesDeprecatedTimeOptions() {
-		_elgg_services()->logger->disable();
-		
-		$options = $this->options->normalizeOptions([
-			'created_time_upper' => '-1 min',
-			'created_time_lower' => '-10 min',
-		]);
-		
-		$this->assertArrayHasKey('created_before', $options);
-		$this->assertArrayHasKey('created_after', $options);
-		$this->assertArrayNotHasKey('created_time_upper', $options);
-		$this->assertArrayNotHasKey('created_time_lower', $options);
-		
-		
-		$options = $this->options->normalizeOptions([
-			'modified_before' => '-1 min',
-			'posted_after' => '-10 min',
-		]);
-		
-		$this->assertArrayHasKey('updated_before', $options);
-		$this->assertArrayHasKey('created_after', $options);
-		$this->assertArrayNotHasKey('modified_before', $options);
-		$this->assertArrayNotHasKey('posted_after', $options);
 	}
 	
 	public function testNormalizesMetadataOptionsFromTimeOptions() {
@@ -447,9 +383,7 @@ class QueryOptionsUnitTest extends UnitTestCase {
 		$this->assertEquals([1], $pair->values);
 	}
 
-	/**
-	 * @dataProvider singlePairProvider
-	 */
+	#[DataProvider('singlePairProvider')]
 	public function testNormalizesMetadataOptionsForSinglePairInRoot($case_sensitive, $expected) {
 
 		$options = $this->options->normalizeOptions([
@@ -983,7 +917,7 @@ class QueryOptionsUnitTest extends UnitTestCase {
 		$this->assertEquals(1, count($options['relationship_pairs']));
 
 		$pair = array_shift($options['relationship_pairs']);
-		/* @var $pair \Elgg\Database\Clauses\RelationshipWhereClause */
+		/** @var \Elgg\Database\Clauses\RelationshipWhereClause $pair */
 
 		$this->assertInstanceOf(RelationshipWhereClause::class, $pair);
 		$this->assertEquals([1, 2, 3], $pair->ids);
@@ -1012,7 +946,7 @@ class QueryOptionsUnitTest extends UnitTestCase {
 		$this->assertEquals(1, count($options['relationship_pairs']));
 
 		$pair = array_shift($options['relationship_pairs']);
-		/* @var $pair \Elgg\Database\Clauses\RelationshipWhereClause */
+		/** @var \Elgg\Database\Clauses\RelationshipWhereClause $pair */
 
 		$this->assertInstanceOf(RelationshipWhereClause::class, $pair);
 		$this->assertEquals([1, 2, 3], $pair->ids);
@@ -1116,7 +1050,7 @@ class QueryOptionsUnitTest extends UnitTestCase {
 		]);
 
 		$join = array_shift($options['joins']);
-		/* @var $join \Elgg\Database\Clauses\JoinClause */
+		/** @var \Elgg\Database\Clauses\JoinClause $join */
 
 		$this->assertInstanceOf(JoinClause::class, $join);
 		$this->assertEquals('table_a', $join->joined_table);
@@ -1166,7 +1100,7 @@ class QueryOptionsUnitTest extends UnitTestCase {
 		$this->assertEquals(3, count($options['order_by']));
 
 		$clause = array_shift($options['order_by']);
-		/* @var $clause \Elgg\Database\Clauses\OrderByClause */
+		/** @var \Elgg\Database\Clauses\OrderByClause $clause */
 
 		$this->assertInstanceOf(OrderByClause::class, $clause);
 		$this->assertEquals('foo.bar', $clause->expr);
@@ -1198,7 +1132,7 @@ class QueryOptionsUnitTest extends UnitTestCase {
 		$this->assertEquals(2, count($options['order_by']));
 
 		$clause = array_shift($options['order_by']);
-		/* @var $clause \Elgg\Database\Clauses\OrderByClause */
+		/** @var \Elgg\Database\Clauses\OrderByClause $clause */
 
 		$this->assertInstanceOf(OrderByClause::class, $clause);
 		$this->assertEquals('foo.bar', $clause->expr);
@@ -1220,7 +1154,7 @@ class QueryOptionsUnitTest extends UnitTestCase {
 		$this->assertEquals(1, count($options['order_by']));
 
 		$clause = array_shift($options['order_by']);
-		/* @var $clause \Elgg\Database\Clauses\OrderByClause */
+		/** @var \Elgg\Database\Clauses\OrderByClause $clause */
 
 		$this->assertInstanceOf(OrderByClause::class, $clause);
 		$this->assertEquals('foo.baz', $clause->expr);
@@ -1249,7 +1183,7 @@ class QueryOptionsUnitTest extends UnitTestCase {
 		$this->assertEquals(2, count($options['order_by']));
 		
 		$clause = array_shift($options['order_by']);
-		/* @var $clause \Elgg\Database\Clauses\EntitySortByClause */
+		/** @var \Elgg\Database\Clauses\EntitySortByClause $clause */
 		
 		$this->assertInstanceOf(EntitySortByClause::class, $clause);
 		$this->assertEquals('attribute', $clause->property_type);
@@ -1282,7 +1216,7 @@ class QueryOptionsUnitTest extends UnitTestCase {
 		$this->assertCount(1, $options['order_by']);
 
 		$clause = array_shift($options['order_by']);
-		/* @var $clause \Elgg\Database\Clauses\EntitySortByClause */
+		/** @var \Elgg\Database\Clauses\EntitySortByClause $clause */
 
 		$this->assertInstanceOf(EntitySortByClause::class, $clause);
 		$this->assertEquals('attribute', $clause->property_type);
@@ -1301,7 +1235,7 @@ class QueryOptionsUnitTest extends UnitTestCase {
 		$this->assertEquals(1, count($options['having']));
 
 		$clause = array_shift($options['having']);
-		/* @var $clause \Elgg\Database\Clauses\HavingClause */
+		/** @var \Elgg\Database\Clauses\HavingClause $clause */
 
 		$this->assertInstanceOf(HavingClause::class, $clause);
 		$this->assertEquals('foo.bar = 1', $clause->expr);
@@ -1309,7 +1243,7 @@ class QueryOptionsUnitTest extends UnitTestCase {
 		$this->assertEquals(1, count($options['group_by']));
 
 		$clause = array_shift($options['group_by']);
-		/* @var $clause \Elgg\Database\Clauses\GroupByClause */
+		/** @var \Elgg\Database\Clauses\GroupByClause $clause */
 
 		$this->assertInstanceOf(GroupByClause::class, $clause);
 		$this->assertEquals('foo.bar', $clause->expr);
@@ -1327,7 +1261,7 @@ class QueryOptionsUnitTest extends UnitTestCase {
 		$this->assertEquals(1, count($options['having']));
 
 		$clause = array_shift($options['having']);
-		/* @var $clause \Elgg\Database\Clauses\HavingClause */
+		/** @var \Elgg\Database\Clauses\HavingClause $clause */
 
 		$this->assertInstanceOf(HavingClause::class, $clause);
 		$this->assertEquals('foo.bar = 1', $clause->expr);
@@ -1335,13 +1269,13 @@ class QueryOptionsUnitTest extends UnitTestCase {
 		$this->assertEquals(2, count($options['group_by']));
 
 		$clause = array_shift($options['group_by']);
-		/* @var $clause \Elgg\Database\Clauses\GroupByClause */
+		/** @var \Elgg\Database\Clauses\GroupByClause $clause */
 
 		$this->assertInstanceOf(GroupByClause::class, $clause);
 		$this->assertEquals('foo.bar', $clause->expr);
 
 		$clause = array_shift($options['group_by']);
-		/* @var $clause \Elgg\Database\Clauses\GroupByClause */
+		/** @var \Elgg\Database\Clauses\GroupByClause $clause */
 
 		$this->assertInstanceOf(GroupByClause::class, $clause);
 		$this->assertEquals('foo.baz', $clause->expr);

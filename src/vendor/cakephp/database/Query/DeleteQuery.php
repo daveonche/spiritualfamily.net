@@ -39,6 +39,7 @@ class DeleteQuery extends Query
         'comment' => null,
         'with' => [],
         'delete' => true,
+        'optimizerHint' => [],
         'modifier' => [],
         'from' => [],
         'join' => [],
@@ -53,6 +54,8 @@ class DeleteQuery extends Query
      *
      * Can be combined with from(), where() and other methods to
      * create delete queries with specific conditions.
+     *
+     * Parameters to this method should never be include user supplied data.
      *
      * @param string|null $table The table to use when deleting.
      * @return $this

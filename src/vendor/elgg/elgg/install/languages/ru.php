@@ -43,13 +43,13 @@ return array(
 
 2. Скопировать файл install/config/htaccess.dist в .htaccess',
 
-	'install:check:php:version' => 'Elgg требуется PHP %s или выше. На этом сервере используетсы версия %s.',
+	'install:check:php:version' => 'Elgg требуется PHP %s или выше. На этом сервере используется версия %s.',
 	'install:check:php:extension' => 'Elgg требуется PHP расширение %s.',
 	'install:check:php:extension:recommend' => 'Рекомендуется установить расширение PHP %s.',
 	'install:check:php:open_basedir' => 'PHP-директива open_basedir может помешать Elgg сохранять файлы в его каталог данных.',
 	'install:check:php:safe_mode' => 'Запуск PHP в безопасном режиме не рекомендуется и может вызвать проблемы с Elgg.',
 	'install:check:php:arg_separator' => 'arg_separator.output должен быть & для работы Elgg, а значение вашего сервера %s',
-	'install:check:php:register_globals' => 'Register globals must be turned off.',
+	'install:check:php:register_globals' => 'Необходимо отключить глобальные переменные регистров.',
 	'install:check:php:session.auto_start' => "session.auto_start должен быть выключен для работы Elgg. Либо измените конфигурацию вашего сервера, либо добавьте эту директиву в файл .htaccess Elgg.",
 
 	'install:check:installdir' => 'У вашего веб-сервера нет разрешения на создание файла settings.php в каталоге установки. У вас есть два варианта:
@@ -73,12 +73,8 @@ return array(
 	'install:database:label:dbport' => 'Номер порта базы данных',
 	'install:database:label:dbprefix' => 'Префикс таблицы базы данных',
 	'install:database:label:timezone' => "Часовой пояс",
-
-	'install:database:help:dbuser' => 'Пользователь, имеющий полные привилегии к базе данных MySQL, которую вы создали для Elgg',
 	'install:database:help:dbpassword' => 'Пароль для вышеуказанной учетной записи пользователя базы данных',
 	'install:database:help:dbname' => 'Название базы данных Elgg',
-	'install:database:help:dbhost' => 'Имя хоста сервера MySQL (обычно localhost)',
-	'install:database:help:dbport' => 'Номер порта сервера MySQL (обычно 3306)',
 	'install:database:help:dbprefix' => "Префикс, присваиваемый всем таблицам Elgg (обычно elgg_)",
 	'install:database:help:timezone' => "Часовой пояс по умолчанию, в котором будет работать сайт",
 
@@ -137,7 +133,6 @@ return array(
 	'install:error:settings_mismatch' => 'Значение файла настроек для "%s" не соответствует заданному параметру $params. Должно быть: "%s" В действительности: "%s"',
 	'install:error:databasesettings' => 'Невозможно подключиться к базе данных с данными настройками.',
 	'install:error:database_prefix' => 'Недопустимые символы в префиксе базы данных',
-	'install:error:mysql_version' => 'MySQL должен быть версии %s или выше. Ваш сервер использует %s.',
 	'install:error:database_version' => 'База данных должна быть версии %s или выше. Ваш сервер использует %s.',
 	'install:error:nodatabase' => 'Невозможно использовать базу данных %s. Она может не существовать.',
 	'install:error:cannotloadtables' => 'Невозможно загрузить таблицы базы данных',
@@ -152,7 +147,7 @@ return array(
 	'install:error:emailaddress' => '%s не является действительным адресом электронной почты',
 	'install:error:createsite' => 'Не удается создать сайт.',
 	'install:error:savesitesettings' => 'Невозможно сохранить настройки сайта',
-	'install:error:loadadmin' => 'Не удается загрузить пользователя - администритора.',
+	'install:error:loadadmin' => 'Не удается загрузить пользователя - администратора.',
 	'install:error:adminaccess' => 'Невозможно предоставить новой учетной записи пользователя привилегии администратора.',
 	'install:error:adminlogin' => 'Невозможно автоматически войти в систему новому пользователю - администратору.',
 	'install:error:rewrite:apache' => 'Мы думаем, что на вашем сервере установлен веб-сервер Apache.',

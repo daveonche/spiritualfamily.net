@@ -38,9 +38,7 @@ class Cron {
 	 * @return void
 	 */
 	public static function cleanupSiteNotificationsWithRemovedLinkedEntities(\Elgg\Event $event): void {
-		set_time_limit(0);
-		
-		/* @var $cron_logger \Elgg\Logger\Cron */
+		/** @var \Elgg\Logger\Cron $cron_logger */
 		$cron_logger = $event->getParam('logger');
 		
 		$count = elgg_call(ELGG_IGNORE_ACCESS | ELGG_SHOW_DISABLED_ENTITIES | ELGG_SHOW_DELETED_ENTITIES | ELGG_DISABLE_SYSTEM_LOG, function() {
@@ -48,7 +46,7 @@ class Cron {
 			$max_runtime = 120; // 2 minutes
 			$start_time = microtime(true);
 			
-			/* @var $batch \ElggBatch */
+			/** @var \ElggBatch $batch */
 			$batch = elgg_get_entities([
 				'type' => 'object',
 				'subtype' => 'site_notification',
@@ -71,7 +69,7 @@ class Cron {
 				'batch_size' => 100,
 			]);
 			
-			/* @var $entity \ElggEntity */
+			/** @var \ElggEntity $entity */
 			foreach ($batch as $entity) {
 				if (!$entity->delete(true, true)) {
 					$batch->reportFailure();
@@ -100,15 +98,13 @@ class Cron {
 	 * @return void
 	 */
 	public static function cleanupUnreadSiteNotifications(\Elgg\Event $event): void {
-		set_time_limit(0);
-		
 		$days = (int) elgg_get_plugin_setting('unread_cleanup_days', 'site_notifications');
 		$interval = elgg_get_plugin_setting('unread_cleanup_interval', 'site_notifications');
 		if ($days < 1 || $interval !== $event->getType()) {
 			return;
 		}
 		
-		/* @var $cron_logger \Elgg\Logger\Cron */
+		/** @var \Elgg\Logger\Cron $cron_logger */
 		$cron_logger = $event->getParam('logger');
 		
 		$max_runtime = static::CLEANUP_MAX_DURATION[$event->getType()];
@@ -117,7 +113,7 @@ class Cron {
 			$count = 0;
 			$start_time = microtime(true);
 			
-			/* @var $batch \ElggBatch */
+			/** @var \ElggBatch $batch */
 			$batch = elgg_get_entities([
 				'type' => 'object',
 				'subtype' => 'site_notification',
@@ -169,15 +165,13 @@ class Cron {
 	 * @return void
 	 */
 	public static function cleanupReadSiteNotifications(\Elgg\Event $event): void {
-		set_time_limit(0);
-		
 		$days = (int) elgg_get_plugin_setting('read_cleanup_days', 'site_notifications');
 		$interval = elgg_get_plugin_setting('read_cleanup_interval', 'site_notifications');
 		if ($days < 1 || $interval !== $event->getType()) {
 			return;
 		}
 		
-		/* @var $cron_logger \Elgg\Logger\Cron */
+		/** @var \Elgg\Logger\Cron $cron_logger */
 		$cron_logger = $event->getParam('logger');
 		
 		$max_runtime = static::CLEANUP_MAX_DURATION[$event->getType()];
@@ -186,7 +180,7 @@ class Cron {
 			$count = 0;
 			$start_time = microtime(true);
 			
-			/* @var $batch \ElggBatch */
+			/** @var \ElggBatch $batch */
 			$batch = elgg_get_entities([
 				'type' => 'object',
 				'subtype' => 'site_notification',

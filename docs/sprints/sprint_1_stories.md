@@ -338,13 +338,13 @@ Definition of Done:
 ---
 
 Story S1.13: Upgrade Step — Elgg 6 → Elgg 7.1.4
-As a developer, I want the final sequential upgrade executed and deployed so the platform reaches the pinned Elgg 7.1.4 target on PHP 8.4 with production in sync.
+As a developer, I want the final sequential upgrade executed and deployed so the platform reaches the pinned Elgg 7.1.4 target on PHP 8.5.13 with production in sync.
 
 Acceptance Criteria:
 
-- elgg/elgg 7.1.4 pinned with PHP 8.4 (per `docs/tech_stack.md`)
+- elgg/elgg 7.1.4 pinned with PHP 8.5.13 (per `docs/tech_stack.md`; newest exact tag shipped by the upstream base image)
 - Official upgrade tooling executed against a fresh copy of the production database, restored from the live production database (still running Elgg 2.3.17) at this final step
-- Site verified functional post-upgrade on PHP 8.4 with no deprecation/fatal noise
+- Site verified functional post-upgrade on PHP 8.5.13 with no deprecation/fatal noise
 - Production deployed at this upgrade point with pre-upgrade backup (REQ-DEPL-4)
 - Runbook updated; upgrade sequence complete
 
@@ -357,7 +357,7 @@ Developer Notes:
 
 Definition of Done:
 
-- Local and production run elgg/elgg 7.1.4 on PHP 8.4
+- Local and production run elgg/elgg 7.1.4 on PHP 8.5.13
 - Backup-then-upgrade-then-verify executed in production
 - Runbook updated
 
@@ -385,7 +385,7 @@ Definition of Done:
 
 - `composer install` provisions all vendor plugins at pinned versions
 - Manual-plugin manifest complete with recorded versions
-- All plugins load without PHP 8.4 fatal errors
+- All plugins load without PHP 8.5 fatal errors
 
 ---
 
@@ -436,7 +436,7 @@ Definition of Done:
 
 - Theme skeleton activates and the site renders correctly
 - custom_index deactivated or overridden
-- No PHP 8.4 errors from the theme plugin
+- No PHP 8.5 errors from the theme plugin
 
 ---
 

@@ -2,6 +2,7 @@ import 'jquery';
 import 'jquery-ui';
 import Ajax from 'elgg/Ajax';
 import lightbox from 'elgg/lightbox';
+import popup from 'elgg/popup';
 
 /**
  * Persist the widget's new position
@@ -37,11 +38,23 @@ function moveWidget(event, ui) {
 function removeWidget(event) {
 	event.preventDefault();
 
-	$(this).closest('.elgg-module-widget').remove();
+	// close the dropdown menu
+	popup.close();
+
+	var $widget = $('#elgg-widget-' + $(this).data().widgetGuid);
+	var $layout = $widget.closest('.elgg-layout-widgets');
+	
+	$widget.remove();
 
 	// delete the widget through ajax
 	var ajax = new Ajax(false);
 	ajax.action($(this).attr('href'));
+	
+	$layout.trigger({
+		type: 'widgetRemove',
+		layout: $layout,
+		widget: $widget
+	});
 };
 
 /**
@@ -55,7 +68,9 @@ function removeWidget(event) {
 function saveWidgetSettings(event) {
 	event.preventDefault();
 			
-	var $widgetContent = $('#elgg-widget-content-' + $(this).find('input[name="guid"]').val());
+	var guid = $(this).find('[name="guid"]').val();
+	var $widget = $('#elgg-widget-' + guid);
+	var $widgetContent = $widget.find('.elgg-widget-content');
 
 	var ajax = new Ajax();
 	ajax.action('widgets/save', {
@@ -65,7 +80,7 @@ function saveWidgetSettings(event) {
 			
 			$widgetContent.html(result.content);
 			if (result.title !== '') {
-				var $widgetTitle = $widgetContent.parent().parent().find('.elgg-widget-title');
+				var $widgetTitle = $widget.find('.elgg-widget-title');
 				
 				var newWidgetTitle = result.title;
 				if (result.href !== '') {
@@ -74,6 +89,11 @@ function saveWidgetSettings(event) {
 				
 				$widgetTitle.html(newWidgetTitle);
 			}
+			
+			$widget.trigger({
+				type: 'saveSettings',
+				widget: $widget
+			});
 		}
 	});
 };
@@ -90,4 +110,4 @@ $('.elgg-widgets').sortable({
 });
 
 $(document).on('click', 'a.elgg-widget-delete-button', removeWidget);
-$(document).on('submit', '.elgg-widget-edit > form ', saveWidgetSettings);
+$(document).on('submit', '.elgg-form-widgets-save', saveWidgetSettings);

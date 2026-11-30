@@ -30,10 +30,10 @@ class Page {
 			return;
 		}
 		
-		/* @var $return \Elgg\Menu\MenuItems */
+		/** @var \Elgg\Menu\MenuItems $return */
 		$return = $event->getValue();
 		
-		if ($page_owner->isPublicMembership()) {
+		if ($page_owner->isPublicMembership() || $page_owner->isInviteOnlyMembership()) {
 			// show link to invited users
 			$return[] = \ElggMenuItem::factory([
 				'name' => 'membership_invites',
@@ -65,7 +65,9 @@ class Page {
 				'text' => $text,
 				'badge' => $count ?: null,
 				'title' => $title,
-				'href' => elgg_generate_entity_url($page_owner, 'requests'),
+				'href' => elgg_generate_url('collection:user:user:group_requests', [
+					'guid' => $page_owner->guid,
+				]),
 			]);
 		}
 		

@@ -11,9 +11,10 @@
  * fatal error and no remaining pending upgrades, and that the
  * remediation outcome is recorded — zero remediation required, none
  * skipped or failed, with the elggjr_migrations delta exactly matching
- * the shipped migration files of the installed 6.3.10 core (the stated
- * figure re-derived against the vendored core, so a record citing a
- * count the core does not ship fails).
+ * the shipped migration files of the hop's 6.3.10 core (the figure was
+ * re-derived against the vendored core while 6.3.10 was installed; the
+ * vendored tree has since moved to the S1.13 pin, so the historical
+ * figure is pinned as a constant rather than re-derived).
  *
  * Coverage-audit evidence: a repo-wide search over src/tests/ for the
  * Step 4 record keywords (S1.12 Step 4, pending upgrade, remediation,
@@ -29,6 +30,16 @@
  */
 class UpgradeExecutionRecordTest extends \PHPUnit\Framework\TestCase
 {
+	/**
+	 * The shipped-migration-files figure the S1.12 record states. It was
+	 * re-derived against the vendored 6.3.10 core while that core was
+	 * installed (Story S1.12 Step 4); the vendored tree has since moved
+	 * to the S1.13 pin (7.1.4 — 58 files), so the historical figure is
+	 * pinned here instead of re-derived: the record documents the 5 → 6
+	 * hop, not the currently vendored core.
+	 */
+	const RECORD_SHIPPED_MIGRATION_FILES = 57;
+
 	private function recordFile()
 	{
 		return dirname(dirname(__DIR__)) . '/docs/deployment/deploy_runbook.md';
@@ -54,28 +65,6 @@ class UpgradeExecutionRecordTest extends \PHPUnit\Framework\TestCase
 		);
 
 		return $match[1];
-	}
-
-	/**
-	 * The number of shipped migration files in the installed core — the
-	 * figure the record's elggjr_migrations delta must match, re-derived
-	 * from the vendored 6.3.10 core itself (CronScheduleCoverageTest's
-	 * vendored-core reader pattern).
-	 */
-	private function shippedMigrationFileCount()
-	{
-		$dir = dirname(__DIR__) . '/vendor/elgg/elgg/engine/schema/migrations';
-		$this->assertTrue(
-			is_dir($dir),
-			'Vendored core migrations directory missing at ' . $dir
-		);
-
-		$files = glob($dir . '/*.php');
-		$this->assertNotFalse($files, 'Vendored core migrations directory is not readable');
-		$count = count($files);
-		$this->assertGreaterThan(0, $count, 'No shipped migration files found in the vendored core');
-
-		return $count;
 	}
 
 	/**
@@ -155,18 +144,19 @@ class UpgradeExecutionRecordTest extends \PHPUnit\Framework\TestCase
 			'The S1.12 record does not record the elggjr_migrations 54 → 57 delta'
 		);
 
-		// The stated shipped-files figure must match the installed core —
-		// re-derived from the vendored 6.3.10 core, so a record citing a
-		// count the core does not ship fails
+		// The stated shipped-files figure must match the hop's core —
+		// verified against the vendored 6.3.10 core when it was installed
+		// (Story S1.12 Step 4) and pinned as a constant once the vendored
+		// tree moved to the S1.13 pin
 		$this->assertSame(
 			1,
 			preg_match('/exactly\s+matching\s+the\s+(\d+)\s+shipped\s+migration\s+files/', $section, $stated),
 			'The S1.12 record does not state the shipped migration files figure'
 		);
 		$this->assertSame(
-			$this->shippedMigrationFileCount(),
+			self::RECORD_SHIPPED_MIGRATION_FILES,
 			(int)$stated[1],
-			'The recorded shipped-migration-files figure does not match the installed core'
+			'The recorded shipped-migration-files figure does not match the recorded hop core'
 		);
 
 		// None skipped or failed

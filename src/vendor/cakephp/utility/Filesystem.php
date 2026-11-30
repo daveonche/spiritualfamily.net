@@ -17,11 +17,11 @@ declare(strict_types=1);
 namespace Cake\Utility;
 
 use Cake\Core\Exception\CakeException;
+use Cake\Utility\Fs\Iterator\HiddenFileFilterIterator;
 use CallbackFilterIterator;
 use Closure;
 use FilesystemIterator;
 use Iterator;
-use RecursiveCallbackFilterIterator;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use RegexIterator;
@@ -58,13 +58,19 @@ class Filesystem
         $flags ??= FilesystemIterator::KEY_AS_PATHNAME
             | FilesystemIterator::CURRENT_AS_FILEINFO
             | FilesystemIterator::SKIP_DOTS;
+
         $directory = new FilesystemIterator($path, $flags);
 
+        // Apply filter if provided
         if ($filter === null) {
             return $directory;
         }
 
-        return $this->filterIterator($directory, $filter);
+        if (is_string($filter)) {
+            return new RegexIterator($directory, $filter);
+        }
+
+        return new CallbackFilterIterator($directory, $filter);
     }
 
     /**
@@ -82,40 +88,19 @@ class Filesystem
         $flags ??= FilesystemIterator::KEY_AS_PATHNAME
             | FilesystemIterator::CURRENT_AS_FILEINFO
             | FilesystemIterator::SKIP_DOTS;
+
         $directory = new RecursiveDirectoryIterator($path, $flags);
 
-        $dirFilter = new RecursiveCallbackFilterIterator(
-            $directory,
-            function (SplFileInfo $current) {
-                if (str_starts_with($current->getFilename(), '.') && $current->isDir()) {
-                    return false;
-                }
+        // Filter out hidden directories
+        $filtered = new HiddenFileFilterIterator($directory);
 
-                return true;
-            },
-        );
+        $iterator = new RecursiveIteratorIterator($filtered, RecursiveIteratorIterator::CHILD_FIRST);
 
-        $flatten = new RecursiveIteratorIterator(
-            $dirFilter,
-            RecursiveIteratorIterator::CHILD_FIRST,
-        );
-
+        // Apply custom filter if provided
         if ($filter === null) {
-            return $flatten;
+            return $iterator;
         }
 
-        return $this->filterIterator($flatten, $filter);
-    }
-
-    /**
-     * Wrap iterator in additional filtering iterator.
-     *
-     * @param \Iterator $iterator Iterator
-     * @param \Closure|string $filter Regex string or callback.
-     * @return \Iterator
-     */
-    protected function filterIterator(Iterator $iterator, Closure|string $filter): Iterator
-    {
         if (is_string($filter)) {
             return new RegexIterator($iterator, $filter);
         }
@@ -161,11 +146,11 @@ class Filesystem
      * Create directory.
      *
      * @param string $dir Directory path.
-     * @param int $mode Octal mode passed to mkdir(). Defaults to 0755.
+     * @param int $mode Octal mode passed to mkdir(). Defaults to 0777.
      * @return void
      * @throws \Cake\Core\Exception\CakeException When directory creation fails.
      */
-    public function mkdir(string $dir, int $mode = 0755): void
+    public function mkdir(string $dir, int $mode = 0777): void
     {
         if (is_dir($dir)) {
             return;
@@ -182,7 +167,7 @@ class Filesystem
     }
 
     /**
-     * Delete directory along with all it's contents.
+     * Delete directory along with all its contents.
      *
      * @param string $path Directory path.
      * @return bool
@@ -229,7 +214,7 @@ class Filesystem
     }
 
     /**
-     * Copies directory with all it's contents.
+     * Copies directory with all its contents.
      *
      * @param string $source Source path.
      * @param string $destination Destination path.

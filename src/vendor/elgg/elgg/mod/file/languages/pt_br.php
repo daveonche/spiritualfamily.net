@@ -21,9 +21,6 @@ return array(
 	'item:object:file:word' => 'Word',
 	'collection:object:file' => 'Arquivos',
 	
-	'file:upgrade:2022092801:title' => 'Mover Arquivos',
-	'file:upgrade:2022092801:description' => 'Move os arquivos enviados usando o plugin de arquivos para a pasta da entidade do arquivo, em vez da pasta da entidade do proprietário.',
-	
 	'collection:object:file:all' => "Todos os Arquivos do Site",
 	'collection:object:file:owner' => "Arquivos de %s",
 	'collection:object:file:friends' => "Arquivos dos Amigos",
@@ -99,7 +96,6 @@ Visualize e comente no Arquivo:
 	 * Error messages
 	 */
 
-	'file:none' => "Nenhum Arquivo.", // @todo remove in Elgg 7.0
 	'file:uploadfailed' => "Desculpe; não foi possível salvar o seu Arquivo.",
 	'file:noaccess' => "Você não tem permissão para alterar este Arquivo",
 	'file:cannotload' => "Ocorreu um erro ao enviar o Arquivo",

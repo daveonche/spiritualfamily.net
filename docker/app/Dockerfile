@@ -20,8 +20,9 @@
 # into an empty named volume) inherits the correct ownership. Do not
 # add mkdir/chown here; a base-image change must preserve this.
 #
-# Base-image digest pins (resolved 2026-10-14 with `docker buildx
-# imagetools inspect <name:tag>`; also recorded in
+# Base-image digest pins (composer stage 2026-10-14; runtime base
+# re-resolved 2026-11-30 — both with `docker buildx imagetools inspect
+# <name:tag>`; also recorded in
 # docs/baseline/baseline.md, Base-Image Digest Pins):
 # - composer:2 is pinned inline below (tag@sha256:<digest>). The digest
 #   addresses an OCI image index; Docker resolves the runner platform's
@@ -34,18 +35,18 @@
 #   The per-step pinned tag (recorded in docs/baseline/baseline.md) is
 #   the runtime pin; CI's image-build job additionally verifies the tag
 #   resolves to the recorded digest
-#   sha256:a98dbd585dcfb259bb8933f0de6dd13a07db872c1ba33e3a2426403b7dbc6350
+#   sha256:81219c4055a577f76058fc3ac33c5e7592c7e06973db8d5845a310de7e311008
 #   and fails the pipeline on upstream tag movement. Re-resolve after an
 #   intentional base refresh with:
 #   docker buildx imagetools inspect coldtrick/elgg_webserver:<tag>
 
-ARG PHP_VERSION=8.2
+ARG PHP_VERSION=8.5.13
 
 FROM composer:2@sha256:af98f42dfff7c68ba8d53c2164fd9fde1087b7d449514baa38c418b1f6bc4bac AS composer
 
 FROM coldtrick/elgg_webserver:${PHP_VERSION}
 
-# Layer the Composer 2 phar onto the PHP 8.2 webserver image, plus a
+# Layer the Composer 2 phar onto the PHP 8.5 webserver image, plus a
 # `composer` wrapper: the base image's php.ini restricts open_basedir to
 # the web root, dataroot, /tmp and the cache/asset roots, so the phar at
 # /usr/local/bin cannot run directly, and it disables putenv(), which

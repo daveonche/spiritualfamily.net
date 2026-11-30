@@ -3,6 +3,7 @@
 namespace Elgg;
 
 use Elgg\Exceptions\Http\PageNotFoundException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Response;
 
 class RouteMatchingUnitTest extends \Elgg\UnitTestCase {
@@ -49,9 +50,7 @@ class RouteMatchingUnitTest extends \Elgg\UnitTestCase {
 		elgg_unregister_route('foo');
 	}
 
-	/**
-	 * @dataProvider patternProvider
-	 */
+	#[DataProvider('patternProvider')]
 	public function testPatterns($route, $match_path, $is_match) {
 
 		$calls = 0;
@@ -189,7 +188,7 @@ class RouteMatchingUnitTest extends \Elgg\UnitTestCase {
 		ob_get_clean();
 
 		$response = _elgg_services()->responseFactory->getSentResponse();
-		/* @var $response Response */
+		/** @var Response $response */
 
 		$this->assertInstanceOf(Response::class, $response);
 		$this->assertEquals(200, $response->getStatusCode());
@@ -223,7 +222,7 @@ class RouteMatchingUnitTest extends \Elgg\UnitTestCase {
 		ob_get_clean();
 
 		$response = _elgg_services()->responseFactory->getSentResponse();
-		/* @var $response Response */
+		/** @var Response $response */
 
 		$this->assertInstanceOf(Response::class, $response);
 		$this->assertEquals(200, $response->getStatusCode());

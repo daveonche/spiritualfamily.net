@@ -7,25 +7,24 @@ Ground-zero version reference for the Spiritual Family Network upgrade journey
 
 | Component | Pinned version | Source |
 | --- | --- | --- |
-| Elgg core | 6.3.10 | Story S1.12 Step 1 pin (Packagist resolution via `composer show -a elgg/elgg`, 2026-11-18); declared in `src/composer.json` (`"elgg/elgg": "6.3.10"`) and `src/composer.lock` (tracked — the baked-image pin) at Story S1.12 Step 2 |
-| PHP runtime | 8.2.21 | elgg/elgg 6.3.10 declares `"php": ">=8.2"` (Packagist metadata, Story S1.12 Step 1); the pinned 8.2.21 runtime satisfies it, so the pin does not move at this hop. Runtime history: moved 7.4.27 → 8.2 at Story S1.11 — elgg 5.1.12's exact-pinned laminas/laminas-mime 2.11.0 requires `~8.0.0 \|\| ~8.1.0 \|\| ~8.2.0`, excluding 8.3 (S1.11 Step 2 discovery); upstream base `coldtrick/elgg_webserver:8.2` (see `docker/app/Dockerfile`); app image `sfn/elgg_webserver:8.2-composer2` built at Story S1.11 Step 3 — the rebuilt container reports PHP 8.2.21 (`php -r 'echo PHP_VERSION;'`, 2026-11-17) |
+| Elgg core | 7.1.4 | Story S1.13 Step 1 pin (per `docs/tech_stack.md`, Packagist-grounded during story analysis, 2026-11-29); declared in `src/composer.json` (`"elgg/elgg": "7.1.4"`) and `src/composer.lock` (tracked — the baked-image pin, regenerated in-container at Story S1.13 Step 1) |
+| PHP runtime | 8.5.13 | elgg/elgg 7.1.4 declares `"php": ">=8.3"` (per `docs/tech_stack.md`); the pinned 8.5.13 runtime satisfies it. Runtime history: moved 7.4.27 → 8.2 at Story S1.11 — elgg 5.1.12's exact-pinned laminas/laminas-mime 2.11.0 requires `~8.0.0 \|\| ~8.1.0 \|\| ~8.2.0`, excluding 8.3 (S1.11 Step 2 discovery); moved 8.2.21 → 8.5.13 at Story S1.13 — the newest exact tag the upstream base ships (Docker Hub tag listing, 2026-11-30); upstream base `coldtrick/elgg_webserver:8.5.13` (see `docker/app/Dockerfile`); app image `sfn/elgg_webserver:8.5.13-composer2` (rebuilt at Story S1.13 Step 1); the pulled base image reports PHP 8.5.13 on Debian 13 trixie (`docker run` probe, 2026-11-30) |
 | Database server | MariaDB 10.11.18 | Compose stack `dbm` image `mariadb:10.11.18` (see `compose.yml`); confirmed via `SELECT VERSION()` → `10.11.18-MariaDB-ubu2204` |
 | Cron service base | alpine:3.23.3 | Compose stack `cron` image `sfn/elgg_cron:3.23.3`, built locally from `alpine:3.23.3` (see `docker/cron/Dockerfile`); the image tag carries the pinned base version (Story S1.6 Step 2) |
 | phpMyAdmin | 5.2.3 | Compose stack `pma` image `phpmyadmin/phpmyadmin:5.2.3` (see `compose.dev.yml`); confirmed via the image's `/var/www/html/package.json` |
 
-This is the single pinned Elgg core version — the active pin, moved to 6.3.10
-by Story S1.12 Step 1 (the 5.1.12 third-hop value is preserved as the
+This is the single pinned Elgg core version — the active pin, moved to 7.1.4
+by Story S1.13 Step 1 (the 6.3.10 fourth-hop value is preserved as the
 resolution record in the Upgrade-Stage Pin section below); it is the
 reference value for all subsequent steps in the upgrade sequence
 (REQ-FR-PU-5).
 
 The pinned PHP runtime sits directly beneath the core version so future steps
-can cite them as a pair. Constraint note: the pinned Elgg 6.3.10 core declares
-`"php": ">=8.2"` (Packagist metadata, recorded in the Upgrade-Stage Pin
-section below); the pinned 8.2.21 runtime satisfies it, so the runtime pin
-does not move at this hop — the first hop with an unchanged runtime since
-S1.10. The PHP 8.3 runtime belongs to the journey's Elgg 7.1.0 target
-(Story S1.13).
+can cite them as a pair. Constraint note: the pinned Elgg 7.1.4 core declares
+`"php": ">=8.3"` (per `docs/tech_stack.md`); the pinned 8.5.13 runtime
+satisfies it. The runtime pin moved at this hop (8.2.21 → 8.5.13) to the
+newest exact tag the upstream base image ships — the user-directed target
+recorded in the S1.13 Upgrade-Stage Pin section below.
 
 The database server pin (Story S1.2 Step 5) targets production parity:
 production reports `10.11.18-MariaDB-log` via phpMyAdmin server info and the
@@ -51,7 +50,27 @@ documents every required variable with placeholder values and no real
 secrets; copy it to `.env` and supply real values locally. `.env` is
 git-ignored, so real secrets never enter the repository.
 
+## Upgrade-Stage Pin (Story S1.13 Step 1)
+
+The final sequential upgrade step (Elgg 6 → Elgg 7) resolved the story's
+exact-version pinning from the official release information and the upstream
+base image's tag listing (2026-11-30):
+
+| Component | Pinned version | Source |
+| --- | --- | --- |
+| Elgg core (upgrade target) | 7.1.4 | Pinned during story analysis per `docs/tech_stack.md` (Packagist-grounded, 2026-11-29) |
+| PHP runtime | 8.5.13 | User-directed target: the newest exact tag `coldtrick/elgg_webserver` ships (Docker Hub tag listing, 2026-11-30 — the 8.5 line ends at 8.5.13; floating `latest`/`8.5` excluded per the no-floating-tags convention). elgg/elgg 7.1.4 requires `php >= 8.3`, satisfied. The pulled image reports PHP 8.5.13 on Debian 13 (trixie); digest `sha256:81219c4055a577f76058fc3ac33c5e7592c7e06973db8d5845a310de7e311008` (Base-Image Digest Pins below) |
+
+The previous pin (Elgg 6.3.10 + PHP 8.2.21) is preserved as the resolution
+record in the S1.12 section below. The MariaDB, cron, and phpMyAdmin pins
+are untouched by this step. The runtime move makes this the first hop on the
+Debian 13 (trixie) base — the CI apt snapshot suite moves with it
+(bookworm → trixie).
+
 ## Upgrade-Stage Pin (Story S1.12 Step 1)
+
+Superseded as the active pin by Story S1.13 Step 1 (section above); preserved
+as the resolution record for the fourth hop.
 
 The fourth sequential upgrade step (Elgg 5 → Elgg 6) resolved the sprint
 story's exact-version pinning flags from the official release information:
@@ -280,13 +299,13 @@ no edit.
 ## Base-Image Digest Pins
 
 Digest pins for the app image build chain (`docker/app/Dockerfile`),
-resolved 2026-10-14 (composer:2) and 2026-11-17 (runtime webserver base,
-PHP 8.2 line) with `docker buildx imagetools inspect <name:tag>`:
+resolved 2026-10-14 (composer:2) and 2026-11-30 (runtime webserver base,
+PHP 8.5.13 line) with `docker buildx imagetools inspect <name:tag>`:
 
 | Base image | Digest (sha256) | Enforcement |
 | --- | --- | --- |
 | `composer:2` | `af98f42dfff7c68ba8d53c2164fd9fde1087b7d449514baa38c418b1f6bc4bac` | Hard-pinned inline in the Dockerfile (`FROM composer:2@sha256:<digest>`); the stage only contributes the Composer phar and is version-agnostic, so a hard pin is safe |
-| Runtime webserver base (tag per Pinned Versions above) | `a98dbd585dcfb259bb8933f0de6dd13a07db872c1ba33e3a2426403b7dbc6350` | The Dockerfile FROM stays tag-pinned so `PHP_VERSION` overrides keep working — in a `name:tag@digest` reference the digest wins over the tag — and the CI `image-build` job verifies the pulled tag against this digest, failing the pipeline on upstream tag movement |
+| Runtime webserver base (tag per Pinned Versions above) | `81219c4055a577f76058fc3ac33c5e7592c7e06973db8d5845a310de7e311008` | The Dockerfile FROM stays tag-pinned so `PHP_VERSION` overrides keep working — in a `name:tag@digest` reference the digest wins over the tag — and the CI `image-build` job verifies the pulled tag against this digest, failing the pipeline on upstream tag movement |
 
 Re-resolve both digests after an intentional base refresh and update the
 Dockerfile pin and the CI workflow together.
@@ -296,9 +315,9 @@ Dockerfile pin and the CI workflow together.
 - Historical note (resolved in S1.1 Step 3): the repository-root
   `composer.json` had been overwritten in a previous session with Elgg 7
   requirements and was corrected back to the pinned baseline; it is now the
-  authoritative pin declaration (`"elgg/elgg": "6.3.10"`, Story S1.12).
+  authoritative pin declaration (`"elgg/elgg": "7.1.4"`, Story S1.13).
 - Manual verification for this pin: confirm the `"version"` field in the
-  installed core's `vendor/elgg/elgg/composer.json` reads `6.3.10` (inside
+  installed core's `vendor/elgg/elgg/composer.json` reads `7.1.4` (inside
   the app container — `src/vendor/` is tracked, re-tracked in S1.9 Step 8
   as the baked-image pin; elgg 4 removed the `version.php` the 2.3/3.x
   cores carried), and cross-check against the version reported by the

@@ -7,6 +7,7 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\DBAL\Query\Expression\CompositeExpression;
 use Doctrine\DBAL\Query\QueryBuilder as DbalQueryBuilder;
+use Doctrine\DBAL\Result;
 use Elgg\Database\Clauses\Clause;
 use Elgg\Database\Clauses\ComparisonClause;
 use Elgg\Database\Clauses\JoinClause;
@@ -149,13 +150,15 @@ abstract class QueryBuilder extends DbalQueryBuilder {
 
 		switch ($type) {
 			case ELGG_VALUE_GUID:
-				$value = Values::normalizeGuids($value);
 				$type = ParameterType::INTEGER;
+				
+				$value = Values::normalizeGuids($value);
 				
 				break;
 			case ELGG_VALUE_ID:
-				$value = Values::normalizeIds($value);
 				$type = ParameterType::INTEGER;
+				
+				$value = Values::normalizeIds($value);
 				
 				break;
 			case ELGG_VALUE_INTEGER:
@@ -164,7 +167,14 @@ abstract class QueryBuilder extends DbalQueryBuilder {
 				break;
 			case ELGG_VALUE_BOOL:
 				$type = ParameterType::INTEGER;
-				$value = (int) $value;
+				
+				if (!is_array($value)) {
+					$value = [$value];
+				}
+				
+				$value = array_map(function($temp_value) {
+					return (int) (bool) $temp_value;
+				}, $value);
 				
 				break;
 			case ELGG_VALUE_STRING:
@@ -172,9 +182,13 @@ abstract class QueryBuilder extends DbalQueryBuilder {
 				
 				break;
 			case ELGG_VALUE_TIMESTAMP:
-				$value = Values::normalizeTimestamp($value);
 				$type = ParameterType::INTEGER;
 				
+				if (!is_array($value)) {
+					$value = [$value];
+				}
+				
+				$value = array_map('\Elgg\Values::normalizeTimestamp', $value);
 				break;
 		}
 		
@@ -195,26 +209,37 @@ abstract class QueryBuilder extends DbalQueryBuilder {
 	}
 
 	/**
-	 * {@inheritDoc}
+	 * Execute the database query for this QueryBuilder
 	 *
 	 * @param bool $track_query should the query be tracked by timers and loggers
+	 *
+	 * @return int|string|Result
 	 */
 	public function execute(bool $track_query = true) {
 		if (!$track_query) {
 			if ($this instanceof Select) {
-				return parent::executeQuery();
+				return $this->executeQuery();
 			} else {
-				return parent::executeStatement();
+				return $this->executeStatement();
 			}
 		}
 		
 		return _elgg_services()->db->trackQuery($this, function() {
 			if ($this instanceof Select) {
-				return parent::executeQuery();
+				return $this->executeQuery();
 			} else {
-				return parent::executeStatement();
+				return $this->executeStatement();
 			}
 		});
+	}
+	
+	/**
+	 * {@inheritdoc}
+	 */
+	public function executeStatement(): int|string {
+		_elgg_services()->queryCache->clear();
+		
+		return parent::executeStatement();
 	}
 	
 	/**

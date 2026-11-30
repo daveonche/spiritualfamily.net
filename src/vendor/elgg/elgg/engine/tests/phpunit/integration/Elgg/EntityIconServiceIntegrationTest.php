@@ -2,6 +2,8 @@
 
 namespace Elgg;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 class EntityIconServiceIntegrationTest extends IntegrationTestCase {
 	
 	public function up() {
@@ -9,10 +11,30 @@ class EntityIconServiceIntegrationTest extends IntegrationTestCase {
 			'isolate' => true,
 		]);
 	}
-	
+
 	/**
-	 * @dataProvider invalidCoordinatesProvider
+	 * test \Elgg\Icons\TouchIconsOnAccessChangeHandler does it's job
 	 */
+	public function testIconURLInvalidatedOnAccessIdChange() {
+		_elgg_services()->session_manager->setLoggedInUser($this->createUser());
+		
+		$entity = $this->createObject([
+			'access_id' => ACCESS_PRIVATE,
+		]);
+		
+		$this->assertTrue($entity->saveIconFromLocalFile($this->normalizeTestFilePath('dataroot/1/1/300x300.jpg')));
+		$icon_url = $entity->getIconURL('medium');
+		$this->assertNotEmpty($icon_url);
+		$this->assertEquals($icon_url, $entity->getIconURL('medium')); // test it does not change
+		
+		sleep(1); // wait so access_id touch will update to a newer timestamp
+		
+		$entity->access_id = ACCESS_PUBLIC;
+		$this->assertTrue($entity->save());
+		$this->assertNotEquals($icon_url, $entity->getIconURL('medium')); // test it does change
+	}
+
+	#[DataProvider('invalidCoordinatesProvider')]
 	public function testInvalidDetectCroppingCoordinates($input_name, $params) {
 		$request = $this->prepareHttpRequest('', 'POST', $params);
 		
@@ -36,10 +58,8 @@ class EntityIconServiceIntegrationTest extends IntegrationTestCase {
 			['foo', ['foo_x1' => '10', 'foo_x2' => '100', 'foo_y1' => '100', 'foo_y2' => '10']], // y2 < y1
 		];
 	}
-	
-	/**
-	 * @dataProvider detectCroppingCoordinatesDataProvider
-	 */
+
+	#[DataProvider('detectCroppingCoordinatesDataProvider')]
 	public function testDetectCroppingCoordinates($input_name, $params, $expected_value) {
 		$request = $this->prepareHttpRequest('', 'POST', $params);
 		

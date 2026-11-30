@@ -43,6 +43,7 @@ class UpdateQuery extends Query
         'comment' => null,
         'with' => [],
         'update' => [],
+        'optimizerHint' => [],
         'modifier' => [],
         'join' => [],
         'set' => [],
@@ -56,6 +57,8 @@ class UpdateQuery extends Query
      * Create an update query.
      *
      * Can be combined with set() and where() methods to create update queries.
+     *
+     * Parameters to this method should never be include user supplied data.
      *
      * @param \Cake\Database\ExpressionInterface|string $table The table you want to update.
      * @return $this
@@ -105,11 +108,11 @@ class UpdateQuery extends Query
     public function set(QueryExpression|Closure|array|string $key, mixed $value = null, array|string $types = [])
     {
         if (empty($this->_parts['set'])) {
-            $this->_parts['set'] = $this->newExpr()->setConjunction(',');
+            $this->_parts['set'] = $this->expr()->setConjunction(',');
         }
 
         if ($key instanceof Closure) {
-            $exp = $this->newExpr()->setConjunction(',');
+            $exp = $this->expr()->setConjunction(',');
             /** @var \Cake\Database\Expression\QueryExpression $setExpr */
             $setExpr = $this->_parts['set'];
             $setExpr->add($key($exp));

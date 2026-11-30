@@ -156,7 +156,8 @@ class ApplicationUnitTest extends \Elgg\UnitTestCase {
 	}
 
 	function testCanSendResponseUnbooted() {
-
+		$backup = Application::getInstance();
+		
 		Application::setInstance(null);
 
 		$builder = new OkResponse('hello');
@@ -167,7 +168,8 @@ class ApplicationUnitTest extends \Elgg\UnitTestCase {
 
 		$this->assertInstanceOf(Response::class, $response);
 		$this->assertEquals($output, $response->getContent());
-
+		
+		Application::setInstance($backup);
 	}
 
 	function testCanSendResponse() {
@@ -239,7 +241,7 @@ class ApplicationUnitTest extends \Elgg\UnitTestCase {
 
 		ob_start();
 		$response = $app->upgrade();
-		/* @var $response \Symfony\Component\HttpFoundation\RedirectResponse */
+		/** @var \Symfony\Component\HttpFoundation\RedirectResponse $response */
 
 		$output = ob_get_clean();
 
@@ -261,7 +263,7 @@ class ApplicationUnitTest extends \Elgg\UnitTestCase {
 
 		ob_start();
 		$response = $app->upgrade();
-		/* @var $response \Symfony\Component\HttpFoundation\RedirectResponse */
+		/** @var \Symfony\Component\HttpFoundation\RedirectResponse $response */
 
 		$output = ob_get_clean();
 
@@ -307,7 +309,7 @@ class ApplicationUnitTest extends \Elgg\UnitTestCase {
 
 		ob_start();
 		$response = $app->index();
-		/* @var $response \Symfony\Component\HttpFoundation\BinaryFileResponse */
+		/** @var \Symfony\Component\HttpFoundation\BinaryFileResponse $response */
 		$output = ob_get_clean();
 
 		$this->assertInstanceOf(BinaryFileResponse::class, $response);

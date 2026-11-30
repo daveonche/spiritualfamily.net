@@ -1,10 +1,11 @@
 <?php
 
-$guid = (int) elgg_extract('guid', $vars);
-elgg_entity_gatekeeper($guid, 'object', 'reported_content');
+elgg_deprecated_notice("The resource view 'reportedcontent/view' has been deprecated", '7.1');
 
-/* @var \ElggReportedContent $entity */
-$entity = get_entity($guid);
+$guid = (int) elgg_extract('guid', $vars);
+
+/** @var \ElggReportedContent $entity */
+$entity = elgg_entity_gatekeeper($guid, 'object', 'reported_content');
 
 if ($entity->state === 'active') {
 	elgg_push_breadcrumb(elgg_echo('reportedcontent:new'), elgg_normalize_url('admin/administer_utilities/reportedcontent'));

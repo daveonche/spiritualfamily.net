@@ -1,23 +1,34 @@
 <?php
 
 $vars = (array) get_input('vars', [], false);
-$vars = array_filter($vars);
+$available_config = _elgg_services()->cssCompiler->getCssVars(false);
 
-$available_config = _elgg_services()->cssCompiler->getCssVars([], false);
-foreach ($vars as $name => $value) {
-	if (empty($value)) {
-		unset($vars[$name]);
+foreach ($vars as $color_scheme => $scheme_vars) {
+	if (!isset($available_config[$color_scheme])) {
+		unset($vars[$color_scheme]);
 		continue;
 	}
 	
-	if (!array_key_exists($name, $available_config)) {
-		unset($vars[$name]);
-		continue;
-	}
-	
-	if (strtolower($value) === strtolower((string) $available_config[$name])) {
-		unset($vars[$name]);
-		continue;
+	foreach ($scheme_vars as $name => $value) {
+		if (empty($value)) {
+			unset($vars[$color_scheme][$name]);
+			continue;
+		}
+		
+		if ($color_scheme === 'default' && !isset($available_config[$color_scheme][$name])) {
+			unset($vars[$color_scheme][$name]);
+			continue;
+		}
+		
+		if ($color_scheme !== 'default' && !isset($available_config['default'][$name]) && !isset($available_config[$color_scheme][$name])) {
+			unset($vars[$color_scheme][$name]);
+			continue;
+		}
+		
+		if (strtolower($value) === strtolower((string) $available_config[$color_scheme][$name])) {
+			unset($vars[$color_scheme][$name]);
+			continue;
+		}
 	}
 }
 

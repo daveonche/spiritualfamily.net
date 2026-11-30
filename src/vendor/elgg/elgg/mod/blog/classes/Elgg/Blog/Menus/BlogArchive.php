@@ -75,7 +75,6 @@ class BlogArchive {
 			} else if ($page_owner instanceof \ElggGroup) {
 				$url_segment = elgg_generate_url('collection:object:blog:group', [
 					'guid' => $page_owner->guid,
-					'subpage' => 'archive',
 					'lower' => $lower,
 					'upper' => $upper,
 				]);
@@ -103,10 +102,7 @@ class BlogArchive {
 				$return[] = \ElggMenuItem::factory([
 					'name' => $year,
 					'text' => $year,
-					'href' => '#',
-					'child_menu' => [
-						'display' => 'toggle',
-					],
+					'href' => false,
 					'priority' => -(int) "{$year}00", // make negative to be sure 2019 is before 2018
 				]);
 			}

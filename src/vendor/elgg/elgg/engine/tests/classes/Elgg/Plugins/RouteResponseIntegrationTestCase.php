@@ -8,6 +8,7 @@ use Elgg\Exceptions\Http\Gatekeeper\GroupGatekeeperException;
 use Elgg\Exceptions\Http\Gatekeeper\GroupToolGatekeeperException;
 use Elgg\Exceptions\Http\GatekeeperException;
 use Elgg\Router\Route;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 abstract class RouteResponseIntegrationTestCase extends IntegrationTestCase {
 
@@ -26,9 +27,19 @@ abstract class RouteResponseIntegrationTestCase extends IntegrationTestCase {
 
 	/**
 	 * Get object subtype
+	 *
 	 * @return mixed
 	 */
 	abstract protected static function getSubtype();
+	
+	/**
+	 * Get the group tool name which protects the creation of group objects
+	 *
+	 * @return string|null
+	 */
+	protected function getGroupToolName(): ?string {
+		return null;
+	}
 	
 	/**
 	 * {@inheritDoc}
@@ -232,6 +243,15 @@ abstract class RouteResponseIntegrationTestCase extends IntegrationTestCase {
 			'membership' => ACCESS_PUBLIC,
 			'content_access_mode' => \ElggGroup::CONTENT_ACCESS_MODE_MEMBERS_ONLY,
 		]);
+		
+		$tool = $this->getGroupToolName();
+		if (!empty($tool)) {
+			// make sure tool option is registered
+			elgg()->group_tools->register($tool);
+			
+			// and enabled
+			$this->assertTrue($group->enableTool($tool));
+		}
 
 		$object = $this->createObject([
 			'subtype' => $this->getSubtype(),
@@ -320,9 +340,7 @@ abstract class RouteResponseIntegrationTestCase extends IntegrationTestCase {
 		$this->assertEquals(ELGG_HTTP_OK, $response->getStatusCode());
 	}
 
-	/**
-	 * @dataProvider collectionRoutes
-	 */
+	#[DataProvider('collectionRoutes')]
 	public function testCollectionRoutesRespondOk($route, $params) {
 		if ($params instanceof \Closure) {
 			$params = $params($this);
@@ -339,9 +357,7 @@ abstract class RouteResponseIntegrationTestCase extends IntegrationTestCase {
 		$this->assertEquals(ELGG_HTTP_OK, $response->getStatusCode());
 	}
 
-	/**
-	 * @dataProvider groupRoutesProtectedByToolOption
-	 */
+	#[DataProvider('groupRoutesProtectedByToolOption')]
 	public function testProtectedGroupRoutesThrowException($route, $tool) {
 		$group = $this->createGroup([
 			'access_id' => ACCESS_PUBLIC,
@@ -362,9 +378,7 @@ abstract class RouteResponseIntegrationTestCase extends IntegrationTestCase {
 		_elgg_services()->router->route($request);
 	}
 
-	/**
-	 * @dataProvider groupRoutesProtectedByToolOption
-	 */
+	#[DataProvider('groupRoutesProtectedByToolOption')]
 	public function testProtectedGroupRoutesRespondOk($route, $tool) {
 		$group = $this->createGroup([
 			'access_id' => ACCESS_PUBLIC,

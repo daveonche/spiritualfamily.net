@@ -25,7 +25,7 @@ class UserHover {
 			return;
 		}
 		
-		/* @var $return MenuItems */
+		/** @var MenuItems $return */
 		$return = $event->getValue();
 		
 		$return[] = \ElggMenuItem::factory([
@@ -57,7 +57,7 @@ class UserHover {
 			return;
 		}
 		
-		/* @var $return MenuItems */
+		/** @var MenuItems $return */
 		$return = $event->getValue();
 		
 		// delete
@@ -77,7 +77,9 @@ class UserHover {
 				'name' => 'change_email',
 				'icon' => 'edit',
 				'text' => elgg_echo('admin:users:unvalidated:change_email'),
-				'href' => elgg_http_add_url_query_elements('ajax/form/admin/user/change_email', [
+				'href' => elgg_generate_url('ajax', [
+					'type' => 'form',
+					'segments' => 'admin/user/change_email',
 					'user_guid' => $user->guid,
 				]),
 				'link_class' => 'elgg-lightbox',
@@ -219,6 +221,7 @@ class UserHover {
 			'href' => elgg_generate_action_url('admin/user/login_as', [
 				'user_guid' => $user->guid,
 			]),
+			'parent_name' => $event->getType() === 'menu:user_hover' ? null : 'admin',
 			'section' => $event->getType() === 'menu:user_hover' ? 'admin' : 'default',
 		]);
 		

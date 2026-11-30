@@ -563,15 +563,15 @@ class DroppedPluginsDispositionTest extends \PHPUnit\Framework\TestCase
 		}
 
 		// Every kept plugin must appear in the tech stack's bundled Elgg
-		// 7.1.0 plugin list (word-boundary match).
-		$bundled = $this->techStackSection($techStack, 'Bundled Elgg 7.1.0 Plugins');
-		$this->assertNotSame('', $bundled, 'docs/tech_stack.md lacks a "Bundled Elgg 7.1.0 Plugins" section');
+		// 7.1.4 plugin list (word-boundary match).
+		$bundled = $this->techStackSection($techStack, 'Bundled Elgg 7.1.4 Plugins');
+		$this->assertNotSame('', $bundled, 'docs/tech_stack.md lacks a "Bundled Elgg 7.1.4 Plugins" section');
 
 		foreach ($categories['Kept — bundled in Elgg 7.1.0']['ids'] as $pluginId) {
 			$this->assertSame(
 				1,
 				preg_match('/(?<![A-Za-z0-9_-])' . preg_quote($pluginId, '/') . '(?![A-Za-z0-9_-])/', $bundled),
-				"Kept plugin $pluginId is not in the tech stack's bundled Elgg 7.1.0 plugin list"
+				"Kept plugin $pluginId is not in the tech stack's bundled Elgg 7.1.4 plugin list"
 			);
 		}
 	}

@@ -16,10 +16,10 @@
 class BaselineDependencyPinTest extends \PHPUnit\Framework\TestCase
 {
 	/** The single pinned Elgg core version (docs/baseline/baseline.md). */
-	const PINNED_CORE_VERSION = '6.3.10';
+	const PINNED_CORE_VERSION = '7.1.4';
 
 	/** The single pinned PHP runtime version (docs/baseline/baseline.md). */
-	const PINNED_RUNTIME_VERSION = '8.2.21';
+	const PINNED_RUNTIME_VERSION = '8.5.13';
 
 	private function srcDir()
 	{
