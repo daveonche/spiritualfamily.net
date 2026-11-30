@@ -67,8 +67,11 @@ decision in the upgrade stories and the runbook.
 ## Pre-deploy checks
 
 - CI is green on the commit being deployed.
-- The commit is pushed, and Coolify's build config points at the intended
-  branch (Base Directory `/`, Docker Compose Location `compose.yml`).
+- The commit is pushed, and Coolify's build config points at the
+  `production` branch (Base Directory `/`, Docker Compose Location
+  `compose.yml`). Branch discipline per `docs/deployment/coolify.md`:
+  pushes to `main` never deploy; `production` advances only through this
+  runbook's gate.
 - Version pins unchanged: `compose.yml` references `mariadb:10.11.18`,
   `sfn/elgg_webserver:8.2-composer2`, and `sfn/elgg_cron:3.23.3`, and the
   `docker/app/Dockerfile` digest pins match `docs/baseline/baseline.md`.
@@ -153,12 +156,17 @@ Fix the backup first.
 
 ## Step 3 — Deploy
 
-1. In Coolify, open the application and select **Deploy**. This rebuilds
+1. Fast-forward the `production` branch to the deploy commit —
+   `git push origin main:production` (the branch Coolify's build config
+   tracks; a `main`-only push never deploys). A non-fast-forward
+   rejection means `production` has diverged from `main` — stop and
+   reconcile before deploying.
+2. In Coolify, open the application and select **Deploy**. This rebuilds
    both images from the committed `compose.yml` and Dockerfiles at the
    pinned commit and restarts the stack.
-2. Services start in dependency order: dbm first (its compose healthcheck
+3. Services start in dependency order: dbm first (its compose healthcheck
    must pass), then app, then cron.
-3. Confirm the new containers are up:
+4. Confirm the new containers are up:
 
 ```bash
 docker ps --format 'table {{.Names}}\t{{.Status}}'
@@ -778,3 +786,4 @@ One row per production deploy:
 | 2026-11-16 | `d2feb7a5` | `sfn-elgg-20261116T100100.sql.gz` (pre-deploy, 3.3.25 state) + `sdb-74_hosting_stackcp_net-20261114.sql.gz` (S1.10 Step 8 authoritative-data backup, retained) | passed — 31 tables (31 = 31 `CREATE TABLE`) | S1.10 Step 9: production upgraded Elgg 3.3.25 → 4.3.10 in place (data = 2026-11-04 old-live snapshot; fresh live-site sync deferred to S1.13). Pin commit `1eca8db2` (2026-11-14). Blocker remediated pre-upgrade: two 2.3-era bundled plugins dropped from the Elgg 4 bundle (`diagnostics` guid 9, `notifications` guid 25) with entities still enabled → `Cannot include elgg-plugin.php` ELGG.ERROR on every boot (2436× each in 3h); both entities disabled + cache cleared, verified 0 errors in a 5m browsing-only window — the storm re-fired via the upgrade run's Locator path (deploy-day capture: 2490 + 2491 lines, bounded 12:36:07–13:26:57, none after; see the S1.10 record); both entities subsequently auto-removed by the upgrade run (admin notification; not manual), end state verified absent. Schema delta: +`elggjr_delayed_email_queue` (migration `20210412110921`); `elggjr_migrations` 44 → 52 (= shipped migration files). Cron paused across the upgrade window, restarted after. 4.1 commentable deprecation warnings (`hjwall`/`campaign`/`album`) noted for S1.11 |
 | 2026-11-18 | `87b34fe9` | `sfn-elgg-20261117T194304.sql.gz` (pre-deploy, 4.3.10 state, restorability verified 2026-11-17: 32 = 32 tables) + `sfn-elgg-20261117T183058.sql.gz` (S1.11 Step 8 pre-upgrade backup, retained) | passed — 32 tables (32 = 32 `CREATE TABLE`) | S1.11 Step 9: production upgraded Elgg 4.3.10 → 5.1.12 on PHP 8.2.21 (Coolify `PHP_VERSION` 7.4 → 8.2 before deploy). Deployed in three stages: `0e068977` (upgrade + first Move Files run), `ddcd7bbe` (limits.ini 512M + composer CLI exemption), `87b34fe9` (memory_limit 1024M) — the Move Files async upgrade (3403 items) was blocked by GD memory fatals until 1024M. Embed ghost-plugin storm classified (696 ELGG.ERROR lines, all `embed` guid 11, boot + Locator paths 20:09–20:17 UTC 2026-11-17, end state verified absent on the redeploy boot). Schema delta: `elggjr_private_settings` dropped (migration `20220825064811`), 32 → 31 tables; `elggjr_migrations` 52 → 54 (= shipped files). Icon remediation: 10 zero-byte masters (interrupted icon generation; the re-run marked entities migrated without regenerating) deleted and regenerated via a scratch script with ignore access. Site email stale (`site@spiritualfamily.net` → `noreply@spiritualfamily.online`, elggjr_metadata guid 1) — relay 550 rejections fixed, Elgg-native reset email verified. Cron paused across the upgrade window, restarted after. Post-upgrade: core pages render, 0 fatals/criticals, file thumbnails + download button verified. Mailbox password rotation pending (debug trace exposed it) |
 | 2026-11-19 | `4ade0525` | `sfn-elgg-20261119T172204.sql.gz` (S1.12 Step 7 pre-upgrade backup, restorability verified 2026-11-19: 31 = 31 tables) | passed — 31 tables (31 = 31 `CREATE TABLE`) | S1.12 Step 8: production upgraded Elgg 5.1.12 → 6.3.10 in place on PHP 8.2.21 (runtime pin unchanged; `PHP_VERSION=8.2` confirmed in Coolify settings pre-deploy; intl loaded in the deployed container). Schema delta: none (31 → 31, per the recorded 5 → 6 expectation); `elggjr_migrations` 54 → 57 (= shipped files). Code-live-before-schema window artifact: 96 ELGG.CRITICAL (48 `Unknown column 'e.deleted'` + 48 paired `ElggSite, null` cascades) on `/search` 19:06–19:16 UTC — 6.3.10 code live before `upgrade.php` ran migration `20230606155735` (adds `deleted`/`time_deleted`); window closed by the upgrade run, 0 criticals after; search verified rendering post-upgrade. Bot registration (unvalidated, ~9h old) deleted via admin UI (user 1203 → 1202, objects −8). Cron paused across the upgrade window, restarted after; minute interval resumed, 0 error-class lines. Post-upgrade: core pages render, file thumbnail + download verified, Elgg-native reset email through the relay, 0 fatals/criticals post-window. Gotcha for S1.13: expect the code-live-before-schema window at every upgrade-point deploy — classify by URL class + window bounds, verify the affected page class after the run |
+| 2026-11-30 | broken build from `c202d1d01` (unintended redeploy); recovered at `production` = `4ade0525` | n/a — application-only incident, no data operation | n/a | Unintended redeploy: a routine push to `main` (S1.13 Step 1 pin commit, elgg/elgg 7.1.4 + PHP 8.5.13) triggered a Coolify auto-deploy that rebuilt the app image at the 7.1.4/8.5.13 pin against the 6.3.10-era production database. Recovery per Rollback (application-only problem): `production` branch created at `4ade0525` (the 2026-11-19 S1.12 deploy commit), the Coolify build config repointed to it, redeploy — verified PHP 8.2.21 in the app container, site loads, admin login works. Prevention (Branch discipline, `docs/deployment/coolify.md`): Coolify tracks `production`, advanced only via runbook-gated `git push origin main:production`; `main` pushes never deploy (verified 2026-11-30 — the Step 2 state push to `main` produced no new deployment) |

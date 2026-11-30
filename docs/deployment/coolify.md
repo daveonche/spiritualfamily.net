@@ -55,8 +55,8 @@ strategy.
 1. In the environment, select **+ New Resource**.
 2. On the "Choose a resource" page, select **Git Repository (with GitHub
    App)**.
-3. Pick the GitHub App source, this repository, and the branch (e.g.
-   `main`).
+3. Pick the GitHub App source, this repository, and the branch
+   (`production` — see Branch discipline below).
 4. Under **General → Build pipeline**, set:
    - Build strategy: **Docker Compose**
    - Base Directory: `/`
@@ -66,6 +66,29 @@ strategy.
    (it lives in `compose.dev.yml`).
 6. Fill the **Environment Variables** tab (next section), then select
    **Deploy**.
+
+## Branch discipline: `main` vs `production`
+
+The application's Git branch is **`production`**, not `main` (set
+2026-11-30, after a routine push to `main` carrying the in-progress
+S1.13 pin triggered an unintended redeploy that broke the production
+stack — the app image rebuilt at elgg/elgg 7.1.4 / PHP 8.5.13 against
+the 6.3.10-era production database). This decouples routine development
+pushes from production deploys:
+
+- **`main`** receives every routine per-step commit push. A `main` push
+  never deploys: the branch field points at `production`, so no build
+  triggers (verified 2026-11-30 — a `main` push produced no new
+  deployment).
+- **`production`** advances only at deliberate, runbook-gated deploy
+  points: fast-forward it from `main` with
+  `git push origin main:production` after the runbook's backup and
+  restorability checks pass (`deploy_runbook.md` Steps 1–2), then
+  **Deploy**, then runbook Steps 4–5. Git rejects a non-fast-forward, so
+  `production` cannot jump ahead of the gate.
+- The branch was created at `4ade0525` — the 2026-11-19 S1.12 deploy
+  commit, the last-known-good production state — and the application
+  redeployed from it to recover the broken stack.
 
 ## Environment variables
 
