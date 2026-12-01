@@ -80,7 +80,56 @@ RUN <<EOF
 if command -v apk >/dev/null 2>&1; then
     apk add --no-cache msmtp
 elif command -v apt-get >/dev/null 2>&1; then
-    apt-get update && apt-get install -y --no-install-recommends msmtp && rm -rf /var/lib/apt/lists/*
+    # Pin apt to a snapshot.debian.org timestamp — the same pattern the
+    # CI composer-install job uses. The base image is never rebuilt
+    # upstream, so its apt state is frozen while the live mirrors keep
+    # moving: superseded .deb versions 404 from the CDN pool even while
+    # a freshly fetched index still advertises them (observed 2026-11-30:
+    # gsasl 1.10.0-4+deb11u3 on the PHP 7.4.27/bullseye build). A pinned
+    # snapshot freezes index and pool together, so they can never
+    # disagree. Known gap (observed 2026-11-30): this snapshot timestamp
+    # itself 404s for bullseye-security/gsasl — its ingestion captured
+    # the live archive's transient broken state (stale index + already-
+    # removed pool file). Proven for trixie (CI composer-install green);
+    # a future bullseye-era rebuild must pick an older timestamp and
+    # verify its InRelease URLs first (the CI composer-install step
+    # comment documents the procedure). The suite name comes from the
+    # base image's own
+    # VERSION_CODENAME, so one block serves every PHP_VERSION (bullseye
+    # for 7.4, the 8.5 base's suite for 8.5). Check-Valid-Until=false:
+    # frozen snapshots are "expired" by design; GPG verification is
+    # unaffected. Acquire::Retries absorbs snapshot.debian.org's
+    # per-request 503 rate limiting; the outer loop retries the whole
+    # update+install on top of it.
+    codename="$(. /etc/os-release && printf '%s' "$VERSION_CODENAME")"
+    if [ -z "$codename" ]; then
+        echo "cannot determine the Debian suite (VERSION_CODENAME empty)" >&2
+        exit 1
+    fi
+    snapshot='20261130T000000Z'
+    printf '%s\n' \
+        "deb https://snapshot.debian.org/archive/debian/${snapshot}/ ${codename} main" \
+        "deb https://snapshot.debian.org/archive/debian/${snapshot}/ ${codename}-updates main" \
+        "deb https://snapshot.debian.org/archive/debian-security/${snapshot}/ ${codename}-security main" \
+        > /etc/apt/sources.list
+    apt_opts="-o Acquire::Retries=8 -o Acquire::Check-Valid-Until=false"
+    installed=0
+    attempt=1
+    while [ "$attempt" -le 5 ]; do
+        if apt-get $apt_opts update \
+            && apt-get $apt_opts install -y --no-install-recommends msmtp; then
+            installed=1
+            break
+        fi
+        echo "apt attempt ${attempt}/5 failed against the pinned snapshot" >&2
+        attempt=$((attempt + 1))
+        sleep 10
+    done
+    if [ "$installed" -ne 1 ]; then
+        echo "apt failed after 5 attempts against snapshot.debian.org@${snapshot}" >&2
+        exit 1
+    fi
+    rm -rf /var/lib/apt/lists/*
 else
     echo "unknown base image: no apk or apt-get found" >&2
     exit 1
