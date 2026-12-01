@@ -173,20 +173,25 @@ if ($elggWwwroot !== false && $elggWwwroot !== '') {
 /**
  * Logging verbosity
  *
- * Per-environment log verbosity (Story S1.8 Step 1): the value is read
- * from the environment, never hard-coded. Valid values are the Elgg 2.3
- * logger levels: OFF, INFO, NOTICE, WARNING, ERROR.
+ * Per-environment log verbosity (Story S1.8 Step 1; level set updated at
+ * the S1.13 Elgg 7.1.4 hop): the value is read from the environment,
+ * never hard-coded. Valid values are the PSR-3 log levels the 7.x logger
+ * accepts — the core's own MigrateDebugConfig supported_levels: debug,
+ * info, notice, warning, error, critical, alert, emergency. The 2.3-era
+ * uppercase names (OFF, INFO, ...) are rejected by Elgg 7's
+ * Elgg\Logger::assertLevel() — a boot-fataling InvalidArgumentException
+ * on every request (deprecated in 6.1, removed in 7.x).
  *
- * WARNING (the committed template default) logs errors and deprecation
+ * warning (the committed template default) logs errors and deprecation
  * notices — the early-warning signal for the next major-version upgrade —
- * without NOTICE-level chatter. NOTICE is the verbose development value.
+ * without notice-level chatter. notice is the verbose development value.
  *
  * When the variable is unset or invalid, $CONFIG->debug stays unset and
- * the core logger keeps its built-in ERROR default (BootService applies
- * $CONFIG->debug only when non-empty).
+ * the core logger derives its level from error_reporting() (with the
+ * E_ALL baseline set below: notice).
  */
 $elggDebugLevel = getenv("ELGG_DEBUG_LEVEL");
-if ($elggDebugLevel !== false && in_array($elggDebugLevel, array('OFF', 'INFO', 'NOTICE', 'WARNING', 'ERROR'), true)) {
+if ($elggDebugLevel !== false && in_array($elggDebugLevel, array('debug', 'info', 'notice', 'warning', 'error', 'critical', 'alert', 'emergency'), true)) {
 	$CONFIG->debug = $elggDebugLevel;
 }
 

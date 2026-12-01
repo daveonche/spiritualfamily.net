@@ -10,12 +10,17 @@
  * deprecation notices — the early-warning signal for the next
  * major-version upgrade.
  *
- * Mechanism confirmed against the vendored Elgg 2.3.17 core:
- * - Elgg\Logger accepts OFF | INFO | NOTICE | WARNING | ERROR (built-in
- *   default ERROR); BootService applies $CONFIG->debug only when
- *   non-empty.
- * - DeprecationService::sendNotice() logs via Logger::warn() (severity
- *   300) — dropped at the core ERROR default, surfaced at WARNING.
+ * Mechanism confirmed against the vendored Elgg core (2.3.17 when
+ * authored; 7.1.4 since the S1.13 hop):
+ * - Elgg\Logger accepts the PSR-3 levels debug | info | notice |
+ *   warning | error | critical | alert | emergency (the core's own
+ *   MigrateDebugConfig supported_levels); the 2.3-era uppercase names
+ *   throw an InvalidArgumentException in 7.x (deprecated in 6.1). The
+ *   DI factory applies $CONFIG->debug only when non-empty; unset
+ *   derives the level from error_reporting().
+ * - Deprecation notices log at warning severity (observed as
+ *   ELGG.WARNING on 6.3.10) — the template default must be warning or
+ *   more verbose so they surface.
  * - Every log sink writes through PHP's error_log() (exception handler
  *   elgglib.php:877, PHP error handler :980-1002, default dump path
  *   :1580) — the destination is the error_log ini setting.
@@ -88,15 +93,17 @@ class LoggingEnvironmentTest extends \PHPUnit\Framework\TestCase
 			'settings.php must assign $CONFIG->debug exactly once'
 		);
 
-		// Only the five core logger level names are accepted — the
-		// validation list guards against a typo silently disabling logging
+		// Only the eight PSR-3 logger level names are accepted — Elgg 7
+		// rejects the 2.3-era uppercase names with a boot-fataling
+		// InvalidArgumentException — and the validation list guards
+		// against a typo silently disabling logging
 		$this->assertSame(
 			1,
 			preg_match(
-				"/in_array\(\s*\\\$elggDebugLevel\s*,\s*array\(\s*'(?:OFF|INFO|NOTICE|WARNING|ERROR)'(?:\s*,\s*'(?:OFF|INFO|NOTICE|WARNING|ERROR)'){4}\s*,?\s*\)\s*,\s*true\s*\)/",
+				"/in_array\(\s*\\\$elggDebugLevel\s*,\s*array\(\s*'(?:debug|info|notice|warning|error|critical|alert|emergency)'(?:\s*,\s*'(?:debug|info|notice|warning|error|critical|alert|emergency)'){7}\s*,?\s*\)\s*,\s*true\s*\)/",
 				$contents
 			),
-			'settings.php must validate ELGG_DEBUG_LEVEL against the five Elgg 2.3 logger level names'
+			'settings.php must validate ELGG_DEBUG_LEVEL against the eight PSR-3 logger level names'
 		);
 
 		// No hard-coded per-environment default: $CONFIG->debug must never
@@ -144,10 +151,10 @@ class LoggingEnvironmentTest extends \PHPUnit\Framework\TestCase
 	 * Must Support: "Deprecation notices are surfaced visibly in the log
 	 * so upcoming breakage at the next platform version is signaled"
 	 *
-	 * DeprecationService::sendNotice() logs at WARNING severity: at the
-	 * core's built-in ERROR default deprecation notices are silently
-	 * dropped. The committed template default must therefore be WARNING
-	 * or lower (but not OFF) so deprecations surface out of the box.
+	 * Deprecation notices log at warning severity (observed as
+	 * ELGG.WARNING on 6.3.10): at a critical/error default they are
+	 * silently dropped. The committed template default must therefore be
+	 * warning or more verbose so deprecations surface out of the box.
 	 */
 	public function testEnvTemplateDefaultSurfacesDeprecationNotices()
 	{
@@ -156,8 +163,8 @@ class LoggingEnvironmentTest extends \PHPUnit\Framework\TestCase
 
 		$this->assertSame(
 			1,
-			preg_match('/^ELGG_DEBUG_LEVEL=(WARNING|NOTICE|INFO)$/m', $template),
-			'.env.example must default ELGG_DEBUG_LEVEL to WARNING (or lower) so deprecation notices surface — the core ERROR default drops them'
+			preg_match('/^ELGG_DEBUG_LEVEL=(warning|notice|info)$/m', $template),
+			'.env.example must default ELGG_DEBUG_LEVEL to a PSR-3 warning (or more verbose) so deprecation notices surface'
 		);
 	}
 
