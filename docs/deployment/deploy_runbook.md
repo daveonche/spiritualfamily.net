@@ -43,6 +43,38 @@ sequence only.
   stack traces (`/var/www/html/vendor/elgg/elgg/…`), or the local dev
   checkout.
 
+## Settings template maintenance (every core pin bump)
+
+`src/elgg-config/settings.php` is the deployed variant of the core's own
+`settings.example.php` — re-adopt the template at every `elgg/elgg` pin bump
+so the file tracks the core's configuration surface (procedure introduced at
+the S1.13 Elgg 7.1.4 hop, replacing the 2.3-era template carried since S1.3):
+
+1. **Back up** the current template into the gitignored backup path
+   (`cp src/elgg-config/settings.php tmp/sfn-backups/settings.php.pre-<story>`);
+   the committed history is the durable backup.
+2. **Diff the examples** — the new vendored template against the previous
+   pin's (`git --no-pager diff <prev-pin> -- src/vendor/elgg/elgg/elgg-config/settings.example.php`;
+   the per-hop delta is small) and read the new example in full.
+3. **Re-apply the deployment wirings onto the new template**: replace every
+   `{{placeholder}}` with the container environment variable of the same
+   concern (the mapping is recorded inline per section), re-home the active
+   overrides (wwwroot pin, debug level, log destination, PHP error baseline,
+   emailer transport) into the new template's corresponding sections, and
+   carry the example's commented blocks verbatim.
+4. **Verify consumed keys before dropping values**: a key absent from the
+   example may still be consumed by the core with its own default — grep the
+   vendored source
+   (`git --no-pager grep -n "<key>" -- src/vendor/elgg/elgg/engine`) and
+   record any behavior change in the step report (at 7.1.4:
+   `min_password_length` dropped with the template — core default 16 applies,
+   up from the 2.3-era 6; `broken_mta` is not consumed by the 7.1.4 core and
+   vanished with it).
+5. **Run the guard suite** — `ComposeEnvInjectionTest` (settings ↔
+   `.env.example` alignment) and `LoggingEnvironmentTest` (log wiring) fail
+   CI on a missed wiring, so an unconverted placeholder or a dropped
+   environment variable surfaces before deploy, not in production.
+
 ## Production topology during the upgrade journey
 
 Two production databases exist until the user-facing cutover completes:
