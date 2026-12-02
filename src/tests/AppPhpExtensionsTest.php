@@ -3,18 +3,17 @@
 class AppPhpExtensionsTest extends \PHPUnit\Framework\TestCase
 {
 	/**
-	 * Story S1.12 Step 3 guard: the rebuilt runtime environment declares
-	 * the one new requirement elgg/elgg 6.3.10 added — "ext-intl": "*".
-	 *
-	 * Cause chain (docs/dependencies/S1.12-dependencies.md): the first
-	 * composer update aborted in the resolution phase ("Problem 1:
-	 * elgg/elgg 6.3.10 requires ext-intl * -> it is missing from your
-	 * system") — the base image ships intl.so in extension_dir, but the
-	 * repo's overwriting docker/app/php/extensions.ini never loaded it
-	 * (the same overwrite mechanism behind the pdo_mysql/gd/zip hops).
-	 * Remediation (commit 41ffabc): extension=intl added, app image
-	 * rebuilt with an explicit PHP_VERSION=8.2, container reporting PHP
-	 * 8.2.21 with intl loaded. The runtime version pin does not move.
+	 * Story S1.13 Step 7 guard: the PHP 8.5.13 base image compiles and
+	 * loads pdo_mysql, gd, zip and intl through its own
+	 * docker-php-ext-*.ini loaders, so the extension= lines this ini
+	 * accumulated across S1.9–S1.12 (for the 7.4-era bases that shipped
+	 * none of them) became duplicate loads — "Module ... is already
+	 * loaded" startup warnings on every PHP process (observed 2026-12-02
+	 * in the deployed 8.5.13 container). The lines are removed; the
+	 * base's loaders are the load surface. The ini file itself must stay
+	 * tracked: it overwrites the base image's extensions.ini, whose own
+	 * copy carries extension= lines for every compiled module and would
+	 * re-create the duplicate-load storm if allowed through.
 	 *
 	 * Comment-stripped assertion: the ini's prose documents history and
 	 * may say anything — the directive lines are the load surface.
@@ -36,12 +35,15 @@ class AppPhpExtensionsTest extends \PHPUnit\Framework\TestCase
 		return $contents;
 	}
 
-	public function testRebuiltEnvironmentDeclaresExtIntl()
+	public function testIniDeclaresNoExtensionsTheBaseImageAlreadyLoads()
 	{
-		$this->assertSame(
-			1,
-			preg_match('/^extension=intl$/m', $this->iniDirectives()),
-			'docker/app/php/extensions.ini must declare extension=intl — elgg/elgg 6.3.10 requires "ext-intl": "*" and this overwriting ini is the only extension-load surface the app image ships'
-		);
+		$contents = $this->iniDirectives();
+		foreach (['pdo_mysql', 'gd', 'zip', 'intl'] as $extension) {
+			$this->assertSame(
+				0,
+				preg_match('/^extension=' . $extension . '$/m', $contents),
+				"docker/app/php/extensions.ini must not declare extension=$extension — the PHP 8.5 base image loads it through its own docker-php-ext-$extension.ini and the duplicate load emits a startup warning on every PHP process"
+			);
+		}
 	}
 }

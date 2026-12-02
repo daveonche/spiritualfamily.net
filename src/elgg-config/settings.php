@@ -295,6 +295,33 @@ ini_set('log_errors', '1');
 
 
 /**
+ * Emailer transport (Story S1.13 Step 7)
+ *
+ * Elgg 7 sends mail through Symfony Mailer with the core default DSN
+ * sendmail://default (engine/classes/Elgg/Config.php), which spawns the
+ * OS sendmail binary directly (/usr/sbin/sendmail -bs) and never calls
+ * PHP mail() — bypassing the sendmail_path ini and the image's
+ * msmtp-sendmail wrapper (docker/app/php/mail.ini) that carried the
+ * S1.6–S1.12 mail path. Observed 2026-12-02: lost-password mail was
+ * accepted by the container's sendmail-bin and never reached the SMTP
+ * relay — silent non-delivery, no exception, no bounce, while the site
+ * reported "email sent" and the direct mail() path (wrapper → msmtp →
+ * relay) delivered.
+ *
+ * Override the DSN to route Symfony's sendmail transport through the
+ * wrapper. The command must carry -t (Symfony validates -bs/-t; -t reads
+ * recipients from the message headers, and Symfony appends -f<sender>
+ * itself — the wrapper forwards both to msmtp, which uses -f as the
+ * envelope-from). -t over -bs because the wrapper/msmtp path is proven
+ * with -t (sendmail_path carried it since S1.6). The wrapper reads
+ * MAIL_SMTP_* from the environment at send time: compose.yml development
+ * defaults capture to MailHog; production Coolify settings relay through
+ * smtp.stackmail.com. The %20 is the URL-encoded space the DSN parser
+ * decodes before the command is spawned.
+ */
+$CONFIG->emailer_transport = 'sendmail://default?command=/usr/local/bin/msmtp-sendmail%20-t';
+
+/**
  * Use non-standard headers for broken MTAs.
  *
  * The default header EOL for headers is \r\n.  This causes problems
