@@ -13,7 +13,7 @@
 # Main model:
 
 ## Specify the model to use for the main chat
-model: openrouter/google/gemini-4-neon
+model: openrouter/z-ai/glm-5.3-flash
 
 #################
 # Model settings:
@@ -31,7 +31,7 @@ model-settings-file: .agent/.aider.model.settings.yml
 alias:
  - "Godmode:openrouter/anthropic/claude-fable-5.2"
  - "Genius:openrouter/google/gemini-4-neon"
- - "Specialist:openrouter/google/gemini-4-carbon"
+ - "Specialist:openrouter/openai/gpt-6.2-sol"
  - "Architect:openrouter/openai/gpt-6.1-terra"
  - "Editor:openrouter/deepseek/deepseek-v4.1-flash-1017"
  - "Helper:openrouter/z-ai/glm-5.3-flash"

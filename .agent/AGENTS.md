@@ -580,6 +580,29 @@ stated sources; if a repository document records it, request that document
 with `/read-only` (or emit the listing command, Critical Rule 4) instead of
 asking. User recall is not a trusted source.
 
+**Lookup order before asking (hard rule):** Before asking the user for any
+value (path, branch, version, service name, host alias, transfer command,
+staged-artifact name or location), check in order: (a) repository documents
+via `/read-only`; (b) the durable step records — git commit bodies — using a
+bounded probe:
+
+```bash
+out=$(git --no-pager log --grep='<keyword>' --format='%h %ad %s' --date=short); [ -n "$out" ] && printf '%s\n' "$out" || echo "EMPTY: no commits mention <keyword>"
+```
+
+then the matching commit's body via:
+
+```bash
+git --no-pager show <hash> --no-patch --format='%B'
+```
+
+(c) only when both come up empty, ask the user.
+
+**Recording duty (hard rule):** Any operational value generated during a step
+that no repository document records (transfer commands, staged-artifact names
+and remote paths, host aliases) MUST be written into that step's commit body
+at the step boundary, so later steps and sessions never need to ask the user.
+
 **Bounded probes (hard rule):** A search or inspection command whose scope
 is unbounded — a whole filesystem, a container root, or any tree wider than
 the question requires — MUST use the narrowest scope that answers the
@@ -606,6 +629,18 @@ guesswork: re-request the target file (re-loading is cheap and idempotent)
 and redraft from the fresh copy. Every failed edit makes aider emit its
 rules-bearing error text — the raw material for cross-session noise — so
 match-first drafting is noise reduction at the source.
+
+**Incremental Emission (hard rule):** One SEARCH/REPLACE block's REPLACE
+section stays under ~30 lines. A larger insert is emitted as a chain of
+blocks, applied in order; each block's SEARCH anchors on the previous
+block's tail lines so every block stays uniquely matchable against the
+current file state. If the chain does not fit in one reply, stop at a
+block boundary, name the remaining blocks, and continue after the user
+confirms application — never re-compose applied content from memory: the
+applied file state is the source for the next block's SEARCH (re-request
+the file if unsure). The rule composes with SEARCH-block hygiene (verbatim
+SEARCH, match-first) and the Repetition Guard (each block in a chain is a
+distinct chunk; no block may repeat another).
 
 ## Grounded Claims (hard rule)
 

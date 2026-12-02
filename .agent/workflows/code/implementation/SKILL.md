@@ -127,6 +127,15 @@ Present the plan and ask EXACTLY:
 4. Only after validation passes, run the Guided Verification walkthrough.
 5. Only after every verification step is confirmed (or recorded as unverified), proceed to final status.
 
+Incremental Emission (mirrors the hard rule in `.agent/AGENTS.md`): emit
+any insert whose REPLACE section would exceed ~30 lines as a chain of
+SEARCH/REPLACE blocks, each block's REPLACE section under ~30 lines and
+its SEARCH anchored on the previous block's tail lines, applied in order.
+If the chain does not fit in one reply, stop at a block boundary, name
+the remaining blocks, and continue after the user confirms application —
+never re-compose applied content from memory: the applied file state is
+the source for the next block's SEARCH (re-request the file if unsure).
+
 Guided Verification walkthrough — present the plan's verification steps one at a time, in order:
 1. Present the action: for a command, emit it as a single-line fenced bash code block so the user can run it (per the code-mode gate in `.agent/AGENTS.md`); for an interaction, give the precise instruction.
 2. State the trusted outcome verbatim from the approved plan.
