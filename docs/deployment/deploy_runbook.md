@@ -87,7 +87,7 @@ Two production databases exist until the user-facing cutover completes:
   production database" in any story step means this database.
 - **VPS production** — `spiritualfamily.online`, the Coolify deployment
   this runbook operates. It is kept in version-sync at every upgrade point
-  (REQ-DEPL-4; currently Elgg 6.3.10 since 2026-11-19) but is **not yet
+  (REQ-DEPL-4; currently Elgg 7.1.4 since 2026-12-02) but is **not yet
   the live site**. Its data is a snapshot of the old live production (as
   of 2026-11-04) and goes stale between syncs; it is never the dump
   source while the old site remains live.
@@ -105,7 +105,7 @@ decision in the upgrade stories and the runbook.
   pushes to `main` never deploy; `production` advances only through this
   runbook's gate.
 - Version pins unchanged: `compose.yml` references `mariadb:10.11.18`,
-  `sfn/elgg_webserver:8.2-composer2`, and `sfn/elgg_cron:3.23.3`, and the
+  `sfn/elgg_webserver:8.5.13-composer2`, and `sfn/elgg_cron:3.23.3`, and the
   `docker/app/Dockerfile` digest pins match `docs/baseline/baseline.md`.
   Any intentional bump is its own story step, never a routine deploy.
 - Working tree clean: `git --no-pager status`.
@@ -240,7 +240,7 @@ verification; restore the Step 1 backup per Rollback and investigate.
 ## Step 5 — Post-deploy verification
 
 - [ ] All three containers running (app, dbm, cron)
-- [ ] Pinned versions match the baseline: `php -v` → 8.2.21 in the app
+- [ ] Pinned versions match the baseline: `php -v` → 8.5.13 in the app
   container, `mariadbd --version` → 10.11.18-MariaDB in dbm,
   `/etc/alpine-release` → 3.23.3 in cron
 - [ ] `https://<production domain>` loads with a valid certificate and no
@@ -804,6 +804,168 @@ deploy followed Steps 1–5 above; the Run log row is added at the deploy
   S1.13 moves the runtime to PHP 8.3 (per the sprint story), so a stale
   `PHP_VERSION=8.2` export would rebuild the wrong image. Pause cron
   across the upgrade window, restart after.
+
+## Elgg major-version upgrade sequence (S1.13 record)
+
+Story S1.13 executed the final upgrade point: the fresh production
+restore replaced the reused copy with current live data — 2.3-era, so
+the sequential chain re-ran in full (2.3.17 → 3.3.25 → 4.3.10 → 5.1.12
+→ 6.3.10 → 7.1.4, five hops) — and the production deploy brought the
+VPS to the elgg/elgg 7.1.4 / PHP 8.5.13 pin. The deploy followed Steps
+1–5 above; the Run log row is added at the deploy. Recorded in
+execution order:
+
+- **Step 1 pin (commit `c202d1d01`, 2026-11-30).** elgg/elgg 7.1.4 +
+  PHP 8.5.13 pinned across build and docs (per `docs/tech_stack.md`;
+  the runtime is the newest exact tag the upstream base
+  `coldtrick/elgg_webserver` ships, digest `sha256:81219c40…` pinned in
+  the Dockerfile; app image `sfn/elgg_webserver:8.5.13-composer2`;
+  first Debian 13 trixie base — the CI apt snapshot suite moves with
+  it).
+- **Unintended redeploy incident and branch discipline (2026-11-30,
+  commit `1ccc52d0a`).** A routine push to `main` (the Step 1 pin
+  commit) triggered a Coolify auto-deploy that rebuilt the app image at
+  the 7.1.4/8.5.13 pin against the 6.3.10-era production database.
+  Recovered per Rollback (application-only): `production` created at
+  `4ade0525`, build config repointed, redeploy verified (PHP 8.2.21,
+  site loads, admin login). Prevention: Coolify tracks `production`,
+  advanced only via runbook-gated `git push origin main:production`;
+  `main` pushes never deploy (verified 2026-11-30).
+- **Step 2 fresh restore (commit `1b1379e07`, 2026-11-30).** Fresh live
+  production database captured via phpMyAdmin
+  (`sdb-74_hosting_stackcp_net-20261130.sql.gz`, 123M, gzip verified);
+  local safety dump taken, cron stopped, database dropped and
+  recreated, stripped import. Verified: 38 tables = the dump's 38
+  `CREATE TABLE` statements; datalists `version=2016092300` /
+  `installed=1483761119` (2.3-era fresh live copy, not the 6.3.10
+  intermediate); site guid 1 SpiritualFamily.Net
+  `https://spiritualfamily.net/`; entities object 87097 / user 1156 /
+  group 287 / site 1 (total 88541 vs 88330 recorded 2026-11-04 — live
+  growth). Cron paused across the upgrade window.
+- **Hops 1–2 (commit `c863e19f9`, 2026-12-01).** Hop 1 (2.3.17 →
+  3.3.25, swap pin `b84b6e1`, cached 7.4-composer2 image via
+  `PHP_VERSION=7.4` — the value is the image-tag suffix; 7.4.27
+  triggered a rebuild failing on the bullseye snapshot 404): the first
+  `upgrade.php` run fataled at the Locator ElggUpgrade insert (subtype
+  int(11), error 1366) before the schema phase; the rerun completed
+  doctrine migrations 44/44 (subtype → varchar(252)); the charset async
+  upgrade failed with the recorded `innodb_large_prefix` 1193 and was
+  remediated with the staged `8a5e563` scratch SQL (all 16 targets
+  `utf8mb4_general_ci`); pending list empty; entities 88541 → 88554
+  (objects +13, zero loss), tables 38 → 32 (8 dropped = recorded
+  migration list). Hop 2 (3.3.25 → 4.3.10, swap pin `1eca8db2`, no
+  rebuild): `upgrade.php` completed including the subscribers backfill
+  async (51016 items); 32 tables = the recorded production 4.3.10
+  figure (+`elggjr_delayed_email_queue`, the 3.x upgrade_lock retired),
+  migrations 52, entities 88554 → 88559 (objects +5, zero loss);
+  ELGG.ERROR storm classified (S1.4-dropped/disabled plugin entities vs
+  absent mod dirs), bounded, not chased.
+- **Dataroot delta export and VPS staging (commits `c863e19f9`,
+  `6ecc9fac6`).** `tools/dataroot_delta_export.php` ran on the old host
+  (cutoff 1792368000 = 2026-10-19 UTC, 117023 entries examined): 601
+  matched files in 2 batches — delta_batch_0001.zip 307 files
+  126257412 bytes, delta_batch_0002.zip 294 files 23369951 bytes,
+  skipped_missing 0 — downloaded to the VPS with md5sum verification
+  against the manifest (both OK) and staged at `~/sfn-backups/delta`
+  pending extraction at the production cutover window
+  (`docs/deployment/dataroot_delta_export.md` Steps 9–10).
+- **Scan-artifact cleanup and the swap-back guard incident (commit
+  `58f9fb6f7`).** The 9 scan-artifact plugin entities (guids
+  36274–36281+65293) were SQL-deleted children-first from the local
+  4.3.10 copy (zero satellite or dependent rows). The step-boundary
+  guard then reported 52917 unexpected porcelain lines: the guard regex
+  itself was faulty (its vendor/mod exclusion patterns could never
+  match a subpath), and the real finding underneath was that the hop-2
+  swap-back to HEAD had never run (on-disk vendor matched pin
+  `1eca8db2` with the index at HEAD). Remediated per the recorded swap
+  traps: cron paused, container-root vendor removal, two untracked
+  `src/mod` dangling symlinks (dropped diagnostics/notifications
+  targets) removed link-only, HEAD pin surfaces checked out, cache
+  cleared; gate verified (status_entries=0, tracked==on-disk 55060,
+  CONTAINER_OK); corrected guard (subpath-aware exclusions, `-z`
+  output) returned 0.
+- **Hop 3 (commit `816202ec3`).** 4.3.10 → 5.1.12 (swap pin
+  `87b34fe9`, rebuilt PHP 8.2.21): `upgrade.php` + all pending upgrades
+  completed; windowed log 0 fatal/parse, 0 CRITICAL, 0 deprecations; 7
+  ELGG.ERROR all `embed` guid 11 — the S1.11 carry-forward ghost
+  re-fire, classified not chased. Schema delta matched the recorded
+  4 → 5 expectation: 32 → 31 tables (`elggjr_private_settings` dropped,
+  migration `20220825064811`); migrations 52 → 54 = shipped files;
+  entities object 87105 → 87106 (+1 run growth), user 1156 / group 287
+  / site 1 unchanged. Swap-back green.
+- **Hop 4 (commit `6c4cf3b0e`).** 5.1.12 → 6.3.10 verified clean
+  against the recorded 5 → 6 expectation — no schema delta (31 → 31
+  tables), migrations 54 → 57 = shipped files — swap-back green; the
+  hop-5 pre-state (31 tables, 57 migrations, objects 87111) confirms
+  the end state.
+- **Hop 5 — the ELGG_DEBUG_LEVEL blocker (commit `64681d0bc`).**
+  `/upgrade.php` returned HTTP 500 boot-wide: 4x PHP Fatal
+  `Elgg\Exceptions\InvalidArgumentException: Using the log level
+  WARNING is not allowed` (7.1.4 `Logger::assertLevel` via the DI
+  factory's `setLevel`) — the S1.8 carry-forward deprecation ("Using
+  the log level WARNING has been deprecated", observed on 6.3.10)
+  signaled the breakage. Source chain: local `.env`
+  `ELGG_DEBUG_LEVEL=WARNING` (2.3-era uppercase) → `settings.php`
+  whitelist → 7.1.4 DI `internal_services.php:92` → throw on every
+  boot; the DB config table holds no debug row, so env + settings.php
+  is the sole source. Fix: the `settings.php` whitelist and docblock
+  moved to the PSR-3 set (debug info notice warning error critical
+  alert emergency); `.env.example` default `WARNING` → `warning`;
+  `LoggingEnvironmentTest`/`ComposeEnvInjectionTest` updated; local
+  `.env` sed to `warning`. The core's `MigrateDebugConfig` skip was
+  expected (value already PSR-3). Result: schema 31 → 31 (no 6 → 7
+  delta), migrations 57 → 58 = shipped files, none pending; entities
+  object 87111 → 87112, user 1156 / group 287 / site 1 unchanged (zero
+  loss); post-rerun log windows 0 fatal / 0 critical / 0 error / 0
+  deprecation. The sequential 2.3 → 7.1.4 path was now fully executed
+  locally.
+- **Step 4 post-upgrade verification (commit `d8cc9e0af`,
+  2026-12-01).** Admin sign-in + Administration dashboard reachable;
+  core pages (front, Activity, Blog listing + post, group, profile,
+  File, Pages item, discussion) all render; runtime probe PHP 8.5.13
+  (cli); browsing-window log capture 0 fatal/parse/CRITICAL/ERROR/
+  deprecation matches. Cron stayed stopped pending Step 5.
+- **Step 5 scheduled maintenance (commit `5e849246f`).** Cron
+  restarted; natural-run completions: minute 2935, fiveminute 585,
+  fifteenmin 192, halfhour 98, hourly 50; the four rare intervals
+  triggered via the spooled crontab command lines with `force=1` (the
+  S1.12 gotcha) — 1 completion each; 0 error-class lines in the cron
+  container log and app-cron.log; rotation intact (active app-cron.log
+  9.0M + .gz artifacts). Guard suite on the 7.1.4 pin: OK (149 tests,
+  1348 assertions).
+- **Step 6 pre-upgrade production backup (commit `3bb9f63d6`,
+  2026-12-01).** VPS dbm container: `mariadb-dump --single-transaction`
+  piped to gzip → `sfn-elgg-20261201T194819.sql.gz` 96M (DUMP_OK real
+  14.886s), gzip verified; restorability into scratch `backup_verify`
+  (IMPORT_OK real 6m48.712s): 31 = 31 tables (dump `CREATE TABLE` count
+  = restored count); scratch dropped. Artifact in `~/sfn-backups/`
+  outside the repository — the Step 7 deploy gate passed.
+- **Step 7 production deploy and email verification (commits
+  `dbd17e88c`/`6fc5c9ea5`, redeploy `a06cac259`, record `fe06e6fe1`,
+  2026-12-02).** Two email fixes landed before the deploy: the Symfony
+  mailer routed through the msmtp wrapper (`dbd17e88c`) and the elgg
+  7.1.4 settings template re-adopted with the env wirings
+  (`6fc5c9ea5`). `production` fast-forwarded `3bb9f63d6..a06cac259` via
+  the gated `git push origin main:production`; Coolify rebuild at the
+  7.1.4/8.5.13 pin. Post-rebuild probes: 0 already-loaded startup
+  warnings (ini dedup), the msmtp override baked (1 match in the
+  container's `settings.php`), 0 `extension=` lines in the overwriting
+  conf.d ini, pdo_mysql/gd/zip/intl all loaded via the base image's
+  docker-php-ext loaders. Lost-password email delivered end-to-end
+  (user-confirmed) — Symfony sendmail transport →
+  `/usr/local/bin/msmtp-sendmail -t` → stackmail relay, envelope from
+  `noreply@spiritualfamily.online`.
+- **Sequential upgrade path complete (REQ-FR-PU-5).** The five-hop
+  chain 2.3.17 → 3.3.25 → 4.3.10 → 5.1.12 → 6.3.10 → 7.1.4 is executed
+  locally and in production on PHP 8.5.13; the S1.9–S1.13 records above
+  are the reusable template for future major-version moves.
+- **Carry-forward work.** The delta batches staged at VPS
+  `~/sfn-backups/delta` await the cutover window (extraction per
+  `docs/deployment/dataroot_delta_export.md` Steps 9–10; the cutover
+  re-applies the site URL `spiritualfamily.online` and the site email
+  `noreply@spiritualfamily.online` after the restore). Follow-ups
+  carried in the `dbd17e88c` body: APP_CRON tokens in Coolify, durable
+  `logs/` provisioning, `coolify.md` mail-path drift.
 
 ## Run log
 
