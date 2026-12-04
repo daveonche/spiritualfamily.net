@@ -66,12 +66,13 @@
 - Vision generation must be grounded in the project's actual requirements; do not generate from generic assumptions if requirements are unavailable.
 - When saving, output the full markdown content at save time to avoid context loss across the mode switch.
 - Keep the workflow steps, section templates, and examples authoritative in SKILL.md. Do not duplicate them here.
+- Inline gotchas and CRITICAL rules moved to `references/gotchas.md` and `references/rules.md` (loaded on demand); SKILL.md keeps pointer sections.
 - The sentinel line `<!-- sentinel: planning/vision-statement -->` must remain the final content line of SKILL.md; the orchestrator quotes it to detect truncated loads.
 
 ## Version
 
-- Current Version: 1.2.1
-- Last Updated: 2026-09-26
+- Current Version: 1.3.1
+- Last Updated: 2026-12-03
 - Stability: Beta
 
 ## Purpose

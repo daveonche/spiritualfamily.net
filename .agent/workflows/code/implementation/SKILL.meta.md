@@ -1,4 +1,4 @@
-# Metadata: # Implementation Prompt
+# Metadata: Implementation Prompt
 
 ## Description
 
@@ -6,9 +6,8 @@ Guides the implementation of a specific step from a story analysis report, enfor
 
 ## AI Assistant Compatibility
 
-- Tested With:
-  - Aider
-  - GLM 5.3 Flash (August 27, 2026 release)
+- Tested With: Aider
+- LLM: Gemini 4 Neon
 - Potential Compatible Assistants:
   - Should be compatible with most advanced LLMs capable of following complex, multi-step instructions.
 
@@ -84,7 +83,7 @@ Guides the implementation of a specific step from a story analysis report, enfor
 
 ## Version
 
-- Current Version: 1.1.3
-- Last Updated: 2026-12-02
+- Current Version: 1.2.0
+- Last Updated: 2026-12-03
 - Stability: Beta
 - Keep metadata synchronized with changes to SKILL.md; update version and date when SKILL.md changes

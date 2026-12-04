@@ -17,7 +17,7 @@
   extra_params:
     extra_body:
       # Forces maximum brilliant thinking when invoked
-      reasoning_effort: "low"
+      # reasoning_effort: "xhigh"
       provider:
         sort: "price"
         # ignore: ["OpenInference", "InferenceNet"]
@@ -25,11 +25,11 @@
         data_collection: "deny"
 
 # Switch with /model Specialist
-- name: openrouter/openai/gpt-6.2-sol
+- name: openrouter/openai/gpt-6.1-terra
   edit_format: diff
   extra_params:
     extra_body:
-      reasoning_effort: "low"
+      # reasoning_effort: "low"
       provider:
         sort: "price"
         # only: ["Together", "DeepInfra", "Baseten", "Novita", "Relace", "Sail Research", "Wafer", "Reka"]
@@ -37,14 +37,15 @@
         data_collection: "deny"
 
 # Switch with /model Architect
-- name: openrouter/openai/gpt-6.1-terra
+- name: openrouter/amazon/ergo-1.0
   edit_format: diff
   extra_params:
     extra_body:
-      reasoning_effort: "low"
+      # reasoning_effort: "high"
       provider:
         sort: "price"
-        # only: ["Together", "DeepInfra", "Baseten", "Novita", "Relace", "Sail Research", "Wafer", "Reka"]
+        # Check providers with https://openrouter.ai/api/v1/models/amazon/ergo-1.0/endpoints
+        only: ["Io Net", "Morph", "Amazon Bedrock", "Chutes", "Reka", "Pareto Inference"]
         allow_fallbacks: true
         data_collection: "deny"
 

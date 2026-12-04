@@ -2,10 +2,11 @@
 
 ## Purpose
 
-This metadata file describes the ios spec pack entry (`SKILL.md`), a
-placeholder pending distillation. The delta conventions, role, detection
-steps, indexes, and load procedure live in `SKILL.md`; nothing here
-duplicates them.
+This metadata file describes the ios spec pack entry (`SKILL.md`), which
+indexes distilled iOS design review, real device QA, and debug bridge
+regeneration rules. The delta
+conventions, role, detection steps, indexes, and load procedure live in
+`SKILL.md`; nothing here duplicates them.
 
 ## SDLC Phase
 
@@ -18,14 +19,14 @@ duplicates them.
 
 - Complexity: Low
 - Cognitive Load: Low
-- Technical Depth: iOS/Swift toolchain; content pending distillation
+- Technical Depth: iOS/Swift toolchain
 
 ## Usage Guidelines
 
 - Prerequisite: Project Framework Detection has identified iOS
 - Requires:
   - The pack entry `.agent/specs/ios/SKILL.md`
-  - No rule or reference files yet; `rules/` and `references/` are empty
+  - Rule files under `.agent/specs/ios/rules/` loaded on demand
 
 ## Prompt Characteristics
 
@@ -42,12 +43,20 @@ duplicates them.
   copies of the entry file.
 - Keep workflow instructions and indexes in `SKILL.md`; do not duplicate
   them here.
+- Distilled from upstream gstack VERSION 1.107.0.0 (ios-design-review,
+  ios-qa, ios-fix, ios-clean, ios-sync); provenance in
+  `references/source-listing-1.107.0.0.json`.
+
+## AI Assistant Compatibility
+
+- LLM: GLM 5.3 Flash
+- Tested With: Aider
 
 ## Version
 
-- Current Version: 0.1.0
-- Last Updated: 2026-10-07
-- Stability: Placeholder
+- Current Version: 0.3.1
+- Last Updated: 2026-12-04
+- Stability: Active
 
 ## Sync / Validation Checklist
 

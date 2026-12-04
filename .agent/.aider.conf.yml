@@ -31,8 +31,8 @@ model-settings-file: .agent/.aider.model.settings.yml
 alias:
  - "Godmode:openrouter/anthropic/claude-fable-5.2"
  - "Genius:openrouter/google/gemini-4-neon"
- - "Specialist:openrouter/openai/gpt-6.2-sol"
- - "Architect:openrouter/openai/gpt-6.1-terra"
+ - "Specialist:openrouter/openai/gpt-6.1-terra"
+ - "Architect:openrouter/amazon/ergo-1.0"
  - "Editor:openrouter/deepseek/deepseek-v4.1-flash-1017"
  - "Helper:openrouter/z-ai/glm-5.3-flash"
 

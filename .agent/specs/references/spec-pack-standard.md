@@ -57,6 +57,16 @@ complexity, usage guidelines, gotchas/sync notes, version, and a
 validation checklist. Never duplicate `SKILL.md` content in the meta
 file; increment Version and Last Updated after `SKILL.md` changes.
 
+### Model and version rule (hard rule)
+
+Every edit to a `SKILL.md` is paired with its sibling `SKILL.meta.md` in the same step. Before drafting the meta update:
+
+1. Find the `LLM:` line under `## AI Assistant Compatibility`.
+2. Take the model name from the user's statement in this session (for example, "Anthropic Claude Haiku 5.5"). If the user has not named the model, ask for it. Never guess it, and never copy a name from another file.
+3. If the `LLM:` line differs from that name, replace it with the new name and keep the `Tested With: Aider` line.
+4. Increment `Current Version` (patch segment for wording changes) and set `Last Updated` to the current date. Do both even when only the model changed.
+5. Announce the change in the draft, for example: "Meta updated: LLM [previous model] to Anthropic Claude Haiku 5.5, Version 1.2.0 to 1.2.1, Last Updated 2026-12-03."
+
 ## rules/ and references/
 
 - `rules/` holds atomic conventions, one topic per file; filenames

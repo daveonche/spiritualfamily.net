@@ -85,6 +85,27 @@ Version (`Current Version`, `Last Updated`, `Stability`). Never
 duplicate `SKILL.md` content in the meta file; increment Version and
 Last Updated after `SKILL.md` changes.
 
+### Model and version rule (hard rule)
+
+Every edit to a `SKILL.md` is paired with its sibling `SKILL.meta.md` in the same step. Before drafting the meta update:
+
+1. Find the `LLM:` line under `## AI Assistant Compatibility`.
+2. Take the model name from the user's statement in this session (for example, "Anthropic Claude Haiku 5.5"). If the user has not named the model, ask for it. Never guess it, and never copy a name from another file.
+3. If the `LLM:` line differs from that name, replace it with the new name and keep the `Tested With: Aider` line.
+4. Increment `Current Version` (patch segment for wording changes) and set `Last Updated` to the current date. Do both even when only the model changed.
+5. Announce the change in the draft, for example: "Meta updated: LLM [previous model] to Anthropic Claude Haiku 5.5, Version 1.2.0 to 1.2.1, Last Updated 2026-12-03."
+
+## Shorthand commands (`#`)
+
+Shorthand commands defined inside a workflow pack's `SKILL.md`, and in the
+workflows it activates, use the `#` prefix (for example,
+`#generate-sprint-stories`). They are internal to that pack:
+
+- Announce them as the available commands when the pack loads.
+- Do not rewrite them to the `$` syntax. `$` is reserved for top-level
+  orchestrator and chain commands.
+- List each one in the pack's `SKILL.md` so the orchestrator can present it.
+
 ## references/
 
 - On-demand material loaded at the point of use: `gotchas.md` (before

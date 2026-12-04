@@ -410,6 +410,11 @@ RUN --mount=type=cache,target=/root/.cache/pip \
 # a task. Fail-closed: the build breaks if the anchor is missing from
 # editblock_prompts.py (upstream reword), so the patch is never silently
 # skipped. Takes effect on the next image rebuild (./.agent/start.sh).
+#
+# A second patch disables aider's user-reminder path: for models configured
+# with reminder="user", base_coder.py appends the same rules to the final
+# user message, which clients surface verbatim. The rules remain in the main
+# system prompt; only the duplicate user-message copy is removed.
 RUN python3 - <<'PYEOF'
 from pathlib import Path
 import sys
@@ -440,6 +445,26 @@ if not results.get("editblock_prompts.py"):
         "FAIL: anchor absent from editblock_prompts.py - upstream reworded"
         " the rules; review this patch layer"
     )
+
+base_coder = SITE / "base_coder.py"
+old = '''                new_content = (
+                    final["content"]
+                    + "\\n\\n"
+                    + self.fmt_system_prompt(self.gpt_prompts.system_reminder)
+                )
+                chunks.cur[-1] = dict(role=final["role"], content=new_content)
+'''
+new = '''                # Keep the rules in the system prompt, not the user message.
+                pass
+'''
+text = base_coder.read_text(encoding="utf-8")
+if new in text:
+    print("base_coder.py: already-patched")
+elif text.count(old) == 1:
+    base_coder.write_text(text.replace(old, new), encoding="utf-8")
+    print("base_coder.py: user-message reminder injection disabled")
+else:
+    sys.exit("FAIL: user-reminder anchor missing or ambiguous in base_coder.py")
 PYEOF
 
 # ---- Layer E: runtime configuration ----------------------------------------

@@ -60,6 +60,8 @@
 
 ## Gotchas / Sync Notes
 
+- Source: inspect-before-asking probe distilled from upstream gstack skills
+  (plan-tune, spec), gstack VERSION 1.106.5.0.
 - Never classify a feature as Complete or Partially Implemented without at
   least one source-file citation; features with no source evidence must be
   classified Not Yet Implemented.
@@ -73,6 +75,9 @@
   overwrite them.
 - Keep the analysis methodology, report template, and workflow steps
   authoritative in SKILL.md. Do not duplicate them here.
+- Inline gotchas moved to `references/gotchas.md` (loaded on demand);
+  SKILL.md keeps a pointer section. This pack has no CRITICAL rules
+  section.
 - The report's `Next workflow step:` footer is conditional on sprint state
   (sprint open → `$planning-story-analysis S<X.Y>`; sprint closed →
   `$planning-sprint-story`); see the Mid-Sprint Entry path in the
@@ -83,8 +88,8 @@
 
 ## Version
 
-- Current Version: 1.3.0
-- Last Updated: 2026-10-24
+- Current Version: 1.4.1
+- Last Updated: 2026-12-03
 - Stability: Experimental
 
 ## Purpose

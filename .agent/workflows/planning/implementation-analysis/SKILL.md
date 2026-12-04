@@ -12,12 +12,7 @@ You are a code implementation analyst. Your task is to examine a codebase and de
 
 ## Gotchas
 
-- Never mark a feature as Partially Implemented unless there is source evidence in at least one project file.
-- Preserve the existing `docs/implementation_status.md` history; update only the sections that have changed, and only when explicitly requested.
-- Stay in `/ask` mode during analysis. Switch to `/code` mode only when saving the approved report.
-- Use `/read-only` or `/add` to load missing source, config, or script files before continuing analysis.
-- STEP 1 context verification is user-confirmed (Critical Rule 3): fill the ✓/✗ response only from files the user named or that were added this session, never from transcript recall. Default locations (`docs/requirements/`, `docs/sprints/`, `docs/tech_stack.md`) are stated expectations; only ask for actual paths when a default is missing or the user indicates the locations changed.
-- The report's `Next workflow step:` footer is conditional on sprint state: `$planning-story-analysis S<X.Y>` (first open story) when the latest sprint still has open stories; `$planning-sprint-story` only when every story in it is fully implemented.
+Read `.agent/workflows/planning/implementation-analysis/references/gotchas.md` before starting.
 
 ## Workflow Checklist
 
@@ -55,7 +50,7 @@ DO NOT PROCEED WITH ANY ANALYSIS until all essential files are loaded into the c
 
 [STOP - Wait for user to provide missing files]
 
-[STEP 2] Once all essential files are available, I will analyze the codebase (including source files, configurations, and scripts). If key source files, configs, or scripts are not yet in context, ask the user to add them with `/read-only` or `/add`, then wait for confirmation before continuing.
+[STEP 2] Once all essential files are available, I will analyze the codebase (including source files, configurations, and scripts). If key source files, configs, or scripts are not yet in context, first emit a bounded listing of the relevant directories (for example `git --no-pager ls-files src/ tests/ scripts/`) and request only candidates the listing shows, with `/read-only` or `/add`, then wait for confirmation before continuing. Never ask the user to recall paths the listing can provide.
 
 Provide a structured breakdown in this format:
 
@@ -173,5 +168,12 @@ When "#analyze-impl-status" is seen, respond with:
 ☐ Remaining: [list uncompleted steps]
 
 Use #analyze-impl to continue"
+
+## Decision Defaults
+
+- Missing context locations: default to `docs/requirements/` for the requirements list, `docs/sprints/` for user stories, and `docs/tech_stack.md` for the tech stack; ask for actual paths only when a default is missing or the user says the locations changed.
+- Source file loading: probe a bounded listing before asking the user to recall paths.
+- Report path: default to `docs/implementation_status.md`; update only changed sections and preserve history unless the user explicitly requests otherwise.
+- Review loop: loop Step 3 until the user replies 'approved'; treat any other reply as change requests.
 
 <!-- sentinel: planning/implementation-analysis -->

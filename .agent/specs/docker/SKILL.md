@@ -119,6 +119,7 @@ None — Docker is a technology pack, not a framework pack.
   becomes a *directory*, and save-by-rename editors break single-file
   mounts. Mount `.log/` as a whole.
 - The full Compose trap list lives in `rules/compose-gotchas.md`.
+- Container HTTP checks: aider runs in its own container, so `curl localhost:<published-port>` hits aider's own loopback and prints `000`. Check stack services by exec-ing into the target container, e.g. `docker compose -f compose.yml -f compose.dev.yml exec -T app curl -s -o /dev/null -w "%{http_code}" "http://localhost/<path>"`. A host-browser check is the alternative.
 
 ## How to use
 

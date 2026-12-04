@@ -63,14 +63,17 @@
 - The mode-gate message must say "story analysis", not "test generation".
 - Keep the workflow steps, validation checklist, and template
   authoritative in SKILL.md and `references/`. Do not duplicate them here.
+- Inline gotchas and CRITICAL rules moved to `references/gotchas.md` and
+  `references/rules.md` (loaded on demand); SKILL.md keeps pointer
+  sections.
 - The sentinel line `<!-- sentinel: planning/story-analysis -->` must
   remain the final content line of SKILL.md; the orchestrator quotes it to
   detect truncated loads.
 
 ## Version
 
-- Current Version: 1.1.1
-- Last Updated: 2026-09-26
+- Current Version: 1.2.1
+- Last Updated: 2026-12-03
 - Stability: Experimental
 
 ## Purpose

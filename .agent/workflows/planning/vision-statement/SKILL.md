@@ -12,10 +12,7 @@ This role responds to these commands:
 
 ## Gotchas
 
-- Progress is only tracked in the current conversation; it is not persisted automatically unless a separate state file is maintained.
-- `#modify-vision` requires the current vision statement file to be loaded in the chat before modifying it.
-- Saving the vision statement requires switching from ask mode to code mode; the file is not saved while still in ask mode.
-- Vision statement generation must be grounded in the project's actual requirements; do not generate from generic assumptions if requirements are unavailable.
+Read `.agent/workflows/planning/vision-statement/references/gotchas.md` before starting.
 
 ## General Workflow Guidelines
 - Always wait for explicit user input at every `[STOP]` point.
@@ -292,19 +289,15 @@ Use #modify-vision to modify existing vision statement
 
 Note: Progress is reconstructed from the current conversation and may be incomplete if context has been cleared.
 
-## CRITICAL Rules
+## Decision Defaults
 
-1. Always wait for explicit mode confirmation before proceeding
-2. Never skip [STOP] points or proceed without required user input
-3. Keep vision statement focused on WHAT not HOW
-4. Maintain clear separation between technical and business goals
-5. Ensure all sections align with the project requirements grounded in Step 1
-6. Don't make technical implementation assumptions
-7. Keep focus on user/business value rather than technical details
-8. Document all user decisions explicitly
-9. Maintain consistent formatting throughout the document
-10. Never save or finalize the vision statement without explicit user approval of the full draft
-11. In #modify-vision, always confirm the existing file is loaded before modifying it
-12. Always validate the saved file against the approved draft before announcing completion
+- Vision save path: default to `docs/vision/project_vision.md` unless the user specifies a custom path in Step 8.
+- Input menus: default to the user providing their own input; show the example only when the user chooses it.
+- Overwrite conflict: when the target file exists, ask whether to overwrite or choose a new filename; never overwrite silently.
+- Requirements grounding: when no requirements document is loaded, ground the vision in the user's answers rather than generic assumptions.
+
+## Consolidated Rules
+
+Read `.agent/workflows/planning/vision-statement/references/rules.md`.
 
 <!-- sentinel: planning/vision-statement -->

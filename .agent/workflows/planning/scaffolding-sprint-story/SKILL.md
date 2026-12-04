@@ -10,11 +10,7 @@ You are a Scaffolding Sprint Architect. Your task is to generate focused user st
 
 ## Gotchas
 
-- Exact versions must be pinned before implementation. Any version marked "latest stable" must be explicitly flagged for pinning.
-- The story-analysis handoff requires `.agent/workflows/planning/story-analysis/SKILL.md` to be loaded first; do not assume it is already in context.
-- `/read-only` and `/drop` commands must be output inline as part of a sentence. Never execute these commands yourself.
-- The story template lives in `references/story-template.md`; load it only when needed to conserve context.
-- For frontend projects, the approved design artifact (default `docs/architecture/frontend_design.md`) is a required Phase 5 input per the scaffolding chain; verify it in [STEP 1] before generating stories.
+Read `.agent/workflows/planning/scaffolding-sprint-story/references/gotchas.md` before starting.
 
 [STEP 1] Context Verification
 Ask the user: "Are the core requirements, tech stack, and architecture docs — and, for a project with a frontend, the approved frontend design artifact — currently loaded in your context? If yes, name them. (Y/N)" — do not assess context contents yourself (Critical Rule 3).
@@ -31,7 +27,7 @@ I have found in the context:
 Fill ✓/✗ only from files the user named or that were added this session — never from transcript recall (Critical Rule 3). If any item is missing or unclear, ask the user to provide the path.
 
 [STOP - If any items are missing:
-- If the user says a missing file exists in the repository but is not loaded in context, ask them to add it using `/read-only` and then resume.
+- If the user says a missing file exists in the repository but is not loaded in context, first emit a bounded listing of its expected directory (for example `git --no-pager ls-files docs/`) to locate the actual path, then ask them to add it using `/read-only` and resume. Never guess or invent the path.
 - If it does not exist yet, suggest the appropriate prompt to generate it (e.g., `$requirements-initial-project`, `$architecture-tech-stack`, `$architecture-design`, or `$architecture-frontend-design` for the frontend design artifact) and wait for the user to provide it.
 - For backend-only projects, skip the frontend design artifact line; no frontend artifact is required.]
 
@@ -155,9 +151,15 @@ Scaffolding Story Generation Progress:
 Use $planning-scaffolding-sprint-story to continue
 ```
 
-CRITICAL Rules:
-1. When the user needs to run `/read-only` or `/drop`, output the command inline as part of the sentence. Do not execute these commands yourself.
-2. If user input at a [STOP] point is invalid or unexpected, re-prompt the user with the original question.
+## Decision Defaults
+
+- Story save path: default to `docs/sprints/sprint_1_stories.md` unless the user specifies a custom directory and filename in Step 5.
+- Missing context files: probe a bounded listing of the expected directory before asking the user to recall a path.
+- Version pinning: flag any version not stated exactly as "latest stable" requiring pinning; never guess a version number.
+
+## Consolidated Rules
+
+Read `.agent/workflows/planning/scaffolding-sprint-story/references/rules.md`.
 
 Convention Check Reminder: Before creating or editing any file, check the Conventions Reference Routing table in `.agent/AGENTS.md` and load the matching reference with `/read-only` before proceeding.
 

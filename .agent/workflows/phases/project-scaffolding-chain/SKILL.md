@@ -1,6 +1,7 @@
 # Project Scaffolding Sprint Workflow Chain Prompt
 
 This role responds to the following commands:
+
 - `$workflows-project-scaffolding-chain` - Starts or resumes the project scaffolding workflow chain
 - `$planning-vision-statement` - Activates Phase 1: Vision Statement Generation
 - `$requirements-initial-project` - Activates Phase 2: Initial Project Requirements Management
@@ -11,10 +12,12 @@ This role responds to the following commands:
 - `$planning-scaffolding-sprint-story` - Activates Phase 5: Scaffolding Sprint Story Generation
 - `$planning-story-analysis S<X.Y>` - Activates Phase 6: Story Analysis
 - `$code-implementation S<X.Y> [step-number]` - Activates Phase 7A: Implementation
+- `$code-review [path]` - Activates conditional Phase 7A.1: Code Review (`.agent/workflows/code/review/SKILL.md`)
 - `$testing-unit-test S<X.Y> [step-number]` - Activates Phase 7B.1: Unit Testing (per step)
 - `$testing-component-test S<X.Y>` - Activates Phase 7B.2: Component Testing (conditional — UI/frontend stories, per story)
 - `$testing-integration-test S<X.Y>` - Activates Phase 7B.3: Integration Testing (per story)
 - `$testing-e2e-test` - Activates Phase 7B.4: E2E Testing (sprint close)
+- `$code-pentest` - Activates conditional Phase 8: Penetration Testing (`.agent/workflows/code/pentest/SKILL.md`)
 - `$code-dependency-management` - Activates conditional dependency management during implementation (`.agent/workflows/code/dependency-management/SKILL.md`)
 
 **Convention Check Reminder:** Before creating or editing any file, check the Conventions Reference Routing table in `.agent/AGENTS.md` and load the matching reference via `/read-only` before proceeding.
@@ -62,10 +65,12 @@ Example response: `I want to start with Phase 1: $planning-vision-statement`
 | `$planning-scaffolding-sprint-story` | Phase 5: Scaffolding Sprint Story Generation |
 | `$planning-story-analysis S<X.Y>` | Phase 6: Story Analysis |
 | `$code-implementation S<X.Y> [step-number]` | Phase 7A: Implementation |
+| `$code-review [path]` | Conditional: Phase 7A.1 Code Review (per step) |
 | `$testing-unit-test S<X.Y> [step-number]` | Phase 7B.1: Unit Testing (per step) |
 | `$testing-component-test S<X.Y>` | Phase 7B.2: Component Testing (conditional, UI stories, per story) |
 | `$testing-integration-test S<X.Y>` | Phase 7B.3: Integration Testing (per story) |
 | `$testing-e2e-test` | Phase 7B.4: E2E Testing (sprint close) |
+| `$code-pentest` | Conditional: Phase 8 Penetration Testing (sprint close) |
 | `$code-dependency-management` | Conditional: Dependency Management |
 
 [STOP - Wait for the user to run one of the phase commands above.]
@@ -96,7 +101,9 @@ Phase 5: Scaffolding Sprint Story Generation
 Phase 6: Story Analysis
 ↓ [Outputs feed Phase 7A]
 Phase 7A: Implementation
-↓ [Outputs feed Phase 7B.1; iterates per step]
+↓ [Outputs feed Phase 7A.1 when triggered, otherwise Phase 7B.1; iterates per step]
+Phase 7A.1: Code Review (conditional, per step)
+↓ [Outputs feed Phase 7B.1]
 Phase 7B.1: Unit Testing (per step)
 ↓ [After all steps of S<X.Y> pass]
 Phase 7B.2: Component Testing (conditional, UI stories, per story)
@@ -104,6 +111,8 @@ Phase 7B.2: Component Testing (conditional, UI stories, per story)
 Phase 7B.3: Integration Testing (per story)
 ↓ [After all sprint stories complete]
 Phase 7B.4: E2E Testing (sprint close)
+↓ [Sprint close; conditional]
+Phase 8: Penetration Testing (conditional, sprint close)
 ```
 
 ## Input/Output Chain
@@ -268,6 +277,32 @@ During the implementation phase, if the Implementation Prompt determines that ne
 **Iteration Note:**
 Phases 7A and 7B iterate until all steps for a user story have been implemented and unit tested.
 
+### Phase 7A.1: Code Review (`$code-review [path]`) — Conditional (Per Step)
+
+[Code Review Prompt](../../code/review/SKILL.md)
+
+#### Phase 7A.1 Purpose
+
+Review the implemented step against the coding conventions, the review checklist, and the security pass before unit testing, so defects in sensitive areas are caught early.
+
+**Trigger (conditional):**
+
+- The step touches authentication, input handling, file access, secrets, dependencies, or configuration, or the user requests a review.
+- Skip otherwise and proceed directly to Phase 7B.1.
+
+**Required Inputs:**
+
+- Code changes implementing the specified step (Phase 7A)
+- Story Steps Report (`S<X.Y>-story-steps.md`)
+
+**Key Outputs → [Feed into Phase 7B.1]:**
+
+- Review findings with every `[BLOCKING]` finding resolved or accepted by the user
+
+**Failure Loop:**
+
+Route `[BLOCKING]` findings back to Phase 7A to fix the implementation, then re-run the review until no blocking findings remain.
+
 ### Phase 7B.1: Unit Testing (`$testing-unit-test S<X.Y> [step-number]`)
 
 [Unit Test Generation Prompt](../../testing/unit-test/SKILL.md)
@@ -343,6 +378,29 @@ Verify that the scaffolding sprint's implemented stories compose into working cr
 **Key Outputs:**
 
 - Passing E2E tests and sprint E2E report (`docs/testing/sprint_1_e2e_report.md`)
+
+### Phase 8: Penetration Testing (`$code-pentest`) — Conditional (Sprint Close)
+
+[Pentest Prompt](../../code/pentest/SKILL.md)
+
+#### Phase 8 Purpose
+
+Run an authorized penetration test against the deployed staging target after sprint close, to find exploitable weaknesses that the earlier phases cannot see.
+
+**Trigger (conditional):**
+
+- A deployed staging target exists and written authorization for the test is confirmed.
+- Skip otherwise.
+
+**Required Inputs:**
+
+- Deployed staging target and its agreed scope
+- Written authorization for the test
+- Sprint stories and Story Steps Reports for the sprint
+
+**Key Outputs:**
+
+- Pentest findings report; findings route back to Phase 7A for fixes
 
 ## Workflow Chain Execution
 
@@ -430,39 +488,48 @@ Verify that the scaffolding sprint's implemented stories compose into working cr
 
    - Requires complete story analysis outputs
    - Execute for each story and step, in sequence
+   - Conditional: if the step touches a sensitive area, run `$code-review [path]` (Phase 7A.1) and resolve `[BLOCKING]` findings before step 10
 
 10. **Generate Unit Tests (Phase 7B.1):**
 
-   ```cmd
-   $testing-unit-test S<X.Y> [step-number]
-   ```
+    ```cmd
+    $testing-unit-test S<X.Y> [step-number]
+    ```
 
-   - Requires implemented code changes for the step
-   - Run after each implementation step; iterate steps 9–10 until all steps of `S<X.Y>` pass
+    - Requires implemented code changes for the step
+    - Run after each implementation step; iterate steps 9–10 until all steps of `S<X.Y>` pass
 
 11. **Generate Component Tests (Phase 7B.2 — conditional, UI stories):**
 
-   ```cmd
-   $testing-component-test S<X.Y>
-   ```
+    ```cmd
+    $testing-component-test S<X.Y>
+    ```
 
-   - Run once per UI/frontend story after all of its steps pass Phase 7B.1; skip for non-UI stories
+    - Run once per UI/frontend story after all of its steps pass Phase 7B.1; skip for non-UI stories
 
 12. **Generate Integration Tests (Phase 7B.3):**
 
-   ```cmd
-   $testing-integration-test S<X.Y>
-   ```
+    ```cmd
+    $testing-integration-test S<X.Y>
+    ```
 
-   - Run once per story after all of its steps pass Phase 7B.1 (and Phase 7B.2 for UI stories)
+    - Run once per story after all of its steps pass Phase 7B.1 (and Phase 7B.2 for UI stories)
 
 13. **Run E2E Tests (Phase 7B.4 — sprint close):**
 
-   ```cmd
-   $testing-e2e-test
-   ```
+    ```cmd
+    $testing-e2e-test
+    ```
 
-   - Run once at sprint close after all scaffolding sprint stories complete Phases 7B.1–7B.3
+    - Run once at sprint close after all scaffolding sprint stories complete Phases 7B.1–7B.3
+
+14. **Run Penetration Test (Phase 8, conditional, sprint close):**
+
+    ```cmd
+    $code-pentest
+    ```
+
+    - Run once at sprint close only when a deployed staging target exists and written authorization is confirmed
 
 ## Chain Dependencies
 
@@ -479,10 +546,12 @@ Each phase's primary output becomes a required input for the next phase.
 | Phase 5: Scaffolding Sprint Story Generation | Scaffolding Sprint Stories |
 | Phase 6: Story Analysis | Story Steps Report |
 | Phase 7A: Implementation | Implemented code changes |
+| Phase 7A.1: Code Review (conditional) | Reviewed step with blocking findings resolved |
 | Phase 7B.1: Unit Testing | Verified unit tests |
 | Phase 7B.2: Component Testing (conditional, UI stories) | Verified component tests and story report |
 | Phase 7B.3: Integration Testing | Verified integration tests and story report |
 | Phase 7B.4: E2E Testing | Verified E2E tests and sprint report |
+| Phase 8: Penetration Testing (conditional) | Pentest findings report routed to Phase 7A |
 
 ## Chain Integrity & Best Practices
 
@@ -513,6 +582,11 @@ Verify each transition before moving to the next phase.
 
 8. **Story Analysis → Implementation**
    - Verify story steps report is complete
+9. **Implementation → Code Review (conditional)**
+   - Verify the step touches a sensitive area or the user requested a review; otherwise skip to Phase 7B.1
+10. **Sprint Close → Penetration Testing (conditional)**
+
+    - Verify the staging target is deployed and written authorization is confirmed
 
 ### Chain Break Prevention
 
@@ -568,9 +642,7 @@ demand at defined checkpoints rather than baked into the phases:
 
 | Skill | When to invoke |
 | --- | --- |
-| `$code-review <file>` | After each Phase 7A step, before its Phase 7B.1 unit test |
 | `$ci-pipeline` | When designing or changing CI/CD workflows — continuous, per PR/merge, not release-bound |
-| `$code-security-audit [target]` | On the sprint branch diff before sprint close; shares the sprint-close session with Phase 7B.4 (`$testing-e2e-test`); its reproducer tests feed Phase 7B.1 |
 | `$deployment-release` | When a release is ready — after the sprint-close gates; produces the runbook and executes with rollback triggers |
 | `$monitoring-observability` | When establishing or overhauling the monitoring stack — always-on operations, not release-bound |
 | `$incident-response` | When an incident is active or a postmortem is due — on-demand operations, not release-bound |

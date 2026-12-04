@@ -1,0 +1,44 @@
+{
+  "upstream_repo": "https://github.com/garrytan/gstack.git",
+  "upstream_version": "1.107.0.0",
+  "upstream_tag": null,
+  "upstream_commit": "92d64a9e1135afac4ea2e9688a3d074e2de3dec6",
+  "distilled_date": "2026-12-04",
+  "skills": [
+    {
+      "id": "ios-design-review",
+      "product": "gstack",
+      "version": "1.107.0.0",
+      "source_path": "ios-design-review/SKILL.md",
+      "rule_file": "rules/design-review-rubric.md"
+    },
+    {
+      "id": "ios-qa",
+      "product": "gstack",
+      "version": "1.107.0.0",
+      "source_path": "ios-qa/SKILL.md",
+      "rule_file": "rules/device-qa-and-release-safety.md"
+    },
+    {
+      "id": "ios-fix",
+      "product": "gstack",
+      "version": "1.107.0.0",
+      "source_path": "ios-fix/SKILL.md",
+      "rule_file": "rules/device-qa-and-release-safety.md"
+    },
+    {
+      "id": "ios-clean",
+      "product": "gstack",
+      "version": "1.107.0.0",
+      "source_path": "ios-clean/SKILL.md",
+      "rule_file": "rules/device-qa-and-release-safety.md"
+    },
+    {
+      "id": "ios-sync",
+      "product": "gstack",
+      "version": "1.107.0.0",
+      "source_path": "ios-sync/SKILL.md",
+      "rule_file": "rules/ios-sync.md"
+    }
+  ]
+}

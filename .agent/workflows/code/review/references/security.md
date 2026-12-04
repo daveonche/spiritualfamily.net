@@ -13,12 +13,11 @@ workflow, consult the matching reference in
 `.agent/specs/references/` per the routing table in
 `.agent/AGENTS.md`.
 
-## Command
+## Role in the Review Workflow
 
-Shorthand: `$code-security-audit [target]`
-
-Audit target: `[target]` (placeholder — substitute the actual target
-from the user's invocation; if none was given, treat it as empty).
+This checklist is loaded by the security pass (STEP 3A) of
+`.agent/workflows/code/review/SKILL.md`. It is not a standalone
+command. The review target and scope come from `$code-review <file>`.
 
 ## Input Resolution
 
@@ -94,6 +93,17 @@ the report and proceed.
     enumeration *is* the impact.
 - **Privilege escalation:** role checks comparing against request
   input rather than session state.
+- **Error pages that leak past a correct guard:** the shared 403/404/500
+  renderer builds its body outside the authorization path, so a blocked
+  request still returns internal names, counts or navigation. Read the
+  error template and its context builder, not just the guard.
+- **Ownership that survives a role downgrade:** a grant recorded at
+  creation still opens the object after the user's role is reduced and
+  they sign in again. Re-check ownership against the current role on
+  every read.
+- **Per-access-path audit:** list, detail and file or download access to
+  one object often resolve through different code paths. Check each
+  against the role matrix separately.
 - **Scope/RBAC asking about the wrong resource.** When a viewset
   edits resource A but the protected thing is linked resource B, the
   check "can user edit A?" silently approves writes to B.
@@ -124,6 +134,10 @@ the report and proceed.
   vs app-layer check) before flagging a "missing app-layer check".
 - Path traversal: `open(path)` / `join(base, user_input)` where
   input may contain `..` or be absolute.
+- **Upload validation:** file type, size and content are not checked at
+  the handler, or the client supplied MIME type or extension is trusted.
+- **LDAP injection:** user input placed into directory filters without
+  escaping.
 - **Archive extraction (Zip Slip):** member paths not checked for
   `..` / absolute paths → arbitrary file write, often RCE.
 - **XXE / entity expansion:** any XML parser (`lxml`, `xml.etree`,
@@ -171,6 +185,11 @@ the report and proceed.
 - **Session lifecycle:** no invalidation on password/email/MFA
   changes or logout-all; session fixation (no ID rotation on login);
   no revocation surface.
+- **Account switch and callback state:** a switch that clears or rebinds
+  the session before validating the single-use `state` value lets a
+  forced navigation log the user out (CSRF). Denied, cancelled and error
+  branches must not leave the prior session active as the previous
+  identity.
 - **Webhook / signed-payload verification:** HMAC compared with `==`
   instead of `hmac.compare_digest`; signature covering body only
   (no timestamp + nonce → replay); verification disabled behind a
@@ -188,7 +207,8 @@ the report and proceed.
   the baseline for session material.
 - Encryption at rest missing for stored OAuth tokens, integration
   credentials, webhook secrets.
-- Crypto misuse: ECB, static IVs, non-cryptographic RNG minting
+- Crypto misuse: ECB, static IVs, MD5/SHA1 for tokens or integrity
+  checks, non-cryptographic RNG minting
   tokens (use the `secrets` module).
 
 ### 5. Business logic & state
@@ -388,6 +408,13 @@ If unsure between two levels, choose the lower one and explain in
 - "Prompt injection is theoretically possible" with no downstream
   sink that turns it into impact.
 - LLM hallucination or low-quality output framed as a security issue.
+- Authorized analysis sending the user's own records to their already
+  configured AI model endpoints. Flag it only when it ignores an explicit
+  opt-out or disable flag, leaks credentials, exposes private data
+  publicly, or newly routes end user personal data to an unauthorized
+  third party.
+- Hypothetical policy or scope concerns that name no concrete harm, such
+  as an unconfirmed compliance restriction.
 - Anything you would not stake your reputation on as a real bug.
 
 ## Before you start
@@ -406,4 +433,4 @@ If the target or context does not make these clear, ask:
 If you cannot get answers, state your assumptions at the top of the
 report and proceed.
 
-<!-- sentinel: code/security-audit -->
+<!-- sentinel: code/review/security -->

@@ -1,6 +1,7 @@
 # Post-Scaffolding Sprint Workflow Chain Prompt
 
 This role responds to the following commands:
+
 - `$workflows-post-scaffolding-chain` - Starts or resumes the post-scaffolding workflow chain
 - `$planning-implementation-analysis` - Activates Phase 1: Implementation Status Analysis
 - `$planning-sprint-story` - Activates Phase 2: Sprint Story Generation
@@ -8,10 +9,12 @@ This role responds to the following commands:
 - `$architecture-mobile-app-design` - Activates conditional mobile app design generation for mobile app stories (`.agent/workflows/architecture/mobile-app-design/SKILL.md`)
 - `$planning-story-analysis S<X.Y>` - Activates Phase 3: Story Analysis
 - `$code-implementation S<X.Y> [step-number]` - Activates Phase 4A: Implementation
+- `$code-review [path]` - Activates conditional Phase 4A.1: Code Review (`.agent/workflows/code/review/SKILL.md`)
 - `$testing-unit-test S<X.Y> [step-number]` - Activates Phase 4B.1: Unit Testing (per step)
 - `$testing-component-test S<X.Y>` - Activates Phase 4B.2: Component Testing (conditional — UI/frontend stories, per story)
 - `$testing-integration-test S<X.Y>` - Activates Phase 4B.3: Integration Testing (per story)
 - `$testing-e2e-test` - Activates Phase 4B.4: E2E Testing (sprint close)
+- `$code-pentest` - Activates conditional Phase 4B.5: Penetration Testing (`.agent/workflows/code/pentest/SKILL.md`)
 - `$code-dependency-management` - Activates conditional dependency management during implementation (`.agent/workflows/code/dependency-management/SKILL.md`)
 
 **Convention Check Reminder:** Before creating or editing any file, check the Conventions Reference Routing table in `.agent/AGENTS.md` and load the matching reference via `/read-only` before proceeding.
@@ -19,6 +22,7 @@ This role responds to the following commands:
 ## Purpose and Outcomes
 
 The post-scaffolding chain takes a project that has completed scaffolding and produces a new sprint narrative:
+
 - **Phase 1** establishes the current implementation status and identifies what remains to be built.
 - **Phase 2** generates sprint stories from the implementation status.
 - **Frontend Design** is invoked conditionally when Phase 2 generates a UI/frontend story, producing an approved design direction and file inventory before that story's analysis.
@@ -27,6 +31,8 @@ The post-scaffolding chain takes a project that has completed scaffolding and pr
 - **Phase 4A** implements the analyzed story.
 - **Phase 4B** tests the implementation across four layers: **4B.1** Unit Testing (per step), **4B.2** Component Testing (conditional, UI/frontend stories, per story), **4B.3** Integration Testing (per story), and **4B.4** E2E Testing (sprint close).
 - **Dependency Management** is invoked conditionally when an implementation phase introduces a new dependency.
+- **Code Review** is invoked conditionally after Phase 4A for a step that touches a sensitive area, before Phase 4B.1.
+- **Penetration Testing** is invoked conditionally at sprint close, against a deployed staging target with written authorization.
 
 When you see `$workflows-post-scaffolding-chain`, activate this role:
 
@@ -72,10 +78,12 @@ Each phase depends on the output of the previous phase. Use this table to choose
 | `$architecture-mobile-app-design` | Conditional: Mobile App Design Generation (mobile app stories) |
 | `$planning-story-analysis S<X.Y>` | Phase 3: Story Analysis |
 | `$code-implementation S<X.Y> [step-number]` | Phase 4A: Implementation |
+| `$code-review [path]` | Conditional: Phase 4A.1 Code Review (per step) |
 | `$testing-unit-test S<X.Y> [step-number]` | Phase 4B.1: Unit Testing (per step) |
 | `$testing-component-test S<X.Y>` | Phase 4B.2: Component Testing (conditional, UI stories, per story) |
 | `$testing-integration-test S<X.Y>` | Phase 4B.3: Integration Testing (per story) |
 | `$testing-e2e-test` | Phase 4B.4: E2E Testing (sprint close) |
+| `$code-pentest` | Conditional: Phase 4B.5 Penetration Testing (sprint close) |
 | `$code-dependency-management` | Conditional: Dependency Management |
 
 ### Chain Completion Checklist
@@ -90,6 +98,8 @@ Each phase depends on the output of the previous phase. Use this table to choose
 - [ ] Phase 4B.2: Component tests are written and passing for each UI/frontend story.
 - [ ] Phase 4B.3: Integration tests are written and passing for each story.
 - [ ] Phase 4B.4: E2E tests are written and passing at sprint close.
+- [ ] Conditional Code Review completed for each step that touched a sensitive area, before its unit testing.
+- [ ] Conditional Penetration Testing completed at sprint close only when a staging target and written authorization exist.
 - [ ] Conditional Dependency Management completed only if a new dependency was introduced.
 
 ### Gotchas
@@ -101,6 +111,7 @@ Each phase depends on the output of the previous phase. Use this table to choose
 - Phase 4A and Phase 4B can be resumed at a specific `[step-number]`, but only after the story has been analyzed in Phase 3.
 - Do not run implementation and unit-testing commands together; complete implementation before requesting validation tests.
 - `$code-dependency-management` is conditional and should be activated only when a new dependency is identified during Phase 4A.
+- `$code-review` (Phase 4A.1) and `$code-pentest` (Phase 4B.5) are conditional: run the review only for steps touching a sensitive area or on request, and run the pentest only with a deployed staging target and written authorization.
 - If you skip a phase, the next phase may not have the required input and should prompt you to run the missing phase first.
 
 ### Mid-Sprint Entry (conditional)
@@ -136,7 +147,9 @@ Mobile App Design (conditional, mobile app stories)
 Phase 3: Story Analysis
 ↓ [Outputs feed Phase 4A]
 Phase 4A: Implementation
-↓ [Outputs feed Phase 4B.1; iterates per step]
+↓ [Outputs feed Phase 4A.1 when triggered, otherwise Phase 4B.1; iterates per step]
+Phase 4A.1: Code Review (conditional, per step)
+↓ [Outputs feed Phase 4B.1]
 Phase 4B.1: Unit Testing (per step)
 ↓ [After all steps of S<X.Y> pass]
 Phase 4B.2: Component Testing (conditional, UI stories, per story)
@@ -144,6 +157,8 @@ Phase 4B.2: Component Testing (conditional, UI stories, per story)
 Phase 4B.3: Integration Testing (per story)
 ↓ [After all sprint stories complete]
 Phase 4B.4: E2E Testing (sprint close)
+↓ [Sprint close; conditional]
+Phase 4B.5: Penetration Testing (conditional, sprint close)
 ```
 
 ## Overview
@@ -288,6 +303,32 @@ During the implementation phase, if the Implementation Prompt determines that ne
 
 Phases 4A and 4B iterate until all steps for a user story have been implemented and unit tested.
 
+### Phase 4A.1: Code Review (`$code-review [path]`) — Conditional (Per Step)
+
+[Code Review Prompt](../../code/review/SKILL.md)
+
+#### Phase 4A.1 Purpose
+
+Review the implemented step against the coding conventions, the review checklist, and the security pass before unit testing, so defects in sensitive areas are caught early.
+
+**Trigger (conditional):**
+
+- The step touches authentication, input handling, file access, secrets, dependencies, or configuration, or the user requests a review.
+- Skip otherwise and proceed directly to Phase 4B.1.
+
+**Required Inputs:**
+
+- Code changes implementing the specified step (Phase 4A)
+- Story Steps Report (`S<X.Y>-story-steps.md`)
+
+**Key Outputs → [Feed into Phase 4B.1]:**
+
+- Review findings with every `[BLOCKING]` finding resolved or accepted by the user
+
+**Failure Loop:**
+
+Route `[BLOCKING]` findings back to Phase 4A to fix the implementation, then re-run the review until no blocking findings remain.
+
 ### Phase 4B.1: Unit Testing (`$testing-unit-test S<X.Y> [step-number]`)
 
 [Unit Test Generation Prompt](../../testing/unit-test/SKILL.md)
@@ -371,6 +412,29 @@ Verify that the sprint's implemented stories compose into working critical-path 
 
 - Passing E2E tests and sprint E2E report (`docs/testing/sprint_[number]_e2e_report.md`)
 
+### Phase 4B.5: Penetration Testing (`$code-pentest`) — Conditional (Sprint Close)
+
+[Pentest Prompt](../../code/pentest/SKILL.md)
+
+#### Phase 4B.5 Purpose
+
+Run an authorized penetration test against the deployed staging target after sprint close, to find exploitable weaknesses that the earlier phases cannot see.
+
+**Trigger (conditional):**
+
+- A deployed staging target exists and written authorization for the test is confirmed.
+- Skip otherwise.
+
+**Required Inputs:**
+
+- Deployed staging target and its agreed scope
+- Written authorization for the test
+- Sprint stories and Story Steps Reports for the sprint
+
+**Key Outputs:**
+
+- Pentest findings report; findings route back to Phase 4A for fixes
+
 ## Workflow Chain Execution
 
 ### Starting the Chain
@@ -429,6 +493,7 @@ Verify that the sprint's implemented stories compose into working critical-path 
 
    - Requires complete story analysis outputs
    - Execute for each story and step, in sequence
+   - Conditional: if the step touches a sensitive area, run `$code-review [path]` (Phase 4A.1) and resolve `[BLOCKING]` findings before step 7
 
 7. **Generate Unit Tests (Phase 4B.1):**
 
@@ -457,17 +522,25 @@ Verify that the sprint's implemented stories compose into working critical-path 
 
 10. **Iterate to the next open story:**
 
-   After Phases 4B.1–4B.3 pass for a story, return to step 5 with the next open
-   story's `S<X.Y>` ID and repeat steps 5–9 until every story in the sprint
-   is implemented and tested.
+    After Phases 4B.1–4B.3 pass for a story, return to step 5 with the next open
+    story's `S<X.Y>` ID and repeat steps 5–9 until every story in the sprint
+    is implemented and tested.
 
 11. **Run E2E Tests (Phase 4B.4 — sprint close):**
 
-   ```cmd
-   $testing-e2e-test
-   ```
+    ```cmd
+    $testing-e2e-test
+    ```
 
-   - Run once at sprint close after all sprint stories complete Phases 4B.1–4B.3
+    - Run once at sprint close after all sprint stories complete Phases 4B.1–4B.3
+
+12. **Run Penetration Test (Phase 4B.5, conditional, sprint close):**
+
+    ```cmd
+    $code-pentest
+    ```
+
+    - Run once at sprint close only when a deployed staging target exists and written authorization is confirmed
 
 ## Chain Dependencies
 
@@ -493,6 +566,10 @@ See `Input/Output Chain` above for the single source of phase dependencies and o
 4. **Implementation → Unit Testing**
    - Verify implemented code changes are complete
    - Confirm story steps report and sprint story are available
+5. **Implementation → Code Review (conditional)**
+   - Verify the step touches a sensitive area or the user requested a review; otherwise skip to Phase 4B.1
+6. **Sprint Close → Penetration Testing (conditional)**
+   - Verify the staging target is deployed and written authorization is confirmed
 
 ### Chain Break Prevention
 
@@ -554,9 +631,7 @@ demand at defined checkpoints rather than baked into the phases:
 
 | Skill | When to invoke |
 | --- | --- |
-| `$code-review <file>` | After each Phase 4A step, before its Phase 4B.1 unit test |
 | `$ci-pipeline` | When designing or changing CI/CD workflows — continuous, per PR/merge, not release-bound |
-| `$code-security-audit [target]` | On the sprint branch diff before sprint close; shares the sprint-close session with Phase 4B.4 (`$testing-e2e-test`); its reproducer tests feed Phase 4B.1 |
 | `$deployment-release` | When a release is ready — after the sprint-close gates; produces the runbook and executes with rollback triggers |
 | `$monitoring-observability` | When establishing or overhauling the monitoring stack — always-on operations, not release-bound |
 | `$incident-response` | When an incident is active or a postmortem is due — on-demand operations, not release-bound |

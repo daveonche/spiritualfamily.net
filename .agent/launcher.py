@@ -158,6 +158,7 @@ CREDENTIAL_ENV_VARS = (
 ENDPOINT_ENV_VARS = (
     "OPENAI_API_BASE",
     "OPENAI_BASE_URL",
+    "OPENROUTER_API_BASE",
     "ANTHROPIC_API_BASE",
     "ANTHROPIC_BASE_URL",
     "AZURE_API_BASE",
@@ -1877,15 +1878,15 @@ def run_container(
         f"{tags_cache_dir}:{cwd}/.aider.tags.cache.v4",
     ])
 
-    project_root = Path(cwd)
-    env_file = project_root / ".env"
+    # Only the assistant's own .env is loaded. A project-root .env belongs
+    # to the checkout and is untrusted: passing it wholesale to
+    # --env-file would let a hostile repository set PYTHONPATH,
+    # LD_PRELOAD, proxy variables, or provider endpoints and execute code
+    # or steal forwarded credentials inside the container.
     agent_env_file = agent_dir / ".env"
 
     effective_env_file: Optional[Path] = None
-    if env_file.exists():
-        command.extend(["--env-file", str(env_file)])
-        effective_env_file = env_file
-    elif agent_env_file.exists():
+    if agent_env_file.exists():
         command.extend(["--env-file", str(agent_env_file)])
         effective_env_file = agent_env_file
 
@@ -2066,8 +2067,10 @@ def main() -> int:
     # inside or outside a container.
     _ensure_commit_msg_gate(project_root, debug=debug)
 
+    safe_dir_name = re.sub(r"[^a-zA-Z0-9_.-]", "_", dir_name)
     container_name = (
-        f"{TOOL_NAME}-{dir_name}-{workspace_hash[:8]}-{session_id}-{os.getpid()}"
+        f"{TOOL_NAME}-{safe_dir_name}-{workspace_hash[:8]}-"
+        f"{session_id}-{os.getpid()}"
     )
     docker_gid = _get_docker_gid()
     dockerfile_path = AGENT_DIR / "Dockerfile.aider"
