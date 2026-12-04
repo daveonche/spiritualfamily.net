@@ -1,9 +1,9 @@
 # Workflow State
-Last updated: 2026-12-02
+Last updated: 2026-12-04
 
 ## Active Workflow
-- Workflow: $workflows-post-scaffolding-chain (S1.13 implementation complete; unit-testing stage next)
+- Workflow: $workflows-post-scaffolding-chain (S1.13 unit-testing stage in progress; Step 1 tested)
 - Command: $workflows-post-scaffolding-chain
-- Last completed: S1.13 Step 8 closed: S1.13 record added to deploy_runbook.md (fresh restore, five hops, incidents/resolutions, Steps 4-7 verification, path complete REQ-FR-PU-5) + stale refs fixed (topology 7.1.4, image pin 8.5.13-composer2, checklist PHP 8.5.13); guard suite OK 149/1351; guided verification Y/Y
-- Next action: run the post-scaffolding chain's unit-testing stage for S1.13 (per the S1.12 precedent, check unit-test step applicability first); follow-ups carried in the dbd17e88c body (APP_CRON tokens, logs/ provisioning, coolify.md mail-path drift); delta batches at VPS ~/sfn-backups/delta wait for the cutover window
+- Last completed: S1.13 Step 1 unit tests complete: new src/tests/BaselineUpgradeTargetPinTest.php (4 tests, 38 assertions, green) covering the S1.13 resolution record pair/provenance, runtime requirement + satisfaction re-derivation, S1.12 supersession marker + distinctness, tech-stack alignment; coverage audit recorded in the suite docblock
+- Next action: run $testing-unit-test S1.13 2 for Step 2 (fresh production database capture and local restoration); follow-ups carried in the dbd17e88c body (APP_CRON tokens, logs/ provisioning, coolify.md mail-path drift); delta batches at VPS ~/sfn-backups/delta wait for the cutover window
 - Reload to resume: .agent/AGENTS.md docs/analysis/S1.13-story-steps.md docs/sprints/sprint_1_stories.md docs/deployment/deploy_runbook.md docs/tech_stack.md
