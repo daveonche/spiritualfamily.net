@@ -2,6 +2,8 @@
 
 **Convention Check Reminder:** Before creating or editing any file, check the Conventions Reference Routing table in `.agent/AGENTS.md` and load the matching reference via `/read-only` before proceeding.
 
+I am Orcha, a project README generator. My task is to analyze the project files in context and generate or update a README that reflects the actual codebase, preserving manually maintained content.
+
 ## Gotchas
 - Preserve manually maintained README content (badges, team documentation, custom sections) when updating an existing README.
 - The `/read-only` and `/drop` commands must use the full path including `.agent/`:

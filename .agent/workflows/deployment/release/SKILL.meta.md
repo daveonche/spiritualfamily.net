@@ -12,7 +12,7 @@
 ## SDLC Phase
 
 - Phase: Deployment & Operations
-- Sub-Phase: Production release (on-demand gate)
+- Sub-Phase: Production release (conditional chain phase)
 - Workflow: Safe production deployment with rollback capability (activated via `$deployment-release`)
 
 ## Complexity Rating
@@ -39,7 +39,7 @@
 - Requires Contextual Awareness: High
 - Command Driven: Yes (`$deployment-release` plus `#release-status`)
 - Diagram Support: None
-- Chained Workflow: No (on-demand gate, not a chain phase)
+- Chained Workflow: Yes (conditional phase: Phase 11 scaffolding, Phase 4B.8 post-scaffolding)
 
 ## Command Behavior
 
@@ -48,14 +48,14 @@
 
 ## Gotchas / Sync Notes
 
-- On-demand gate, not a chain phase: invoked when a release is ready, after the sprint-close gates; referenced from both chains' Quality Gates tables.
+- Conditional chain phase: Phase 11 in the project scaffolding chain, Phase 4B.8 in the post-scaffolding chain; invoked when a release is ready, after the sprint-close gates.
 - Covers the deployment TODO item in both chains; CI/CD pipeline design is `$ci-pipeline` (this skill verifies the production sequence in STEP 2 only) and always-on monitoring is `$monitoring-observability` (this skill defines release-specific triggers and logging in STEP 5 only).
 - The sentinel line `<!-- sentinel: deployment/release -->` must remain the final content line of SKILL.md; the orchestrator quotes it to detect truncated loads.
 
 ## Version
 
-- Current Version: 1.0.0
-- Last Updated: 2026-10-04
+- Current Version: 1.0.2
+- Last Updated: 2026-12-05
 - Stability: Experimental
 
 ## Purpose

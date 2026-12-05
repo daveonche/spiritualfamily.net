@@ -4,7 +4,7 @@
 
 - Tested With:
   - Aider
-  - LLM: Claude Haiku 5.5
+  - LLM: GLM 5.3 Flash
 - Potential Compatible Assistants:
   - Other Claude models
   - GitHub Copilot (with modifications)
@@ -43,7 +43,7 @@
 ## Command Behavior
 
 - `$workflows-post-scaffolding-chain`: Starts or resumes the chain — presentation of the phase command table, phase selection, on-demand loading of the selected phase's SKILL.md, then a [STOP] waiting for the user to run a phase command.
-- Phase commands (`$planning-implementation-analysis`, `$planning-sprint-story`, `$architecture-frontend-design`, `$architecture-mobile-app-design`, `$planning-story-analysis S<X.Y>`, `$code-implementation S<X.Y> [step-number]`, `$testing-unit-test S<X.Y> [step-number]`, `$code-review [path]`, `$code-pentest`, `$code-dependency-management`): activate the corresponding phase. The authoritative command table lives in SKILL.md.
+- Phase commands (`$planning-implementation-analysis`, `$planning-sprint-story`, `$requirements-revised-project`, `$architecture-frontend-design`, `$architecture-mobile-app-design`, `$planning-story-analysis S<X.Y>`, `$code-implementation S<X.Y> [step-number]`, `#generate-framework-docs` / `#update-framework-docs`, `$documentation-plantUML-diagram`, `$code-review [path]`, `$testing-unit-test S<X.Y> [step-number]`, `$testing-component-test S<X.Y>`, `$testing-integration-test S<X.Y>`, `$testing-e2e-test`, `$code-pentest`, `$code-dependency-management`, `#analyze-health`, `$monitoring-observability`, `$deployment-release`, `$documentation-project-README`, `$incident-response`, `$learning-project-tutor`): activate the corresponding phase. The authoritative command table lives in SKILL.md.
 
 ## Gotchas / Sync Notes
 
@@ -55,6 +55,7 @@
 - `$code-dependency-management` is conditional: activate it only when a new dependency is identified during Phase 4A.
 - `$code-review` (Phase 4A.1) is conditional: activate it only for steps touching a sensitive area or on user request.
 - `$code-pentest` (Phase 4B.5) is conditional: activate it only at sprint close, with a deployed staging target and written authorization.
+- The conditional phases 1A, 4A.2, 4A.3, 4B.6 through 4B.9, 5, and 6 run only when their trigger fires; `$incident-response` (Phase 5) is event driven and can fire at any point.
 - Load phase prompts on demand via their phase commands to avoid context overload.
 - Scope stays within the current sprint; later features are out of chain scope.
 - The phase sequence, Input/Output Chain, verification points, and chain best practices are authoritative in SKILL.md. Do not duplicate them here.
@@ -62,8 +63,8 @@
 
 ## Version
 
-- Current Version: 1.11.0
-- Last Updated: 2026-12-04
+- Current Version: 1.12.0
+- Last Updated: 2026-12-05
 - Stability: Experimental
 
 ## Purpose

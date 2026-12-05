@@ -4,7 +4,7 @@
 
 - Tested With:
   - Aider
-  - LLM: GLM 5.3 Flash (August 27, 2026 release)
+  - LLM: Gemini 4 Neon
 - Last Validated Model: Claude 3.5 Sonnet
 - Potential Compatible Assistants:
   - Other Claude models
@@ -49,6 +49,7 @@
 - Handle dependencies systematically
 - Use explicit checklists to track progress during major workflow steps
 - Provide recommended defaults for decision menus while allowing overrides
+- Apply the three part testability boundary (executable code, tool parsed contracts, manual verification for human only docs)
 
 ## Potential Challenges
 
@@ -58,6 +59,7 @@
 - Dependency management complexity
 - Test execution verification
 - Manual vs. automated test balance
+- Over testing narrative documentation files in `docs/` with brittle heading or wording assertions
 - Reference files falling out of sync with core SKILL.md
 
 ## Recommended Mitigation Strategies
@@ -70,9 +72,10 @@
 - Support for manual test execution
 - Load references on demand and review them when core workflow changes
 - Append the per-story status line at the story's final step so sprint state stays readable in place
+- Filter out human only documentation in Step 2B and remind the user to audit the test suite at story completion
 
 ## Version
 
-- Current Version: 1.3.0
-- Last Updated: 2026-11-21
+- Current Version: 1.4.0
+- Last Updated: 2026-12-05
 - Stability: Experimental

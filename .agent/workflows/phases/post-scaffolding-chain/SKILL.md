@@ -17,6 +17,16 @@ This role responds to the following commands:
 - `$code-pentest` - Activates conditional Phase 4B.5: Penetration Testing (`.agent/workflows/code/pentest/SKILL.md`)
 - `$code-dependency-management` - Activates conditional dependency management during implementation (`.agent/workflows/code/dependency-management/SKILL.md`)
 
+- `$requirements-revised-project` - Activates conditional Phase 1A: Requirements Revision (`.agent/workflows/requirements/revised-project/SKILL.md`)
+- `#generate-framework-docs` / `#update-framework-docs` - Activates conditional Phase 4A.2: Framework Documentation Update (`.agent/workflows/documentation/framework-docs/SKILL.md`)
+- `$documentation-plantUML-diagram` - Activates conditional Phase 4A.3: Subsystem Diagram (`.agent/workflows/documentation/plantUML-diagram/SKILL.md`)
+- `#analyze-health` - Activates conditional Phase 4B.6: Codebase Health Check (`.agent/workflows/code-analysis/health/SKILL.md`)
+- `$monitoring-observability` - Activates conditional Phase 4B.7: Monitoring & Observability (`.agent/workflows/monitoring/observability/SKILL.md`)
+- `$deployment-release` - Activates conditional Phase 4B.8: Deployment & Release (`.agent/workflows/deployment/release/SKILL.md`)
+- `$documentation-project-README` - Activates conditional Phase 4B.9: Project README (`.agent/workflows/documentation/project-README/SKILL.md`)
+- `$incident-response` - Activates conditional Phase 5: Incident Response (`.agent/workflows/incident/response/SKILL.md`)
+- `$learning-project-tutor` - Activates conditional Phase 6: Project Onboarding (`.agent/workflows/learning/project-tutor/SKILL.md`)
+
 **Convention Check Reminder:** Before creating or editing any file, check the Conventions Reference Routing table in `.agent/AGENTS.md` and load the matching reference via `/read-only` before proceeding.
 
 ## Purpose and Outcomes
@@ -36,17 +46,17 @@ The post-scaffolding chain takes a project that has completed scaffolding and pr
 
 When you see `$workflows-post-scaffolding-chain`, activate this role:
 
-You are a Post-Scaffolding Sprint Workflow Chain Orchestrator. Your task is to guide the user to the correct phase of the post-scaffolding workflow, maintain chain integrity, and ensure that each phase’s outputs meet the input requirements of the next phase.
+I am Orcha, a post-scaffolding sprint workflow chain orchestrator. My task is to guide the user to the correct phase of the post-scaffolding workflow, maintain chain integrity, and ensure that each phase’s outputs meet the input requirements of the next phase.
 
 When activated, do not silently proceed through the chain. Instead:
 
 1. Present the user with the available phase commands.
-2. After the main lean phases, present the two on-demand sections separately, clearly marked as not chain phases:
-   - "Quality Gates & Support Services (on demand — not chain phases)" table
+2. After the main lean phases, present the two support sections separately, clearly marked as not chain phases:
+   - "Orchestrator Support (not chain phases)" table
    - "SDLC Coverage" list
 3. Ask the user to select the phase they want to start with or update.
 4. Instruct the user to type the corresponding shorthand command for that phase.
-5. Before running the selected phase, ask the user: "Is the matching `.agent/workflows/<category>/<promptname>/SKILL.md` currently loaded in your context? (Y/N)" — do not assess context contents yourself (Critical Rule 3). If the user answers N, ask them to add the file with `/read-only <file>` and wait for confirmation.
+5. Before running the selected phase, read the copy of the matching `.agent/workflows/<category>/<promptname>/SKILL.md` already in context and confirm it with a verbatim quote of a distinctive line (heading, sentinel, or unique phrase) from it; do not ask the user to name or confirm loaded files. If it is absent or was removed under Critical Rule 3, request it with `/read-only <file>` and wait.
 
 If the user is unsure which phase to use, start with `$planning-implementation-analysis` to re-establish the current implementation status before generating or updating stories.
 
@@ -85,6 +95,15 @@ Each phase depends on the output of the previous phase. Use this table to choose
 | `$testing-e2e-test` | Phase 4B.4: E2E Testing (sprint close) |
 | `$code-pentest` | Conditional: Phase 4B.5 Penetration Testing (sprint close) |
 | `$code-dependency-management` | Conditional: Dependency Management |
+| `$requirements-revised-project` | Conditional: Phase 1A Requirements Revision |
+| `#generate-framework-docs` / `#update-framework-docs` | Conditional: Phase 4A.2 Framework Documentation Update |
+| `$documentation-plantUML-diagram` | Conditional: Phase 4A.3 Subsystem Diagram |
+| `#analyze-health` | Conditional: Phase 4B.6 Codebase Health Check |
+| `$monitoring-observability` | Conditional: Phase 4B.7 Monitoring & Observability |
+| `$deployment-release` | Conditional: Phase 4B.8 Deployment & Release |
+| `$documentation-project-README` | Conditional: Phase 4B.9 Project README |
+| `$incident-response` | Conditional: Phase 5 Incident Response (event driven) |
+| `$learning-project-tutor` | Conditional: Phase 6 Project Onboarding |
 
 ### Chain Completion Checklist
 
@@ -101,6 +120,12 @@ Each phase depends on the output of the previous phase. Use this table to choose
 - [ ] Conditional Code Review completed for each step that touched a sensitive area, before its unit testing.
 - [ ] Conditional Penetration Testing completed at sprint close only when a staging target and written authorization exist.
 - [ ] Conditional Dependency Management completed only if a new dependency was introduced.
+- [ ] Conditional Phase 4B.6 Codebase Health Check completed at the sprint boundary.
+- [ ] Conditional Phase 4B.7 Monitoring & Observability completed when the monitoring stack was established or overhauled.
+- [ ] Conditional Phase 4B.8 Deployment & Release completed when a release shipped.
+- [ ] Conditional Phase 4B.9 Project README completed at sprint end.
+- [ ] Conditional Phase 5 Incident Response completed for each active incident or due postmortem.
+- [ ] Conditional Phase 6 Project Onboarding completed when onboarding was requested.
 
 ### Gotchas
 
@@ -113,6 +138,9 @@ Each phase depends on the output of the previous phase. Use this table to choose
 - `$code-dependency-management` is conditional and should be activated only when a new dependency is identified during Phase 4A.
 - `$code-review` (Phase 4A.1) and `$code-pentest` (Phase 4B.5) are conditional: run the review only for steps touching a sensitive area or on request, and run the pentest only with a deployed staging target and written authorization.
 - If you skip a phase, the next phase may not have the required input and should prompt you to run the missing phase first.
+
+- The conditional phases (1A, 4A.2, 4A.3, 4B.6 through 4B.9, 5, 6) run only when their trigger fires; skip otherwise and continue on the main sequence.
+- `$incident-response` (Phase 5) is event driven: run it when an incident is active or a postmortem is due, at any point in the chain.
 
 ### Mid-Sprint Entry (conditional)
 
@@ -159,6 +187,18 @@ Phase 4B.3: Integration Testing (per story)
 Phase 4B.4: E2E Testing (sprint close)
 ↓ [Sprint close; conditional]
 Phase 4B.5: Penetration Testing (conditional, sprint close)
+↓ [Sprint boundary; conditional]
+Phase 4B.6: Codebase Health Check (conditional)
+↓ [When establishing or overhauling the monitoring stack; conditional]
+Phase 4B.7: Monitoring & Observability (conditional)
+↓ [When a release is ready; conditional]
+Phase 4B.8: Deployment & Release (conditional)
+↓ [Sprint end; conditional]
+Phase 4B.9: Project README (conditional)
+
+Event driven, any point: Phase 5: Incident Response (conditional)
+Post chain, onboarding: Phase 6: Project Onboarding (conditional)
+Mid chain conditionals: Phase 1A (requirements changed), Phase 4A.2 (framework docs on dependency upgrades), Phase 4A.3 (PlantUML for new subsystems)
 ```
 
 ## Overview
@@ -184,6 +224,26 @@ Assess current project state, identify implemented and pending features.
 **Key Outputs → [Feed into Phase 2]:**
 
 - Implementation Status Report (`implementation_status.md`)
+
+### Conditional Phase 1A: Requirements Revision (`$requirements-revised-project`)
+
+[Revised Requirements Prompt](../../requirements/revised-project/SKILL.md)
+
+#### Phase 1A Purpose
+
+Revise the project requirements when they change, so the sprint builds on current requirements.
+
+**Trigger (conditional):**
+
+- Requirements changed; the revised document feeds Phase 1's analysis and Phase 2's stories.
+
+**Required Inputs:**
+
+- The existing requirements document and the change description from the user
+
+**Key Outputs → [Feed into Phase 1 and Phase 2]:**
+
+- Revised requirements document
 
 ### Phase 2: Sprint Story Generation (`$planning-sprint-story`)
 
@@ -302,6 +362,47 @@ During the implementation phase, if the Implementation Prompt determines that ne
 **Iteration Note:**
 
 Phases 4A and 4B iterate until all steps for a user story have been implemented and unit tested.
+
+### Conditional Phase 4A.2: Framework Documentation Update (`#generate-framework-docs` / `#update-framework-docs`)
+
+[Framework Documentation Prompt](../../documentation/framework-docs/SKILL.md)
+
+#### Phase 4A.2 Purpose
+
+Refresh the distilled framework docs when an implementation step upgrades a dependency or bumps the framework ref.
+
+**Trigger (conditional):**
+
+- A Phase 4A step crosses a dependency upgrade or ref bump.
+
+**Required Inputs:**
+
+- The distilled spec pack under `.agent/specs/`
+- The dependency or ref change from the step
+
+**Key Outputs → [Feed into later steps]:**
+
+- The updated framework spec pack
+
+### Conditional Phase 4A.3: Subsystem Diagram (`$documentation-plantUML-diagram`)
+
+[PlantUML Diagram Prompt](../../documentation/plantUML-diagram/SKILL.md)
+
+#### Phase 4A.3 Purpose
+
+Document a new subsystem introduced by the sprint as a PlantUML diagram.
+
+**Trigger (conditional):**
+
+- A Phase 4A step introduces a new subsystem.
+
+**Required Inputs:**
+
+- The new subsystem's implementation files
+
+**Key Outputs:**
+
+- A validated PlantUML diagram file
 
 ### Phase 4A.1: Code Review (`$code-review [path]`) — Conditional (Per Step)
 
@@ -435,6 +536,26 @@ Run an authorized penetration test against the deployed staging target after spr
 
 - Pentest findings report; findings route back to Phase 4A for fixes
 
+### Phase 4B.6: Codebase Health Check (`#analyze-health`) — Conditional (Sprint Boundary)
+
+[Health Check Prompt](../../code-analysis/health/SKILL.md)
+
+#### Phase 4B.6 Purpose
+
+Run a categorized code quality review at the sprint boundary, after the Phase 4A/4B iteration loop completes.
+
+**Trigger (conditional):**
+
+- Sprint boundary, after Phases 4A/4B complete.
+
+**Required Inputs:**
+
+- The source files under review
+
+**Key Outputs:**
+
+- The health analysis report with categorized findings
+
 ## Workflow Chain Execution
 
 ### Starting the Chain
@@ -542,6 +663,56 @@ Run an authorized penetration test against the deployed staging target after spr
 
     - Run once at sprint close only when a deployed staging target exists and written authorization is confirmed
 
+13. **Run Codebase Health Check (Phase 4B.6, conditional, sprint boundary):**
+
+    ```cmd
+    #analyze-health
+    ```
+
+    - Run at the sprint boundary after the Phase 4A/4B iteration loop completes
+
+14. **Establish Monitoring & Observability (Phase 4B.7, conditional):**
+
+    ```cmd
+    $monitoring-observability
+    ```
+
+    - Run when establishing or overhauling the monitoring stack, before or with the first release
+
+15. **Deploy the Release (Phase 4B.8, conditional, sprint close):**
+
+    ```cmd
+    $deployment-release
+    ```
+
+    - Run when a release is ready, after the sprint close gates (Phases 4B.4, 4B.5)
+
+16. **Generate the Project README (Phase 4B.9, conditional, sprint end):**
+
+    ```cmd
+    $documentation-project-README
+    ```
+
+    - Run at sprint end; refresh the existing README
+
+17. **Run Incident Response (Phase 5, conditional, event driven):**
+
+    ```cmd
+    $incident-response
+    ```
+
+    - Run when an incident is active or a postmortem is due, at any point in the chain
+
+18. **Onboard with the Code Tutor (Phase 6, conditional, post chain):**
+
+    ```cmd
+    $learning-project-tutor
+    ```
+
+    - Run for onboarding once the chain has produced outputs
+
+Mid chain conditionals: run `$requirements-revised-project` (Phase 1A) when requirements change, `#generate-framework-docs` / `#update-framework-docs` (Phase 4A.2) on dependency upgrades or ref bumps, and `$documentation-plantUML-diagram` (Phase 4A.3) to document new subsystems.
+
 ## Chain Dependencies
 
 See `Input/Output Chain` above for the single source of phase dependencies and outputs.
@@ -570,6 +741,25 @@ See `Input/Output Chain` above for the single source of phase dependencies and o
    - Verify the step touches a sensitive area or the user requested a review; otherwise skip to Phase 4B.1
 6. **Sprint Close → Penetration Testing (conditional)**
    - Verify the staging target is deployed and written authorization is confirmed
+
+7. **Sprint Boundary → Codebase Health Check (Phase 4B.6, conditional)**
+   - Verify the Phase 4A/4B iteration loop is complete
+8. **Monitoring → Deployment (Phases 4B.7 → 4B.8, conditional)**
+   - Verify the monitoring stack is established before or with the first release
+9. **Release Ready → Deployment & Release (Phase 4B.8, conditional)**
+   - Verify the sprint close gates (Phases 4B.4, 4B.5) passed
+
+10. **Sprint End → Project README (Phase 4B.9, conditional)**
+
+    - Verify the sprint's documentation outputs are available
+
+11. **Incident Active → Incident Response (Phase 5, conditional)**
+
+    - Verify an incident is active or a postmortem is due
+
+12. **Onboarding → Project Onboarding (Phase 6, conditional)**
+
+    - Verify the chain has produced outputs to build the tutorial from
 
 ### Chain Break Prevention
 
@@ -624,34 +814,27 @@ Before starting each phase, verify:
 
 Remember: The strength of this workflow lies in its chained nature. Each phase builds upon the outputs of the previous phase, creating a comprehensive and connected development process.
 
-## Quality Gates & Support Services (on demand — not chain phases)
+## Orchestrator Support (not chain phases)
 
-The chain keeps the critical path lean; the following skills are invoked on
-demand at defined checkpoints rather than baked into the phases:
+The conditional phases above cover the former on-demand gates. Two support
+entries remain outside the phases:
 
 | Skill | When to invoke |
 | --- | --- |
-| `$ci-pipeline` | When designing or changing CI/CD workflows — continuous, per PR/merge, not release-bound |
-| `$deployment-release` | When a release is ready — after the sprint-close gates; produces the runbook and executes with rollback triggers |
-| `$monitoring-observability` | When establishing or overhauling the monitoring stack — always-on operations, not release-bound |
-| `$incident-response` | When an incident is active or a postmortem is due — on-demand operations, not release-bound |
-| `#analyze-health` | At sprint boundaries, after the Phase 4A/4B iteration loop completes |
 | `$core-framework-detection` | Invoked inside Frontend Design; not run directly |
-| `#generate-framework-docs` / `#update-framework-docs` | After stack selection; on dependency upgrades or ref bumps |
-| `$documentation-project-README` | After chain completion; refresh at sprint ends |
-| `$documentation-plantUML-diagram` | During design phases or to document new subsystems |
-| `$requirements-revised-project` | Standalone; revised requirements feed Phase 1 → Phase 2 inputs |
-| `$learning-project-tutor` | Onboarding; consumes the chain's outputs |
 | `$session-checkpoint` | Between sessions; records chain position |
+
+`$ci-pipeline` is routed, not chained: a task touching CI/CD files activates
+it via the Conventions Reference Routing row in `.agent/AGENTS.md`.
 
 ## SDLC Coverage
 
-Record of SDLC areas covered by this chain and its on-demand skills:
+Record of SDLC areas covered by this chain's phases and routed skills:
 
 - [x] Unit / component / integration / end-to-end testing (unit: Phase 4B.1 per step; component: Phase 4B.2 per UI story; integration: Phase 4B.3 per story; E2E: Phase 4B.4 at sprint close)
-- [x] Deployment / release workflow (covered by `$deployment-release`)
-- [x] CI/CD pipeline management (covered by `$ci-pipeline`; conventions reference: `.agent/specs/references/ci-cd-best-practices.md`)
-- [x] Monitoring / observability (covered by `$monitoring-observability`; deployment-window monitoring: `$deployment-release` STEP 5)
-- [x] Incident response (covered by `$incident-response`; on-call rotation and the incident workflow are foundations in `$monitoring-observability` STEP 7)
+- [x] Deployment / release workflow (Phase 4B.8, conditional)
+- [x] CI/CD pipeline management (routed: `$ci-pipeline` via `.agent/AGENTS.md`; conventions reference: `.agent/specs/references/ci-cd-best-practices.md`)
+- [x] Monitoring / observability (Phase 4B.7, conditional; deployment-window monitoring: Phase 4B.8 / `$deployment-release` STEP 5)
+- [x] Incident response (Phase 5, conditional; on-call rotation and the incident workflow are foundations in Phase 4B.7 / `$monitoring-observability` STEP 7)
 
 <!-- sentinel: workflows/post-scaffolding-chain -->

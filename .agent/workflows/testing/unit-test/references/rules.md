@@ -9,7 +9,7 @@
    contents as the only evidence:
    - Enumerate candidate suites by searching the test directory for the
      target file, section, or identifier the new tests would assert on
-     (e.g., `grep -rln "implementation_status" tests/`), excluding
+     (e.g., `grep -rln "validate_config" tests/`), excluding
      build caches such as `__pycache__`.
    - Read every enumerated suite before ruling on overlap; file names
      and function signatures are not coverage evidence.
@@ -43,6 +43,7 @@
 
 ## Non-Testable Steps
 
-1. Never force unit tests for non-testable steps.
-2. Identify steps better served by manual verification.
-3. When no testable items exist, exit test generation and provide manual verification steps.
+1. Apply the three part testability boundary: test what executes (application code, scripts, hooks, runtime behavior), test what other tools parse or enforce (configs, schemas, machine checked contracts, never prose wording), and leave what only humans read (narrative docs, sprint plans, status reports, upgrade notes, and prose markdown under `docs/`) for manual verification.
+2. Never force unit tests for non testable steps.
+3. Identify steps better served by manual verification, including documentation only steps.
+4. When no testable items exist, exit test generation and provide manual verification steps.

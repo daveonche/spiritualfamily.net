@@ -12,7 +12,7 @@
 ## SDLC Phase
 
 - Phase: Operations & Observability
-- Sub-Phase: Always-on monitoring stack (on demand)
+- Sub-Phase: Always-on monitoring stack (conditional chain phase)
 - Workflow: SLIs/SLOs, instrumentation, dashboards, alerting, runbooks, on-call, chaos validation (activated via `$monitoring-observability`)
 
 ## Complexity Rating
@@ -39,7 +39,7 @@
 - Requires Contextual Awareness: High
 - Command Driven: Yes (`$monitoring-observability` plus `#observability-status`)
 - Diagram Support: None
-- Chained Workflow: No (on-demand skill, not a chain phase)
+- Chained Workflow: Yes (conditional phase: Phase 10 scaffolding, Phase 4B.7 post-scaffolding)
 
 ## Command Behavior
 
@@ -48,14 +48,14 @@
 
 ## Gotchas / Sync Notes
 
-- On-demand skill, not a chain phase: referenced from both chains' Quality Gates tables; always-on cadence, not release-bound.
+- Conditional chain phase: Phase 10 in the project scaffolding chain, Phase 4B.7 in the post-scaffolding chain; always-on cadence, not release-bound.
 - Covers the monitoring/observability TODO item in both chains; release-specific rollback triggers stay in `$deployment-release` STEP 5; incident command and postmortem facilitation is covered by `$incident-response`, whose foundations are this skill's STEP 7.
 - The sentinel line `<!-- sentinel: monitoring/observability -->` must remain the final content line of SKILL.md; the orchestrator quotes it to detect truncated loads.
 
 ## Version
 
-- Current Version: 1.1.0
-- Last Updated: 2026-10-05
+- Current Version: 1.1.2
+- Last Updated: 2026-12-05
 - Stability: Experimental
 
 ## Purpose

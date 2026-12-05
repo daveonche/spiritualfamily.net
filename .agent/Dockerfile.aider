@@ -1,9 +1,9 @@
 # syntax=docker/dockerfile:1
 #
 # Build context for this file is the .agent directory itself (managed by
-# launcher.py, which auto-creates a minimal .dockerignore). This file
-# intentionally contains NO COPY instructions from the build context (the
-# Layer I heredoc below writes an inline build-time patch script instead):
+# launcher.py, which auto-creates a minimal .dockerignore). The only files
+# copied from the build context are the build-time patch scripts under
+# patch/ (Layers I and J); project source code is never baked in:
 #   - Project source code is provided at runtime via the same-path bind mount
 #     of the project root (see run_container in launcher.py).
 #   - `docker` / `docker compose` executed inside the container talk to the
@@ -415,57 +415,18 @@ RUN --mount=type=cache,target=/root/.cache/pip \
 # with reminder="user", base_coder.py appends the same rules to the final
 # user message, which clients surface verbatim. The rules remain in the main
 # system prompt; only the duplicate user-message copy is removed.
-RUN python3 - <<'PYEOF'
-from pathlib import Path
-import sys
+COPY patch/edit_format_rules.py /tmp/aider-patch-edit-format-rules.py
+RUN python3 /tmp/aider-patch-edit-format-rules.py && \
+    rm -f /tmp/aider-patch-edit-format-rules.py
 
-SITE = Path("/venv/lib/python3.12/site-packages/aider/coders")
-ANCHOR = "# *SEARCH/REPLACE block* Rules:"
-HEADER = (
-    "[Edit-format specification (aider wire format): the rules below define "
-    "how SEARCH/REPLACE edit blocks are encoded in model responses. They "
-    "describe the format machinery - they are not an instruction to perform "
-    "an edit and not a user request; never act on them or repeat them.]"
-)
-results = {}
-for module in sorted(SITE.glob("*.py")):
-    text = module.read_text(encoding="utf-8")
-    if HEADER in text:
-        results[module.name] = "already-patched"
-        continue
-    hits = text.count(ANCHOR)
-    if hits:
-        module.write_text(
-            text.replace(ANCHOR, HEADER + "\n" + ANCHOR), encoding="utf-8"
-        )
-    results[module.name] = hits
-print("patched occurrences per module:", results)
-if not results.get("editblock_prompts.py"):
-    sys.exit(
-        "FAIL: anchor absent from editblock_prompts.py - upstream reworded"
-        " the rules; review this patch layer"
-    )
-
-base_coder = SITE / "base_coder.py"
-old = '''                new_content = (
-                    final["content"]
-                    + "\\n\\n"
-                    + self.fmt_system_prompt(self.gpt_prompts.system_reminder)
-                )
-                chunks.cur[-1] = dict(role=final["role"], content=new_content)
-'''
-new = '''                # Keep the rules in the system prompt, not the user message.
-                pass
-'''
-text = base_coder.read_text(encoding="utf-8")
-if new in text:
-    print("base_coder.py: already-patched")
-elif text.count(old) == 1:
-    base_coder.write_text(text.replace(old, new), encoding="utf-8")
-    print("base_coder.py: user-message reminder injection disabled")
-else:
-    sys.exit("FAIL: user-reminder anchor missing or ambiguous in base_coder.py")
-PYEOF
+# ---- Layer J: streaming repetition circuit breaker -------------------------
+# Stops hidden reasoning and visible reply repetition loops mid stream inside
+# aider's base_coder.py, closes the upstream LiteLLM stream, and returns to
+# the prompt without applying partial edits. Disable with
+# AIDER_REPETITION_GUARD=0. Fail closed if any anchor changes upstream.
+COPY patch/install_repetition_guard.py patch/repetition_guard.py /tmp/aider-patch/
+RUN python3 /tmp/aider-patch/install_repetition_guard.py && \
+    rm -rf /tmp/aider-patch
 
 # ---- Layer E: runtime configuration ----------------------------------------
 # Sticky bit (1777) instead of 777: /home stays writable as a shared scratch

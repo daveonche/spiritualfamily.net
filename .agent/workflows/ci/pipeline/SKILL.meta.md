@@ -47,15 +47,15 @@
 
 ## Gotchas / Sync Notes
 
-- On-demand skill, not a chain phase: referenced from both chains' Quality Gates tables; runs per PR/merge, not release-bound.
-- Covers the CI/CD TODO item in both chains; monitoring/observability is `$monitoring-observability`; incident response remains a TODO item.
+- Routed skill, not a chain phase: activated from the CI/CD routing row in `.agent/AGENTS.md` when a task touches CI/CD files; runs per PR/merge, not release-bound.
+- Covers the CI/CD TODO item in both chains; monitoring/observability is `$monitoring-observability`; incident response is `$incident-response`.
 - Deployment-stage hardening stays in `$deployment-release` STEP 2; containerization is delegated to the Docker conventions references.
 - The sentinel line `<!-- sentinel: ci/pipeline -->` must remain the final content line of SKILL.md; the orchestrator quotes it to detect truncated loads.
 
 ## Version
 
-- Current Version: 1.0.0
-- Last Updated: 2026-10-04
+- Current Version: 1.0.2
+- Last Updated: 2026-12-05
 - Stability: Experimental
 
 ## Purpose

@@ -202,7 +202,7 @@ Say EXACTLY:
 2. All tests map directly to step requirements ✓
 3. Use $testing-unit-test S<X.Y> [next-step] when ready to test the next step
 
-IMPORTANT: Each story step must have its own dedicated tests. Even if subsequent steps modify the same code, they require their own test coverage."
+IMPORTANT: Each testable story step must have its own dedicated tests. Even if subsequent steps modify the same code, they require their own test coverage. Documentation only steps stay on manual verification."
 
 ## Status Command Template
 

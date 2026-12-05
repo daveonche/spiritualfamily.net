@@ -8,7 +8,7 @@ Provides a staged workflow for reviewing a project repository (or a narrower pat
 
 - Tested With:
   - Aider
-  - GLM 5.3 Flash (August 27, 2026 release)
+  - LLM: GLM 5.3 Flash
 - Potential Compatible Assistants:
   - Other Claude models
   - GitHub Copilot (with modifications)
@@ -50,6 +50,7 @@ Provides a staged workflow for reviewing a project repository (or a narrower pat
 - Wait for user confirmation before implementation
 - Require explicit `/code proceed` before editing
 - Review against agreed conventions and general best practices
+- Audit the test directory against the three part testability boundary to flag unneeded documentation tests
 
 ## Potential Challenges
 
@@ -81,8 +82,8 @@ Provides a staged workflow for reviewing a project repository (or a narrower pat
 
 ## Version
 
-- Current Version: 1.2.4
-- Last Updated: 2026-12-03
+- Current Version: 1.3.1
+- Last Updated: 2026-12-05
 - Stability: Experimental
 
 ## Integration Points

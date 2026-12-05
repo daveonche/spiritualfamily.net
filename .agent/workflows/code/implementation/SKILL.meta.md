@@ -7,7 +7,7 @@ Guides the implementation of a specific step from a story analysis report, enfor
 ## AI Assistant Compatibility
 
 - Tested With: Aider
-- LLM: Gemini 4 Neon
+- LLM: GLM 5.3 Flash
 - Potential Compatible Assistants:
   - Should be compatible with most advanced LLMs capable of following complex, multi-step instructions.
 
@@ -83,7 +83,7 @@ Guides the implementation of a specific step from a story analysis report, enfor
 
 ## Version
 
-- Current Version: 1.2.0
-- Last Updated: 2026-12-03
+- Current Version: 1.2.1
+- Last Updated: 2026-12-05
 - Stability: Beta
 - Keep metadata synchronized with changes to SKILL.md; update version and date when SKILL.md changes

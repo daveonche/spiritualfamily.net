@@ -38,7 +38,7 @@
 - Requires Contextual Awareness: High
 - Command Driven: Yes (`$incident-response` plus `#incident-update` and `#incident-response-status`)
 - Diagram Support: None
-- Chained Workflow: No (on-demand skill, not a chain phase)
+- Chained Workflow: Yes (conditional phase: Phase 13 scaffolding, Phase 5 post-scaffolding)
 
 ## Command Behavior
 
@@ -48,16 +48,16 @@
 
 ## Gotchas / Sync Notes
 
-- On-demand skill, not a chain phase: referenced from both chains' Quality Gates tables; runs when an incident is active or a postmortem is due.
-- Closes the Incident response TODO item in both chains' SDLC Gaps sections; on-call rotation and the incident workflow from `$monitoring-observability` STEP 7 are its foundations.
+- Conditional chain phase: Phase 13 in the project scaffolding chain, Phase 5 in the post-scaffolding chain; event driven, runs when an incident is active or a postmortem is due.
+- Covers the Incident response item in both chains' SDLC Coverage sections; on-call rotation and the incident workflow from `$monitoring-observability` STEP 7 are its foundations.
 - Release-specific rollback triggers stay in `$deployment-release` STEP 5; this skill consumes them during mitigation but does not redefine them.
 - Postmortem action items feed the next sprint via `$planning-sprint-story` in the post-scaffolding chain.
 - The sentinel line `<!-- sentinel: incident/response -->` must remain the final content line of SKILL.md; the orchestrator quotes it to detect truncated loads.
 
 ## Version
 
-- Current Version: 1.0.0
-- Last Updated: 2026-10-05
+- Current Version: 1.0.2
+- Last Updated: 2026-12-05
 - Stability: Experimental
 
 ## Purpose

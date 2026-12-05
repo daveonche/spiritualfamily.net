@@ -50,8 +50,8 @@ Fixed section order. The reference example is
    `.agent/AGENTS.md` (verified on load per routing rule 3).
 4. Activation trigger (`When you see $<category>-<promptname>, activate
    this role:`) followed by the role persona paragraph.
-5. Quick Start: mode verification with an exact-output string and a
-   `[STOP]` gate.
+5. Quick Start: mode verification led by the role's identity sentence
+   (I am Orcha, a <role>.) and a `[STOP]` gate.
 6. Gotchas pointer: load `references/gotchas.md` before starting.
 7. Workflow Overview: `### [STEP n]` sections, each ending in a
    `[STOP]` gate wherever user input is required.
@@ -67,9 +67,10 @@ Fixed section order. The reference example is
 - Every step needing a value, file, or decision ends in `[STOP]`;
   never proceed on assumed input (Stop on Missing Input in
   `.agent/AGENTS.md`).
-- Exact-output strings (mode verification, early exits) are quoted
-  verbatim; bracketed items inside them are placeholders resolved from
-  context per the Placeholder Convention.
+- Exact-output strings (early exits) are quoted verbatim; bracketed
+  items inside them are placeholders resolved from context per the
+  Placeholder Convention. Mode gates lead with the role's identity
+  sentence (I am Orcha, a <role>.), never a quoted canned announcement.
 - Mode changes (`/ask`, `/code`) are explicit user instructions with
   confirmation before proceeding.
 - Context checks ask the user what is loaded; never assess context

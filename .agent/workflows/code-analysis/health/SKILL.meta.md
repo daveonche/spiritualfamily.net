@@ -2,7 +2,7 @@
 
 ## AI Assistant Compatibility
 
-- LLM: Gemini 4 Neon
+- LLM: GLM 5.3 Flash
 - Tested With: Aider
 
 ## SDLC Phase
@@ -44,8 +44,8 @@ Medium. A staged, interactive review with a manual per-file check.
 
 ## Version
 
-- Current Version: 1.1.5
-- Last Updated: 2026-12-03
+- Current Version: 1.1.6
+- Last Updated: 2026-12-05
 - Stability: Experimental
 
 ## Description

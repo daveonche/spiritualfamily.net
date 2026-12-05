@@ -18,9 +18,10 @@ Classify the scope first (`docs-only`, `CI/infra`, `scripts/tooling`, `applicati
 
 - **Scope drift and intent**: compare changes against the story steps or plan; flag missing requirements and undeclared behavior changes (defaults, exit codes, routes, side effects).
 - **Testing quality**: check for missing negative path and edge case tests, renames that empty standing negative assertions, shared mutable state or flaky timing assertions, and regression tests without red proof.
+- **Test suite hygiene**: when auditing the test directory, flag unneeded or brittle tests that assert prose wording or headings in human only narrative docs (such as `docs/` sprint plans, status reports, or upgrade notes), wording assertions on prompt files that go beyond machine checked contracts, and redundant step tests that duplicate existing coverage.
 - **Maintainability**: dead code, unused imports, magic numbers, stale comments or messages whose guard changed, and missed side effects on one branch.
 - **Shared code reuse**: informational only; require at least two verified first party callers and check existing helpers first.
-- **Simplification (advisory only)**: flag only unrequested structure (`delete`, `stdlib`, `native`, `speculative`, `shrink` saving 5+ lines). Never flag tests, error paths, edge cases, input validation, security guards, or accessibility for deletion.
+- **Simplification (advisory only)**: flag only unrequested structure (`delete`, `stdlib`, `native`, `speculative`, `shrink` saving 5+ lines). Never flag behavioral tests, contract tests, error paths, edge cases, input validation, security guards, or accessibility for deletion (unneeded tests on human only narrative docs are handled under Test suite hygiene above).
 
 ## Conditional specialist checks
 

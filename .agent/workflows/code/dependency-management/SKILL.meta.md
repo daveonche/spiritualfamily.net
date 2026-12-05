@@ -77,8 +77,8 @@
 
 ## Version
 
-- Current Version: 1.2.0
-- Last Updated: 2026-08-26
+- Current Version: 1.2.1
+- Last Updated: 2026-12-05
 - Stability: Experimental
 - Changes: Synced with `SKILL.md` v1.2 enhancements (workflow progress checklist, `Gotchas` section, clarified step 6 save instruction, updated resume command to `$code-implementation`)
 

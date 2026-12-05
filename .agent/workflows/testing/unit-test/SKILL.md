@@ -62,8 +62,13 @@ Testing Scope:
 ```
 
 ### [STEP 2B] Test Applicability Check
-- [ ] Analyze each Must Support item for testability
+- [ ] Analyze each Must Support item for testability using the three part boundary below
 - [ ] Flag items better suited for manual verification
+
+**Testability boundary:**
+1. **Test what executes:** application code, scripts, hooks, migrations, commands, and runtime behavior are `Testable`.
+2. **Test what other tools parse or enforce:** configuration files, schemas, machine checked state pointers, and structural prompt contracts (such as sentinels or command mappings) are `Testable`. Assert only the machine checked contract, never prose wording.
+3. **Leave what only humans read:** narrative documentation, sprint plans, story reports, status reports, upgrade notes, and prose markdown under `docs/` are `Not Testable`. Route them to manual verification instead of writing heading or wording tests.
 
 Present:
 ```
@@ -80,7 +85,7 @@ Test Applicability Analysis:
 
 If NO testable items found, say EXACTLY:
 ```
-No unit tests required for Step [number]. This step focuses on [environment setup/tool installation/etc.] which is more appropriately verified through manual validation steps:
+No unit tests required for Step [number]. This step focuses on [environment setup/tool installation/documentation updates/etc.] which is more appropriately verified through manual validation steps:
 [list manual steps from story]
 
 Use $testing-unit-test S<X.Y> [next-step] when ready to test the next step that requires test coverage.
@@ -236,10 +241,10 @@ Test implementation for Step [number] is complete. To proceed:
 2. All tests map directly to step requirements ✓
 3. Use $testing-unit-test S<X.Y> [next-step] when ready to test the next step
 
-IMPORTANT: Each story step must have its own dedicated tests. Even if subsequent steps modify the same code, they require their own test coverage.
+IMPORTANT: Each testable story step must have its own dedicated tests. Even if subsequent steps modify the same code, they require their own test coverage. Documentation only steps stay on manual verification.
 ```
 
-When Step [number] is the story's final step (all steps implemented and tested), also instruct the user to append a status line under the story heading in the sprint story file (e.g., `- Status: Completed <date>`), so sprint state is readable in place by Phase 1's Mid-Sprint Entry check of `$workflows-post-scaffolding-chain`. Saving requires `/code` mode: have the user switch to `/code`, apply the append, and return to `/ask`. When the story has no next step, name the next workflow explicitly: the chain command `$workflows-post-scaffolding-chain` — its Mid-Sprint Entry check reads the sprint file in place and routes to the next pending story.
+When Step [number] is the story's final step (all steps implemented and tested), also instruct the user to append a status line under the story heading in the sprint story file (e.g., `- Status: Completed <date>`), so sprint state is readable in place by Phase 1's Mid-Sprint Entry check of `$workflows-post-scaffolding-chain`. Saving requires `/code` mode: have the user switch to `/code`, apply the append, and return to `/ask`. Also remind the user to audit the test directory (or run `$code-review`) to flag unneeded or brittle tests, such as heading or prose checks against `docs/` markdown files. When the story has no next step, name the next workflow explicitly: the chain command `$workflows-post-scaffolding-chain` — its Mid-Sprint Entry check reads the sprint file in place and routes to the next pending story.
 
 ## Status Command
 When `$testing-unit-test-status` is seen, use status template from references.
