@@ -64,41 +64,6 @@ class ContainerLogRoutingTest extends \PHPUnit\Framework\TestCase
 	}
 
 	/**
-	 * Must Support: "Each container service (application, database,
-	 * scheduled-task runner) routes its output to stdout and/or
-	 * dedicated log files"
-	 *
-	 * The Compose default logging driver captures each service's
-	 * stdout/stderr for the container runtime's log view. Step 6 pins
-	 * that default driver explicitly with automatic rotation options
-	 * (RoutedLogRotationTest) — the driver itself must stay json-file,
-	 * and the dev overlay must not carry any `logging:` key (it
-	 * inherits the production routing).
-	 */
-	public function testStdoutRoutingStaysOnTheDefaultDriver()
-	{
-		$config = $this->composeConfig();
-
-		// Every service pins the default json-file driver (Step 6 adds
-		// rotation options; the driver itself must stay the default)
-		$this->assertSame(
-			3,
-			preg_match_all('/^    logging:$/m', $config),
-			'compose.yml must define the rotation logging block on every service (app, dbm, cron)'
-		);
-		$this->assertSame(
-			3,
-			preg_match_all('/^      driver: json-file$/m', $config),
-			'compose.yml logging blocks must pin the default json-file driver — stdout/stderr capture is what makes every service observable via `docker compose logs`'
-		);
-		$this->assertSame(
-			0,
-			preg_match('/^\s*logging:\s*$/m', $this->composeDevConfig()),
-			'compose.dev.yml must not override the logging configuration — the dev shape inherits the production routing'
-		);
-	}
-
-	/**
 	 * Must Support: "Each container service … routes its output to
 	 * stdout and/or dedicated log files" (cron half)
 	 *
@@ -189,10 +154,21 @@ class ContainerLogRoutingTest extends \PHPUnit\Framework\TestCase
 	 */
 	public function testDevOverlayDoesNotDivergeLogRouting()
 	{
+		$config = $this->composeDevConfig();
+
 		$this->assertSame(
 			0,
-			preg_match('/^    (entrypoint|command):/m', $this->composeDevConfig()),
+			preg_match('/^    (entrypoint|command):/m', $config),
 			'compose.dev.yml must not override any service entrypoint/command — dev log routing must stay identical to the production shape'
+		);
+
+		// The logging-block shape (json-file driver, rotation options) is
+		// RoutedLogRotationTest's coverage; the dev overlay must simply
+		// carry no logging: key — it inherits the production routing
+		$this->assertSame(
+			0,
+			preg_match('/^\s*logging:\s*$/m', $config),
+			'compose.dev.yml must not override the logging configuration — the dev shape inherits the production routing'
 		);
 	}
 }

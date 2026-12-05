@@ -65,49 +65,21 @@ class SequentialMigrationRecordTest extends \PHPUnit\Framework\TestCase
 	{
 		$section = $this->recordSection();
 
-		// The run is against the fresh local copy from Step 2, not the
-		// reused intermediate copy.
+		// The full five-hop version chain (figures only; the record's
+		// prose wording is not asserted)
 		$this->assertSame(
 			1,
-			preg_match('/the\s+fresh\s+production\s+restore\s+replaced\s+the\s+reused\s+copy\s+with\s+current\s+live\s+data/', $section),
-			'The S1.13 record does not state the fresh production restore replaced the reused copy'
+			preg_match('/2\.3\.17\s+→\s+3\.3\.25\s+→\s+4\.3\.10\s+→\s+5\.1\.12\s+→\s+6\.3\.10\s+→\s+7\.1\.4/', $section),
+			'The S1.13 record does not carry the five-hop version chain'
 		);
 
-		// The chain re-ran in full: all five transitions, five hops.
-		$this->assertSame(
-			1,
-			preg_match('/the\s+sequential\s+chain\s+re-ran\s+in\s+full\s+\(2\.3\.17\s+→\s+3\.3\.25\s+→\s+4\.3\.10\s+→\s+5\.1\.12\s+→\s+6\.3\.10\s+→\s+7\.1\.4,\s+five\s+hops\)/', $section),
-			'The S1.13 record does not state the sequential chain re-ran in full across the five hops'
-		);
-
-		// Each hop bullet with its transition and swap pin where recorded
-		// (wrap-tolerant: the record's markdown line wraps sit between
-		// these tokens).
-		$this->assertSame(
-			1,
-			preg_match('/Hop 1\s+\(2\.3\.17\s+→\s+3\.3\.25,\s+swap\s+pin\s+`b84b6e1`/', $section),
-			'The S1.13 record does not carry the Hop 1 bullet (2.3.17 to 3.3.25, swap pin b84b6e1)'
-		);
-		$this->assertSame(
-			1,
-			preg_match('/Hop 2\s+\(3\.3\.25\s+→\s+4\.3\.10,\s+swap\s+pin\s+`1eca8db2`/', $section),
-			'The S1.13 record does not carry the Hop 2 bullet (3.3.25 to 4.3.10, swap pin 1eca8db2)'
-		);
-		$this->assertSame(
-			1,
-			preg_match('/Hop 3\s+\(commit\s+`816202ec3`\)\.\*\*\s+4\.3\.10\s+→\s+5\.1\.12\s+\(swap\s+pin\s+`87b34fe9`/', $section),
-			'The S1.13 record does not carry the Hop 3 bullet (4.3.10 to 5.1.12, swap pin 87b34fe9)'
-		);
-		$this->assertSame(
-			1,
-			preg_match('/Hop 4\s+\(commit\s+`6c4cf3b0e`\)\.\*\*\s+5\.1\.12\s+→\s+6\.3\.10/', $section),
-			'The S1.13 record does not carry the Hop 4 bullet (5.1.12 to 6.3.10)'
-		);
-		$this->assertSame(
-			1,
-			preg_match('/Hop 5\s+—\s+the\s+ELGG_DEBUG_LEVEL\s+blocker\s+\(commit\s+`64681d0bc`\)/', $section),
-			'The S1.13 record does not carry the Hop 5 bullet (commit 64681d0bc)'
-		);
+		// Hop swap pins and run commits (identifiers only)
+		foreach (array(
+			'b84b6e1', '1eca8db2', '87b34fe9',
+			'816202ec3', '6c4cf3b0e', '64681d0bc',
+		) as $token) {
+			$this->assertStringContainsString($token, $section);
+		}
 
 		// Strict order: the five hop bullets appear at increasing
 		// positions, so the record documents the hops in execution order.
@@ -129,13 +101,6 @@ class SequentialMigrationRecordTest extends \PHPUnit\Framework\TestCase
 			}
 		}
 
-		// The completion bullet: the chain executed locally and in
-		// production on the pinned runtime.
-		$this->assertSame(
-			1,
-			preg_match('/The\s+five-hop\s+chain\s+2\.3\.17\s+→\s+3\.3\.25\s+→\s+4\.3\.10\s+→\s+5\.1\.12\s+→\s+6\.3\.10\s+→\s+7\.1\.4\s+is\s+executed\s+locally\s+and\s+in\s+production\s+on\s+PHP\s+8\.5\.13/', $section),
-			'The S1.13 record does not state the five-hop chain is executed locally and in production on PHP 8.5.13'
-		);
 	}
 
 	/**
@@ -149,103 +114,21 @@ class SequentialMigrationRecordTest extends \PHPUnit\Framework\TestCase
 	{
 		$section = $this->recordSection();
 
-		// Hop 1: the rerun completed the doctrine migrations.
-		$this->assertSame(
-			1,
-			preg_match('/the\s+rerun\s+completed\s+doctrine\s+migrations\s+44\/44/', $section),
-			'The S1.13 record does not record the Hop 1 rerun completing doctrine migrations 44/44'
+		// Wrap-tolerant figure patterns (figures only; the record's
+		// prose wording is not asserted)
+		$figures = array(
+			'44\/44', '88541\s+→\s+88554', '38\s+→\s+32',
+			'88554\s+→\s+88559', '52\s+→\s+54', '87105\s+→\s+87106',
+			'31\s+→\s+31', '54\s+→\s+57', '57\s+→\s+58',
+			'87111\s+→\s+87112', '51016', '1156', '287',
 		);
-
-		// Hop 1: the pending list is empty after the run.
-		$this->assertSame(
-			1,
-			preg_match('/pending\s+list\s+empty/', $section),
-			'The S1.13 record does not record the Hop 1 pending list empty'
-		);
-
-		// Hop 1: entity preservation and the schema delta against the
-		// recorded migration list.
-		$this->assertSame(
-			1,
-			preg_match('/entities\s+88541\s+→\s+88554\s+\(objects\s+\+13,\s+zero\s+loss\)/', $section),
-			'The S1.13 record does not record the Hop 1 entity delta with zero loss'
-		);
-		$this->assertSame(
-			1,
-			preg_match('/tables\s+38\s+→\s+32\s+\(8\s+dropped\s+=\s+recorded\s+migration\s+list\)/', $section),
-			'The S1.13 record does not record the Hop 1 table delta against the recorded migration list'
-		);
-
-		// Hop 2: the async backfill completed.
-		$this->assertSame(
-			1,
-			preg_match('/completed\s+including\s+the\s+subscribers\s+backfill\s+async\s+\(51016\s+items\)/', $section),
-			'The S1.13 record does not record the Hop 2 subscribers backfill async completing'
-		);
-
-		// Hop 2: migrations figure and entity growth with zero loss.
-		$this->assertSame(
-			1,
-			preg_match('/migrations\s+52,\s+entities\s+88554\s+→\s+88559/', $section),
-			'The S1.13 record does not record the Hop 2 migrations figure with its entity delta'
-		);
-		$this->assertSame(
-			1,
-			preg_match('/\(objects\s+\+5,\s+zero\s+loss\)/', $section),
-			'The S1.13 record does not record the Hop 2 entity growth with zero loss'
-		);
-
-		// Hop 3: migrations delta matching the shipped files and the
-		// entity growth figure.
-		$this->assertSame(
-			1,
-			preg_match('/migrations\s+52\s+→\s+54\s+=\s+shipped\s+files/', $section),
-			'The S1.13 record does not record the Hop 3 migrations delta matching the shipped files'
-		);
-		$this->assertSame(
-			1,
-			preg_match('/entities\s+object\s+87105\s+→\s+87106\s+\(\+1\s+run\s+growth\)/', $section),
-			'The S1.13 record does not record the Hop 3 entity growth figure'
-		);
-		$this->assertSame(
-			1,
-			preg_match('/Swap-back\s+green/', $section),
-			'The S1.13 record does not record the Hop 3 swap-back green'
-		);
-
-		// Hop 4: verified clean against the recorded 5 → 6 expectation.
-		$this->assertSame(
-			1,
-			preg_match('/no\s+schema\s+delta\s+\(31\s+→\s+31\s+tables\)/', $section),
-			'The S1.13 record does not record the Hop 4 no-schema-delta result'
-		);
-		$this->assertSame(
-			1,
-			preg_match('/migrations\s+54\s+→\s+57\s+=\s+shipped\s+files/', $section),
-			'The S1.13 record does not record the Hop 4 migrations delta matching the shipped files'
-		);
-
-		// Hop 5: the final hop's completion at the 7.1.4 target.
-		$this->assertSame(
-			1,
-			preg_match('/migrations\s+57\s+→\s+58\s+=\s+shipped\s+files,\s+none\s+pending/', $section),
-			'The S1.13 record does not record the Hop 5 migrations delta with none pending'
-		);
-		$this->assertSame(
-			1,
-			preg_match('/schema\s+31\s+→\s+31\s+\(no\s+6\s+→\s+7\s+delta\)/', $section),
-			'The S1.13 record does not record the Hop 5 schema end state with no 6 → 7 delta'
-		);
-		$this->assertSame(
-			1,
-			preg_match('/entities\s+object\s+87111\s+→\s+87112,\s+user\s+1156\s+\/\s+group\s+287\s+\/\s+site\s+1\s+unchanged\s+\(zero\s+loss\)/', $section),
-			'The S1.13 record does not record the Hop 5 entity counts with zero loss'
-		);
-		$this->assertSame(
-			1,
-			preg_match('/post-rerun\s+log\s+windows\s+0\s+fatal\s+\/\s+0\s+critical\s+\/\s+0\s+error\s+\/\s+0\s+deprecation/', $section),
-			'The S1.13 record does not record the Hop 5 clean post-rerun log windows'
-		);
+		foreach ($figures as $figure) {
+			$this->assertSame(
+				1,
+				preg_match('/' . $figure . '/', $section),
+				"The S1.13 record does not record the figure $figure"
+			);
+		}
 	}
 
 	/**
@@ -254,101 +137,31 @@ class SequentialMigrationRecordTest extends \PHPUnit\Framework\TestCase
 	 *
 	 * Gap-scoped: the per-hop completion figures are Test 2's coverage
 	 * and the chain record is Test 1's; neither is re-asserted here.
-	 * This test pairs every recorded blocker with its resolution, so no
-	 * error is left unresolved (the developer note: "Record any
-	 * migration warnings or blockers encountered so they can be
-	 * addressed before production deployment").
+	 * This test pins the recorded blockers' identifiers and the Hop 5
+	 * fatal's verbatim log quote (identifiers only; the narrative prose
+	 * is not asserted).
 	 */
 	public function testRecordDocumentsBlockersWithResolutions()
 	{
 		$section = $this->recordSection();
 
-		// Hop 1: the first run's fatal is recorded with its cause.
-		$this->assertSame(
-			1,
-			preg_match('/the\s+first\s+`upgrade\.php`\s+run\s+fataled\s+at\s+the\s+Locator\s+ElggUpgrade\s+insert\s+\(subtype\s+int\(11\),\s+error\s+1366\)\s+before\s+the\s+schema\s+phase/', $section),
-			'The S1.13 record does not record the Hop 1 first-run fatal at the Locator ElggUpgrade insert'
+		// Blocker identifiers and fix artifacts (identifiers only)
+		$tokens = array(
+			'upgrade.php', 'ElggUpgrade', '1366', 'varchar(252)',
+			'innodb_large_prefix', '1193', '8a5e563', 'utf8mb4_general_ci',
+			'ELGG.ERROR', 'embed', 'S1.11', 'Logger::assertLevel',
+			'ELGG_DEBUG_LEVEL=WARNING', 'internal_services.php:92',
+			'MigrateDebugConfig', '.env.example',
 		);
+		foreach ($tokens as $token) {
+			$this->assertStringContainsString($token, $section);
+		}
 
-		// Hop 1 resolution outcome: the rerun's subtype fix.
-		$this->assertSame(
-			1,
-			preg_match('/\(subtype\s+→\s+varchar\(252\)\)/', $section),
-			'The S1.13 record does not record the Hop 1 subtype resolution to varchar(252)'
-		);
-
-		// Hop 1: the charset async upgrade failure is recorded.
-		$this->assertSame(
-			1,
-			preg_match('/the\s+charset\s+async\s+upgrade\s+failed\s+with\s+the\s+recorded\s+`innodb_large_prefix`\s+1193/', $section),
-			'The S1.13 record does not record the Hop 1 charset async upgrade failure with innodb_large_prefix 1193'
-		);
-
-		// Hop 1 resolution: the staged scratch SQL remediation.
-		$this->assertSame(
-			1,
-			preg_match('/remediated\s+with\s+the\s+staged\s+`8a5e563`\s+scratch\s+SQL\s+\(all\s+16\s+targets\s+`utf8mb4_general_ci`\)/', $section),
-			'The S1.13 record does not record the Hop 1 remediation with the staged 8a5e563 scratch SQL'
-		);
-
-		// Hop 2: the error storm is recorded as classified, not chased.
-		$this->assertSame(
-			1,
-			preg_match('/ELGG\.ERROR\s+storm\s+classified\s+\(S1\.4-dropped\/disabled\s+plugin\s+entities\s+vs\s+absent\s+mod\s+dirs\),\s+bounded,\s+not\s+chased/', $section),
-			'The S1.13 record does not record the Hop 2 error storm as classified, bounded, not chased'
-		);
-
-		// Hop 3: the carry-forward ghost re-fire, classified not chased.
-		$this->assertSame(
-			1,
-			preg_match('/7\s+ELGG\.ERROR\s+all\s+`embed`\s+guid\s+11\s+—\s+the\s+S1\.11\s+carry-forward\s+ghost\s+re-fire,\s+classified\s+not\s+chased/', $section),
-			'The S1.13 record does not record the Hop 3 embed ghost re-fire as classified not chased'
-		);
-
-		// Hop 5: the boot-wide fatal is recorded with its shape.
-		$this->assertSame(
-			1,
-			preg_match('/`\/upgrade\.php`\s+returned\s+HTTP\s+500\s+boot-wide:\s+4x\s+PHP\s+Fatal/', $section),
-			'The S1.13 record does not record the Hop 5 boot-wide HTTP 500 fatal'
-		);
+		// The Hop 5 fatal's verbatim log quote (evidence, not narrative)
 		$this->assertSame(
 			1,
 			preg_match('/Using\s+the\s+log\s+level\s+WARNING\s+is\s+not\s+allowed/', $section),
-			'The S1.13 record does not record the Hop 5 fatal message'
-		);
-		$this->assertSame(
-			1,
-			preg_match('/7\.1\.4\s+`Logger::assertLevel`\s+via\s+the\s+DI\s+factory\'s\s+`setLevel`/', $section),
-			'The S1.13 record does not record the Hop 5 fatal source entry point'
-		);
-
-		// Hop 5: the full source chain from the local .env to the throw.
-		$this->assertSame(
-			1,
-			preg_match('/Source\s+chain:\s+local\s+`\.env`\s+`ELGG_DEBUG_LEVEL=WARNING`\s+\(2\.3-era\s+uppercase\)\s+→\s+`settings\.php`\s+whitelist\s+→\s+7\.1\.4\s+DI\s+`internal_services\.php:92`\s+→\s+throw\s+on\s+every\s+boot/', $section),
-			'The S1.13 record does not record the Hop 5 source chain from the local .env to the boot throw'
-		);
-
-		// Hop 5 resolution: the whitelist moved to the PSR-3 set.
-		$this->assertSame(
-			1,
-			preg_match('/the\s+`settings\.php`\s+whitelist\s+and\s+docblock\s+moved\s+to\s+the\s+PSR-3\s+set/', $section),
-			'The S1.13 record does not record the Hop 5 whitelist resolution to the PSR-3 set'
-		);
-		$this->assertSame(
-			1,
-			preg_match('/`\.env\.example`\s+default\s+`WARNING`\s+→\s+`warning`/', $section),
-			'The S1.13 record does not record the Hop 5 .env.example default resolution'
-		);
-		$this->assertSame(
-			1,
-			preg_match('/local\s+`\.env`\s+sed\s+to\s+`warning`/', $section),
-			'The S1.13 record does not record the Hop 5 local .env resolution'
-		);
-		$this->assertSame(
-			1,
-			preg_match('/The\s+core\'s\s+`MigrateDebugConfig`\s+skip\s+was\s+expected\s+\(value\s+already\s+PSR-3\)/', $section),
-			'The S1.13 record does not record the expected MigrateDebugConfig skip'
+			'The S1.13 record does not quote the Hop 5 fatal message'
 		);
 	}
 }

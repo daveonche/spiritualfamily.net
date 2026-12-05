@@ -87,28 +87,43 @@ class BaselineFreshCheckoutTest extends \PHPUnit\Framework\TestCase
 	 * committed Compose stack (service set and app image), otherwise a fresh
 	 * checkout cannot be taken to a running baseline by following the doc.
 	 *
-	 * The committed stack is pinned here and the procedure doc is asserted
-	 * against it. compose.yml lives in git at the repo root next to this
-	 * test; any stack change must update both together.
+	 * The committed stack is read from compose.yml — the single source of
+	 * truth — and the procedure doc is asserted against it, so a
+	 * PHP_VERSION bump fails here until the doc is updated and no second
+	 * hard-coded copy of the app image tag can drift (the stale
+	 * 7.4-composer2 literal this test and the doc once carried).
 	 */
 	public function testFreshCheckoutProcedureMatchesCommittedStack()
 	{
 		$doc = $this->procedureDocContents();
 
 		// Committed stack (compose.yml at this pin): services app, dbm,
-		// cron; app image built/tagged sfn/elgg_webserver:7.4-composer2.
-		// The dev-only pma service lives in compose.dev.yml (Story S1.6),
-		// outside the production stack this procedure documents.
+		// cron. The dev-only pma service lives in compose.dev.yml (Story
+		// S1.6), outside the production stack this procedure documents.
 		$committedServices = array('app', 'dbm', 'cron');
-		$committedAppImage = 'sfn/elgg_webserver:7.4-composer2';
+
+		$composeFile = $this->repoDir() . '/compose.yml';
+		$this->assertFileExists($composeFile);
+		$this->assertSame(
+			1,
+			preg_match('/image:\s*"sfn\/elgg_webserver:\$\{PHP_VERSION:-([^\}]+)\}-composer2"/', file_get_contents($composeFile), $m),
+			'compose.yml does not tag the app image from the PHP_VERSION committed default'
+		);
+		$committedAppImage = 'sfn/elgg_webserver:' . $m[1] . '-composer2';
 
 		// The procedure must expect exactly the committed service set...
 		foreach ($committedServices as $service) {
 			$this->assertStringContainsString("`$service`", $doc);
 		}
 
-		// ...and exactly the committed app image, not the upstream one.
+		// ...and exactly the committed app image, not the upstream one —
+		// and no additional (stale) tag literal anywhere in the doc.
 		$this->assertStringContainsString($committedAppImage, $doc);
+		$this->assertSame(
+			1,
+			preg_match_all('/sfn\/elgg_webserver:\d+\.\d+\.\d+-composer2/', $doc),
+			'The procedure doc must name exactly one app image tag — the committed one; an additional literal is a stale tag'
+		);
 		$this->assertStringNotContainsString('coldtrick/elgg_webserver', $doc);
 	}
 

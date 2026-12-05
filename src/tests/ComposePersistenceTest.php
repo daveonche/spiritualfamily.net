@@ -42,13 +42,8 @@ class ComposePersistenceTest extends \PHPUnit\Framework\TestCase
 		$this->assertFileExists($dockerfile);
 		$contents = file_get_contents($dockerfile);
 
-		// The base-image FROM line: the elgg_webserver image that ships
-		// /var/www/{dataroot,cacheroot,assetroot} owned by www-data (33:33)
-		$this->assertSame(
-			1,
-			preg_match('/^FROM coldtrick\/elgg_webserver:\$\{PHP_VERSION\}\s*$/m', $contents),
-			"docker/app/Dockerfile must build FROM the elgg_webserver base image that pre-creates the data mount targets"
-		);
+		// The base-image FROM line is ComposeImageBuildTest's canonical
+		// coverage; the ownership reliance below is this test's own angle
 
 		// The ownership reliance is documented in the Dockerfile so a base
 		// image change doesn't silently drop it

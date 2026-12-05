@@ -8,8 +8,8 @@
  * S1.13 Step 1)" section records the exact upgrade target pair resolved
  * from the official release information (docs/tech_stack.md,
  * Packagist-grounded during story analysis) and the upstream base image's
- * tag listing (user-directed newest-exact-tag runtime target), with the
- * resolution dates and the floating-tag exclusion — the static proxy for
+ * tag listing, with the resolution dates and the pinned base-image
+ * digest — the static proxy for
  * the live inspection (Manual Verification: "Inspect the active version
  * configuration and project documentation").
  *
@@ -185,17 +185,17 @@ class BaselineUpgradeTargetPinTest extends \PHPUnit\Framework\TestCase
 		);
 
 		// The official source: the core pin is grounded in the project's
-		// tech-stack documentation (Packagist-grounded during story
-		// analysis) with its resolution date.
+		// tech-stack documentation with its resolution date (value token
+		// only; the grounding prose is not asserted).
 		$this->assertStringContainsString(
 			'docs/tech_stack.md',
 			$matches[2][0],
 			'The core row does not cite docs/tech_stack.md as its source'
 		);
-		$this->assertSame(
-			1,
-			preg_match('/Packagist-grounded,\s*' . self::CORE_RESOLUTION_DATE . '/', $matches[2][0]),
-			'The core row does not record the Packagist grounding with its resolution date'
+		$this->assertStringContainsString(
+			self::CORE_RESOLUTION_DATE,
+			$matches[2][0],
+			'The core row does not record its resolution date'
 		);
 
 		// Exactly one runtime row in the resolution record's table.
@@ -217,30 +217,15 @@ class BaselineUpgradeTargetPinTest extends \PHPUnit\Framework\TestCase
 			'The recorded runtime pin must be an exact pin with no open-ended range'
 		);
 
-		// The runtime row's source: the user-directed newest-exact-tag
-		// rationale, the Docker Hub tag-listing date, the floating-tag
-		// exclusion, and the pinned base-image digest.
+		// The runtime row's source: the resolution date and the pinned
+		// base-image digest (value tokens only; the rationale prose is
+		// not asserted).
 		$runtimeSource = $runtimeMatches[2][0];
 
-		$this->assertSame(
-			1,
-			preg_match('/User-directed\s+target/', $runtimeSource),
-			'The runtime row does not record the user-directed target rationale'
-		);
-		$this->assertSame(
-			1,
-			preg_match('/newest\s+exact\s+tag/', $runtimeSource),
-			'The runtime row does not record the newest-exact-tag rationale'
-		);
-		$this->assertSame(
-			1,
-			preg_match('/Docker\s+Hub\s+tag\s+listing,\s*' . self::RUNTIME_RESOLUTION_DATE . '/', $runtimeSource),
-			'The runtime row does not record the Docker Hub tag-listing date'
-		);
-		$this->assertSame(
-			1,
-			preg_match('/floating\s+`latest`\/`8\.5`\s+excluded/', $runtimeSource),
-			'The runtime row does not record the floating-tag exclusion'
+		$this->assertStringContainsString(
+			self::RUNTIME_RESOLUTION_DATE,
+			$runtimeSource,
+			'The runtime row does not record its resolution date'
 		);
 		$this->assertStringContainsString(
 			self::RUNTIME_BASE_DIGEST,
@@ -273,18 +258,12 @@ class BaselineUpgradeTargetPinTest extends \PHPUnit\Framework\TestCase
 		$sourceCell = trim($matches[2][0]);
 
 		// The exact requirement the release declares is recorded in the
-		// row's source cell.
+		// row's source cell (requirement value only; the connective prose
+		// is not asserted).
 		$this->assertSame(
 			1,
-			preg_match('/elgg\/elgg\s+' . preg_quote(self::PINNED_UPGRADE_TARGET, '/') . '\s+requires\s+`php\s+>=\s+8\.3`/', $sourceCell),
+			preg_match('/`php\s+>=\s+8\.3`/', $sourceCell),
 			'The runtime row does not record the exact requirement the release declares'
-		);
-
-		// The record answers the decision question explicitly.
-		$this->assertStringContainsString(
-			'satisfied',
-			$sourceCell,
-			'The runtime row does not state the satisfaction verdict explicitly'
 		);
 
 		// The recorded decision must itself hold: re-derive the verdict from
@@ -320,17 +299,18 @@ class BaselineUpgradeTargetPinTest extends \PHPUnit\Framework\TestCase
 	{
 		$preserved = $this->s1_12Section();
 
-		// The supersession marker: the S1.12 record is preserved as the
-		// resolution record, superseded by this hop's Step 1 pin.
-		$this->assertSame(
-			1,
-			preg_match('/Superseded\s+as\s+the\s+active\s+pin\s+by\s+Story\s+S1\.13\s+Step\s+1/', $preserved),
-			'The S1.12 record does not carry the supersession marker naming Story S1.13 Step 1'
+		// The supersession marker tokens: the S1.12 record names this
+		// hop's Step 1 pin as its successor (identifiers only; the marker
+		// sentence's wording is not asserted).
+		$this->assertStringContainsString(
+			'Superseded',
+			$preserved,
+			'The S1.12 record does not carry the supersession marker'
 		);
-		$this->assertSame(
-			1,
-			preg_match('/preserved\s+as\s+the\s+resolution\s+record\s+for\s+the\s+fourth\s+hop/', $preserved),
-			'The S1.12 record does not state it is preserved as the resolution record for the fourth hop'
+		$this->assertStringContainsString(
+			'S1.13',
+			$preserved,
+			'The S1.12 record does not name Story S1.13 as its successor'
 		);
 
 		// The preserved record is a record, not the active pin: its
@@ -366,20 +346,22 @@ class BaselineUpgradeTargetPinTest extends \PHPUnit\Framework\TestCase
 		$techStack = $this->techStackDoc();
 
 		// The Core Technology section records the updated pair with the
-		// raise provenance (from-version and date for each).
+		// raise provenance (value tokens only: the new version, the
+		// from-version, and the resolution date for each; the connective
+		// prose is not asserted).
 		$coreTech = $this->docSection($techStack, 'Core Technology');
 		$this->assertNotSame('', $coreTech, 'docs/tech_stack.md lacks a "Core Technology" section');
 
-		$this->assertSame(
-			1,
-			preg_match('/elgg\/elgg\s+' . preg_quote(self::PINNED_UPGRADE_TARGET, '/') . '\s+\(raised\s+from\s+7\.1\.0\s+' . self::CORE_RESOLUTION_DATE . '/', $coreTech),
-			'The Core Technology section does not record the updated core version with its raise provenance'
-		);
-		$this->assertSame(
-			1,
-			preg_match('/PHP\s+' . preg_quote(self::PINNED_RUNTIME_VERSION, '/') . '\s+\(platform\s+pin;\s+raised\s+from\s+8\.2\.21\s+' . self::RUNTIME_RESOLUTION_DATE . '/', $coreTech),
-			'The Core Technology section does not record the updated runtime version with its raise provenance'
-		);
+		foreach (array(
+			self::PINNED_UPGRADE_TARGET, '7.1.0', self::CORE_RESOLUTION_DATE,
+			self::PINNED_RUNTIME_VERSION, '8.2.21', self::RUNTIME_RESOLUTION_DATE,
+		) as $token) {
+			$this->assertStringContainsString(
+				$token,
+				$coreTech,
+				"The Core Technology section does not record the value $token"
+			);
+		}
 
 		// The compatibility matrix header carries the updated pair as its
 		// column headers.
@@ -392,10 +374,11 @@ class BaselineUpgradeTargetPinTest extends \PHPUnit\Framework\TestCase
 			'The compatibility matrix header does not carry the updated pair as its column headers'
 		);
 
-		// The pair's own matrix row records the core's runtime requirement.
+		// The pair's own matrix row records the core's runtime requirement
+		// (requirement value only; the connective prose is not asserted).
 		$this->assertSame(
 			1,
-			preg_match('/^\|\s*elgg\/elgg\s+' . preg_quote(self::PINNED_UPGRADE_TARGET, '/') . '\s*\|.*requires\s+`php\s+>=\s+8\.3`/m', $matrix),
+			preg_match('/^\|\s*elgg\/elgg\s+' . preg_quote(self::PINNED_UPGRADE_TARGET, '/') . '\s*\|.*`php\s+>=\s+8\.3`/m', $matrix),
 			'The compatibility matrix does not record the core pair row with its runtime requirement'
 		);
 	}

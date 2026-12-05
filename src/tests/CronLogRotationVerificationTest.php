@@ -25,32 +25,26 @@ class CronLogRotationVerificationTest extends \PHPUnit\Framework\TestCase
 		$this->assertFileExists($this->recordFile());
 	}
 
-	public function testRecordPinsRotationScriptAndSchedule()
+	/**
+	 * Machine checkable tokens only: the rotation script, its daily
+	 * schedule, the rotated log path, the retention seed archive, the
+	 * observed archive, and the volume. Mechanism prose (copy-truncate,
+	 * gzip) is not asserted.
+	 */
+	public function testRecordPinsMachineCheckableTokens()
 	{
 		$contents = $this->recordContents();
-		$this->assertStringContainsString('rotate-cron-log.sh', $contents);
-		$this->assertStringContainsString('30 0 * * *', $contents);
-	}
 
-	public function testRecordPinsCopyTruncateMechanism()
-	{
-		$contents = $this->recordContents();
-		$this->assertStringContainsString('copy-truncate', $contents);
-		$this->assertStringContainsString('app-cron.log', $contents);
-		$this->assertStringContainsString('gzip', $contents);
-	}
-
-	public function testRecordPinsRetentionSeed()
-	{
-		$contents = $this->recordContents();
-		$this->assertStringContainsString('20200101-000000', $contents);
-		$this->assertStringContainsString('touch -t', $contents);
-	}
-
-	public function testRecordPinsObservedEvidence()
-	{
-		$contents = $this->recordContents();
-		$this->assertStringContainsString('20261026-030538', $contents);
-		$this->assertStringContainsString('fs-cronlog', $contents);
+		$tokens = array(
+			'rotate-cron-log.sh',
+			'30 0 * * *',
+			'app-cron.log',
+			'20200101-000000',
+			'20261026-030538',
+			'fs-cronlog',
+		);
+		foreach ($tokens as $token) {
+			$this->assertStringContainsString($token, $contents);
+		}
 	}
 }

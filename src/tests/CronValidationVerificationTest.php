@@ -23,30 +23,27 @@ class CronValidationVerificationTest extends \PHPUnit\Framework\TestCase
 		return $contents;
 	}
 
-	public function testRecordDocumentsNoCronHandlerFinding()
+	/**
+	 * Machine checkable tokens only: the core hook names the finding
+	 * covers, the notification API function, the verification tool, the
+	 * signed link URL shape, and the analysis doc path. Prose wording in
+	 * the narrative record is not asserted.
+	 */
+	public function testRecordPinsMachineCheckableTokens()
 	{
 		$contents = $this->recordContents();
-		$this->assertStringContainsString('registers no cron handler', $contents);
-		$this->assertStringContainsString('uservalidationbyemail_disable_new_user', $contents);
-		$this->assertStringContainsString('uservalidationbyemail_check_manual_login', $contents);
-		$this->assertStringContainsString('uservalidationbyemail_request_validation', $contents);
-		$this->assertStringContainsString('notify_user', $contents);
-	}
 
-	public function testRecordDocumentsEndToEndNotificationVerification()
-	{
-		$contents = $this->recordContents();
-		$this->assertStringContainsString('Seed a pending account', $contents);
-		$this->assertStringContainsString('MailHog', $contents);
-		$this->assertStringContainsString('signed validation link', $contents);
-		$this->assertStringContainsString('uservalidationbyemail/confirm?u=', $contents);
-	}
-
-	public function testRecordDocumentsPerUpgradeDuty()
-	{
-		$contents = $this->recordContents();
-		$this->assertStringContainsString('Per-upgrade duty', $contents);
-		$this->assertStringContainsString('cron-driven', $contents);
-		$this->assertStringContainsString('docs/analysis/S1.7-story-steps.md', $contents);
+		$tokens = array(
+			'uservalidationbyemail_disable_new_user',
+			'uservalidationbyemail_check_manual_login',
+			'uservalidationbyemail_request_validation',
+			'notify_user',
+			'MailHog',
+			'uservalidationbyemail/confirm?u=',
+			'docs/analysis/S1.7-story-steps.md',
+		);
+		foreach ($tokens as $token) {
+			$this->assertStringContainsString($token, $contents);
+		}
 	}
 }

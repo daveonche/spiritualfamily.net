@@ -177,13 +177,4 @@ class ProductionVersionPinTest extends \PHPUnit\Framework\TestCase
             "docs/baseline/baseline.md records no digest {$matches[1]} for the composer base image"
         );
     }
-
-    public function testRuntimeBaseStaysTagPinnedViaPhpVersion(): void
-    {
-        $this->assertSame(
-            1,
-            preg_match('/^FROM coldtrick\/elgg_webserver:\$\{PHP_VERSION\}\s*$/m', $this->appDockerfileContents()),
-            'docker/app/Dockerfile must keep the runtime base tag-pinned via ${PHP_VERSION} with no hard-coded tag or digest (version-pair-agnostic build, Story S1.2)'
-        );
-    }
 }

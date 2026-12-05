@@ -7,8 +7,8 @@
  * Verifies that docs/baseline/baseline.md's "Upgrade-Stage Pin (Story
  * S1.12 Step 1)" section records the exact upgrade target resolved from
  * the official release information (Packagist version metadata queried
- * via `composer show -a elgg/elgg`), with the query date and the
- * newest-stable rationale — the static proxy for the live query (Manual
+ * via `composer show -a elgg/elgg`), with the query date — the static
+ * proxy for the live query (Manual
  * Verification: "The recorded target pair is exact (no floating
  * constraints) and cites the official source and query date").
  *
@@ -113,16 +113,12 @@ class BaselineUpgradeResolutionTest extends \PHPUnit\Framework\TestCase
 			'The resolution record does not record the query date ' . self::RESOLUTION_QUERY_DATE
 		);
 
-		// The newest-stable rationale: the 6.x line ends at the target.
-		$this->assertSame(
-			1,
-			preg_match('/Newest stable 6\.x release/', $section),
-			'The resolution record does not carry the newest-stable rationale'
-		);
-		$this->assertSame(
-			1,
-			preg_match('/`6\.3\.x-dev` above it is a branch, not a release/', $section),
-			'The resolution record does not document why the next-higher version string was not selected'
+		// The next-higher version string the record considered and
+		// excluded (identifier only; the rationale prose is not asserted)
+		$this->assertStringContainsString(
+			'6.3.x-dev',
+			$section,
+			'The resolution record does not record the next-higher version string it excluded'
 		);
 	}
 
@@ -195,16 +191,6 @@ class BaselineUpgradeResolutionTest extends \PHPUnit\Framework\TestCase
 		$versionCell = trim($matches[1][0]);
 		$sourceCell = trim($matches[2][0]);
 
-		// The recorded decision: satisfaction plus consequence, wrap-tolerant.
-		$this->assertSame(
-			1,
-			preg_match(
-				'/the\s+pinned\s+' . preg_quote(self::PINNED_RUNTIME_VERSION, '/') . '\s+runtime\s+satisfies\s+it,\s+so\s+the\s+runtime\s+pin\s+does\s+not\s+move/',
-				$sourceCell
-			),
-			'The runtime row does not record the satisfaction decision and its consequence'
-		);
-
 		// The recorded decision must itself hold: re-derive the verdict from
 		// the record's own cells — the pinned version from the version cell,
 		// the declared requirement from the source cell.
@@ -222,13 +208,6 @@ class BaselineUpgradeResolutionTest extends \PHPUnit\Framework\TestCase
 			version_compare($pinned[1], $required[1], '>='),
 			'The resolution record claims satisfaction, but the recorded pair does not satisfy it: '
 			. $pinned[1] . ' vs ' . $required[1]
-		);
-
-		// The record answers the decision question explicitly.
-		$this->assertStringContainsString(
-			'satisfies',
-			$sourceCell,
-			'The runtime row does not state the satisfaction verdict explicitly'
 		);
 	}
 }

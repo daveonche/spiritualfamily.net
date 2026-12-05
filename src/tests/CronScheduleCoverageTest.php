@@ -16,10 +16,10 @@ class CronScheduleCoverageTest extends \PHPUnit\Framework\TestCase
 	 * period => cron-schedule map in the $default_intervals property of
 	 * the core's scheduler class (engine/classes/Elgg/Cron.php) — the
 	 * class that drives scheduled execution and serves /cron/<interval>.
-	 * Confirmed unchanged from Elgg 3.3.25 through 4.3.10 (Story S1.10
-	 * Step 7 re-derivation). The map is parsed because it carries each
-	 * period's defined frequency; when a later core version moves or
-	 * reshapes it, re-point this parser at the new definition.
+	 * The map is parsed live from the vendored core on every run, so the
+	 * current pin is always the derivation source; when a later core
+	 * version moves or reshapes it, re-point this parser at the new
+	 * definition.
 	 */
 
 	private function repoDir()

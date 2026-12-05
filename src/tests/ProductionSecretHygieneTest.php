@@ -174,6 +174,22 @@ class ProductionSecretHygieneTest extends \PHPUnit\Framework\TestCase
                 "{$variable} must keep its changeme placeholder in the committed template (found '{$pairs[$variable]}')"
             );
         }
+
+        // The four database credentials carry exactly the changeme
+        // placeholder, with no suffixed variants (consolidated from
+        // ComposeEnvInjectionTest's credential check)
+        foreach (array(
+            'MYSQL_ROOT_PASSWORD',
+            'MYSQL_DATABASE',
+            'MYSQL_USER',
+            'MYSQL_PASSWORD',
+        ) as $variable) {
+            $this->assertSame(
+                'changeme',
+                $pairs[$variable],
+                "{$variable} must be exactly the changeme placeholder in the committed template"
+            );
+        }
     }
 
     public function testTemplateCarriesNoRealSecretValues()

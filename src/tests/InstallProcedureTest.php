@@ -132,13 +132,33 @@ class InstallProcedureTest extends \PHPUnit\Framework\TestCase
 	/**
 	 * Developer note: "Confirm the pinned Elgg 2.3 + PHP pair ... before
 	 * installing" — the script must verify the vendored core matches the
-	 * pinned version recorded in the baseline documentation.
+	 * pinned version recorded in the baseline documentation. The expected
+	 * version is read from BaselineVersionTest::PINNED_CORE_VERSION, the
+	 * single pinned value, so a pin bump fails here until the script's
+	 * constant is updated (no second hard-coded copy to drift).
 	 */
 	public function testPreflightScriptVerifiesPinnedCoreVersion()
 	{
+		if (!class_exists('BaselineVersionTest')) {
+			require_once __DIR__ . '/BaselineVersionTest.php';
+		}
 		$script = $this->scriptContents();
 
-		$this->assertStringContainsString("PINNED_ELGG_VERSION='3.3.25'", $script);
+		$this->assertStringContainsString(
+			"PINNED_ELGG_VERSION='" . BaselineVersionTest::PINNED_CORE_VERSION . "'",
+			$script
+		);
+
+		// Elgg 4+ removed the version.php the 2.3/3.x cores carried at the
+		// package root; the composer.json "version" field is the codebase's
+		// version record (BaselineVersionTest). The script must read that
+		// record: a version.php check cannot pass on the current core.
+		$this->assertStringContainsString('vendor/elgg/elgg/composer.json', $script);
+		$this->assertSame(
+			0,
+			preg_match('/elgg\/elgg\/version\.php/', $script),
+			'the script must not read vendor/elgg/elgg/version.php — Elgg 4+ cores do not ship it'
+		);
 	}
 
 	/**

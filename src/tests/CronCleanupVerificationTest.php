@@ -24,33 +24,29 @@ class CronCleanupVerificationTest extends \PHPUnit\Framework\TestCase
 		$this->assertFileExists($this->recordFile());
 	}
 
-	public function testRecordPinsPluginAndInterval()
+	/**
+	 * Machine checkable tokens only: the plugin ID, its interval, the
+	 * trigger endpoint and MAC parameter, the seed marker, and the
+	 * evidence keys. Prose wording in the narrative record is not
+	 * asserted (wording assertions on human only narrative docs break
+	 * on any rewording without guarding behavior).
+	 */
+	public function testRecordPinsMachineCheckableTokens()
 	{
 		$contents = $this->recordContents();
-		$this->assertStringContainsString('garbagecollector', $contents);
-		$this->assertStringContainsString('`period` setting', $contents);
-		$this->assertStringContainsString('monthly', $contents);
-	}
 
-	public function testRecordPinsTriggerEndpoint()
-	{
-		$contents = $this->recordContents();
-		$this->assertStringContainsString('/cron/', $contents);
-		$this->assertStringContainsString('__elgg_mac', $contents);
-	}
-
-	public function testRecordPinsSeedMarker()
-	{
-		$contents = $this->recordContents();
-		$this->assertStringContainsString('s1.7-orphan-seed', $contents);
-		$this->assertStringContainsString('metastrings', $contents);
-	}
-
-	public function testRecordPinsEvidenceKeys()
-	{
-		$contents = $this->recordContents();
-		$this->assertStringContainsString('cron_latest:', $contents);
-		$this->assertStringContainsString('garbagecollector:gc:metastrings', $contents);
-		$this->assertStringContainsString('garbagecollector:done', $contents);
+		$tokens = array(
+			'garbagecollector',
+			'monthly',
+			'/cron/',
+			'__elgg_mac',
+			's1.7-orphan-seed',
+			'cron_latest:',
+			'garbagecollector:gc:metastrings',
+			'garbagecollector:done',
+		);
+		foreach ($tokens as $token) {
+			$this->assertStringContainsString($token, $contents);
+		}
 	}
 }

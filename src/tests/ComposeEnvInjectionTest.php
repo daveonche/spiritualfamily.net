@@ -285,8 +285,9 @@ class ComposeEnvInjectionTest extends \PHPUnit\Framework\TestCase
 	 * private key) in the project-authored, container-reachable files
 	 * must carry a safe value — getenv(...), ${VAR} interpolation,
 	 * {{PLACEHOLDER}} tokens, <angle-bracket> placeholders, the changeme
-	 * placeholder convention, an empty value, or a numeric literal —
-	 * never a real secret literal.
+	 * placeholder convention, an empty value — never a real secret
+	 * literal. A numeric literal is not a safe value: a committed
+	 * api_key=123456 would otherwise pass the scanner.
 	 *
 	 * Scope: src/elgg-config/settings.php, compose.yml, .env.example,
 	 * crontab, docker/app/Dockerfile. The vendored Elgg core
@@ -312,8 +313,9 @@ class ComposeEnvInjectionTest extends \PHPUnit\Framework\TestCase
 		$linePattern = '/(?i)^(.*?(?:password|passwd|pwd|pass|secret|api[_-]?key|apikey|private[_-]?key)\w*\s*[:=])(.*)$/';
 
 		// Safe values: changeme*, getenv(...), ${VAR}, {{PLACEHOLDER}},
-		// <placeholder>, empty/quoted-empty, numeric
-		$safeValuePattern = '/(?i)(changeme|getenv\s*\(|^\$\{|^\{\{|^<|^\d+[\s;]*$|^["\']{0,2}\s*;?\s*$)/';
+		// <placeholder>, empty/quoted-empty — numeric literals are not
+		// safe (a committed api_key=123456 must fail the scanner)
+		$safeValuePattern = '/(?i)(changeme|getenv\s*\(|^\$\{|^\{\{|^<|^["\']{0,2}\s*;?\s*$)/';
 
 		foreach ($files as $label => $path) {
 			$this->assertFileExists($path, "committed file $label is missing");
@@ -338,13 +340,11 @@ class ComposeEnvInjectionTest extends \PHPUnit\Framework\TestCase
 	 * Must Support: "A documented template listing every required variable
 	 * without real secret values"
 	 *
-	 * .env.example must exist, document the copy procedure, and carry only
-	 * placeholder or documented non-secret default values — never real
-	 * secrets. The four credential variables must be exactly "changeme".
-	 * Developer Note "Real secrets never enter the repository": .gitignore
-	 * must ignore .env while keeping the template itself committed (the
-	 * repo-root .gitignore is mounted read-only into the app container
-	 * alongside the other test-verification mounts).
+	 * .env.example must exist, document the copy procedure, and carry its
+	 * documented non-secret defaults in KEY=VALUE shape with no duplicate
+	 * definitions. Credential and .gitignore hygiene (changeme
+	 * placeholders, .env ignored, template kept) is
+	 * ProductionSecretHygieneTest's coverage and is not duplicated here.
 	 */
 	public function testEnvTemplateExistsWithPlaceholderValuesOnly()
 	{
@@ -389,16 +389,10 @@ class ComposeEnvInjectionTest extends \PHPUnit\Framework\TestCase
 			'ELGG_WWWROOT' => '',
 		);
 
-		// Credential variables must be exactly the changeme placeholder
-		$credentialVars = array(
-			'MYSQL_ROOT_PASSWORD',
-			'MYSQL_DATABASE',
-			'MYSQL_USER',
-			'MYSQL_PASSWORD',
-		);
-
-		// Every active (non-comment) line must be KEY=VALUE with a safe
-		// value: a changeme* placeholder or an exact documented default
+		// Every active (non-comment) line must be KEY=VALUE; the
+		// documented non-secret defaults must match exactly. Credential
+		// and placeholder hygiene is ProductionSecretHygieneTest's
+		// coverage and is not duplicated here.
 		$activeLines = preg_grep('/^[A-Z][A-Z0-9_]*=/', preg_split('/\r?\n/', $contents));
 		$this->assertNotEmpty($activeLines, '.env.example must define variables');
 
@@ -420,53 +414,17 @@ class ComposeEnvInjectionTest extends \PHPUnit\Framework\TestCase
 			);
 			$seenKeys[$key] = true;
 
-			if (in_array($key, $credentialVars, true)) {
-				// Real secrets never enter the repository: credentials are
-				// exactly the changeme placeholder
-				$this->assertSame(
-					'changeme',
-					$value,
-					".env.example credential $key must be exactly the changeme placeholder"
-				);
-			} elseif (isset($documentedDefaults[$key])) {
+			if (isset($documentedDefaults[$key])) {
 				$this->assertSame(
 					$documentedDefaults[$key],
 					$value,
 					".env.example default for $key does not match the documented value"
 				);
-			} else {
-				$this->assertSame(
-					1,
-					preg_match('/^changeme/', $value),
-					".env.example value for $key is neither changeme* nor a documented default: $value"
-				);
 			}
 		}
 
-		// All four credential variables are present in the template
-		foreach ($credentialVars as $var) {
-			$this->assertArrayHasKey(
-				$var,
-				$seenKeys,
-				".env.example must define the credential variable $var"
-			);
-		}
-
-		// Developer Note "Real secrets never enter the repository":
-		// .gitignore ignores .env and keeps the template committed
-		$gitignoreFile = $this->repoDir() . '/.gitignore';
-		$this->assertFileExists($gitignoreFile);
-		$gitignore = file_get_contents($gitignoreFile);
-		$this->assertSame(
-			1,
-			preg_match('/^\.env\s*$/m', $gitignore),
-			'.gitignore must ignore .env'
-		);
-		$this->assertSame(
-			1,
-			preg_match('/^!\.env\.example\s*$/m', $gitignore),
-			'.gitignore must keep .env.example committed (!.env.example)'
-		);
+		// Credential-variable presence and .gitignore hygiene are
+		// ProductionSecretHygieneTest's coverage
 	}
 
 	/**

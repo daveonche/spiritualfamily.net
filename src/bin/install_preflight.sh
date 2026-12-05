@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Pre-flight checks for installing Elgg 3.3.25 inside the Compose app
-# container (Story S1.3 Step 3).
+# Pre-flight checks for installing the pinned Elgg core inside the
+# Compose app container (Story S1.3 Step 3).
 #
 # The web installer documented in docs/baseline/fresh_checkout.md remains
 # the install procedure (moving to the Elgg 3 elgg-cli installer is
@@ -29,8 +29,10 @@ readonly REQUIRED_ENV_VARS=(
   WWW_CACHE
 )
 
-# Pinned Elgg core version (docs/baseline/baseline.md)
-readonly PINNED_ELGG_VERSION='3.3.25'
+# Pinned Elgg core version (docs/baseline/baseline.md; the guard test
+# InstallProcedureTest reads the pin from
+# BaselineVersionTest::PINNED_CORE_VERSION, so the two cannot drift)
+readonly PINNED_ELGG_VERSION='7.1.4'
 
 # Web root inside the app container (the ./src mount target)
 readonly WWW_ROOT_DIR="${WWW_ROOT:-/var/www/html}"
@@ -55,7 +57,7 @@ usage() {
   cat <<'EOF'
 Usage: install_preflight.sh [--debug]
 
-Verifies the app container is ready for the Elgg 3 web installer:
+Verifies the app container is ready for the Elgg web installer:
 required environment variables, database reachability and freshness,
 data/cache directory writability, and the pinned Elgg core version.
 
@@ -173,27 +175,37 @@ check_writable_dir() {
   fi
 }
 
-# Verify the vendored Elgg core matches the pinned version.
+# Verify the vendored Elgg core matches the pinned version. Elgg 4+
+# removed the version.php the 2.3/3.x cores carried at the package root;
+# the composer.json "version" field is the codebase's version record
+# (the same record BaselineVersionTest reads).
 # Globals: PINNED_ELGG_VERSION, WWW_ROOT_DIR (read)
 # Outputs: Error message to STDERR on failure
 # Returns: Non-zero on version mismatch
 check_pinned_core() {
-  local version_file="${WWW_ROOT_DIR}/vendor/elgg/elgg/version.php"
-  if [[ ! -f "${version_file}" ]]; then
-    log_error "Elgg core version file not found: ${version_file}"
+  local composer_file="${WWW_ROOT_DIR}/vendor/elgg/elgg/composer.json"
+  if [[ ! -f "${composer_file}" ]]; then
+    log_error "Elgg core composer.json not found: ${composer_file}"
     return 1
   fi
-  local release_line release
-  if ! release_line=$(grep -F '$release' "${version_file}" | head -n 1); then
-    log_error "No \$release line found in ${version_file}"
+  local release
+  if ! release=$(php -r '
+        $composer = json_decode(file_get_contents($argv[1]), true);
+        $version = is_array($composer) ? ($composer["version"] ?? null) : null;
+        if (!is_string($version) || $version === "") {
+          fwrite(STDERR, "composer.json carries no version field\n");
+          exit(1);
+        }
+        echo $version;
+      ' "${composer_file}"); then
+    log_error "Could not read the Elgg core version from ${composer_file}"
     return 1
   fi
-  release=$(printf '%s' "${release_line}" | sed "s/.*'\([^']*\)'.*/\1/")
   if [[ "${release}" != "${PINNED_ELGG_VERSION}" ]]; then
     log_error \
       "Elgg core version mismatch: expected" \
       "${PINNED_ELGG_VERSION}, found '${release:-none}'" \
-      "in ${version_file}"
+      "in ${composer_file}"
     return 1
   fi
 }
@@ -240,7 +252,7 @@ main() {
 
   cat <<'EOF'
 All pre-flight checks passed.
-Continue with the Elgg 3 web installer steps in
+Continue with the Elgg web installer steps in
 docs/baseline/fresh_checkout.md (Step 6).
 EOF
 }

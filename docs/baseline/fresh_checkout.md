@@ -1,8 +1,8 @@
 # Fresh-Checkout Baseline Procedure
 
-Take any clean checkout of this repository to a running, logged-in Elgg 2.3.17
+Take any clean checkout of this repository to a running, logged-in Elgg 7.1.4
 baseline using the committed Compose stack. Version pins live in
-`docs/baseline/baseline.md` (Elgg 2.3.17 / PHP 7.4.27). This procedure is the
+`docs/baseline/baseline.md` (Elgg 7.1.4 / PHP 8.5.13). This procedure is the
 deliverable of Story S1.1 Step 5; execute it verbatim when verifying.
 
 Notes:
@@ -85,7 +85,7 @@ docker compose up -d
 docker compose ps
 ```
 
-Expected: `app` (`sfn/elgg_webserver:7.4-composer2`), `dbm` (`mariadb:10.11.18`),
+Expected: `app` (`sfn/elgg_webserver:8.5.13-composer2`), `dbm` (`mariadb:10.11.18`),
 and `cron` all `Up` — the dev-only `pma` service lives in `compose.dev.yml`
 and is not part of this stack. The first start builds the app image locally
 from `docker/app/Dockerfile` and initializes the empty `fs-dbmdata` volume;
@@ -97,9 +97,9 @@ wait for the database to settle before the install step.
 docker compose exec app php -v
 ```
 
-Expected: PHP 7.4.27 (pinned pair: Elgg 2.3.17 / PHP 7.4.27). Optional
-cross-check: `$release` in the container's
-`/var/www/html/vendor/elgg/elgg/version.php` reads `2.3.17`.
+Expected: PHP 8.5.13 (pinned pair: Elgg 7.1.4 / PHP 8.5.13). Optional
+cross-check: the `version` field in the container's
+`/var/www/html/vendor/elgg/elgg/composer.json` reads `7.1.4`.
 
 ### 5. Verify the baked dependency install
 
@@ -127,11 +127,11 @@ docker compose exec app /var/www/html/bin/install_preflight.sh
 
 Expected: every check passes — required environment variables, database
 reachability and freshness (no Elgg tables yet), data and cache directory
-writability, and the pinned Elgg 2.3.17 core — and the script points back to
+writability, and the pinned Elgg 7.1.4 core — and the script points back to
 this step. It exits non-zero on the first failed check; fix the reported
 issue and re-run before continuing.
 
-Then browse the site URL (default `http://v2.sfnapp.local:3000/`); the Elgg 2.3
+Then browse the site URL (default `http://v2.sfnapp.local:3000/`); the Elgg
 installer launches:
 
 1. Requirements check: all green.
@@ -177,9 +177,9 @@ Add `-v` to also remove this verification run's volumes.
 
 ## Manual Steps Not Yet Automated
 
-- The Elgg 2.3 web installer itself — Elgg 2.3 has no CLI installer
-  (`elgg-cli` arrives with Elgg 3), so the browser steps above remain manual;
-  the committed `src/bin/install_preflight.sh` automates the pre-flight
-  portion
+- The web installer itself — the committed procedure uses no CLI installer
+  (`elgg-cli` exists in the current core but is not the adopted install
+  path), so the browser steps above remain manual; the committed
+  `src/bin/install_preflight.sh` automates the pre-flight portion
 - The OS hosts entry for `v2.sfnapp.local`
 - Admin account creation and local credential recording
