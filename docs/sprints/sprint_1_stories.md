@@ -340,6 +340,8 @@ Definition of Done:
 Story S1.13: Upgrade Step — Elgg 6 → Elgg 7.1.4
 As a developer, I want the final sequential upgrade executed and deployed so the platform reaches the pinned Elgg 7.1.4 target on PHP 8.5.13 with production in sync.
 
+- Status: Completed 2026-12-06
+
 Acceptance Criteria:
 
 - elgg/elgg 7.1.4 pinned with PHP 8.5.13 (per `docs/tech_stack.md`; newest exact tag shipped by the upstream base image)
