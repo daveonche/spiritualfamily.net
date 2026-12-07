@@ -156,14 +156,18 @@ this check must show the full schema — table count equal to the dump's
 Native `mariadb-dump` output contains no `CREATE DATABASE`/`USE` redirect
 lines, but the phpMyAdmin-exported production dump does (baseline finding):
 strip them unconditionally so the procedure is safe for either dump source,
-then import:
+then import. The import is timed: its duration is a verification-record
+figure (per `AGENTS.md`, Duration Capture — the runner may be dash, so bash
+wraps the pipeline; nested `sh -c '…'` quotes need the `'\''` escape; the
+`DBM="$DBM"` prefix re-exports the container name into the wrapper's
+environment).
 
 ```bash
 docker exec "$DBM" sh -c 'mariadb -u root -p"$MYSQL_ROOT_PASSWORD" -e "CREATE DATABASE backup_verify"'
 ```
 
 ```bash
-gunzip -c "$(ls -t ~/sfn-backups/sfn-elgg-*.sql.gz | head -n 1)" | grep -vE '^(CREATE DATABASE|USE )' | docker exec -i "$DBM" sh -c 'mariadb -u root -p"$MYSQL_ROOT_PASSWORD" backup_verify'
+DBM="$DBM" bash -o pipefail -c 'time gunzip -c "$(ls -t ~/sfn-backups/sfn-elgg-*.sql.gz | head -n 1)" | grep -vE '\''^(CREATE DATABASE|USE )'\'' | docker exec -i "$DBM" sh -c '\''mariadb -u root -p"$MYSQL_ROOT_PASSWORD" backup_verify'\'''
 ```
 
 Confirm the scratch database holds the full schema — the table count must

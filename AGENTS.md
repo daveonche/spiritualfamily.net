@@ -8,7 +8,7 @@ Operational conventions for Orcha (Orchestration Agent) working in this reposito
 .
 ├── .github/workflows/   CI pipeline (composer validate, lock install, PHP lint, image build)
 ├── docker/
-│   ├── app/             App webserver image (PHP + Composer 2; bakes src/ and php/ ini overrides)
+│   ├── app/             App webserver image (PHP + Composer 2; php/ ini overrides)
 │   └── cron/            Cron image (BusyBox crond; bakes committed crontab)
 ├── docs/
 │   ├── analysis/        Story steps reports (S<X.Y>-story-steps.md)
@@ -25,7 +25,7 @@ Operational conventions for Orcha (Orchestration Agent) working in this reposito
     ├── bin/             Operational shell scripts (e.g., install_preflight.sh)
     ├── elgg-config/     Elgg configuration (settings.php)
     ├── mod/             Elgg plugin directory
-    ├── tests/           Guard test suite (PHPUnit; run via composer test)
+    ├── tests/           Guard test suite (PHPUnit)
     └── vendor/          Composer dependencies, including vendored Elgg core
 ```
 
@@ -66,21 +66,13 @@ Plain `docker compose ...` runs the production-shaped stack (bakes `src/` only, 
 
 Any command whose duration is part of the verification record (database dumps and imports, image builds, long test runs) embeds a duration counter in the same run — never estimated or reconstructed afterwards.
 
-The command runner uses `/bin/sh` (dash), where bash's `time` builtin fails with `time: not found`. Always wrap timed commands in `bash -o pipefail -c`, and group `{ time ...; }` inside braces when redirecting `2>&1` to `.log/` so timing is captured:
+The command runner uses `/bin/sh` (dash), where bash's `time` builtin fails with `time: not found`. Always wrap timed commands in `bash -o pipefail -c`; when redirecting `2>&1` to `.log/`, group the timing so it is captured: `bash -o pipefail -c '{ time <long-running command>; } > .log/<name>.log 2>&1'`.
 
-```bash
-bash -o pipefail -c '{ time docker compose -f compose.yml -f compose.dev.yml exec -T app composer test -- --stop-on-failure; } > .log/guard-suite.log 2>&1'
-```
-
-For unredirected stdout pipes (such as DB imports), `time` writes to stderr and stays visible:
-
-```bash
-bash -o pipefail -c 'time gunzip -c tmp/sfn-backups/sdb-74_hosting_stackcp_net-20261114.sql.gz | docker compose -f compose.yml -f compose.dev.yml exec -T dbm sh -c '\''mariadb -u root -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"'\'''
-```
+For unredirected stdout pipes (such as DB imports), `time` writes to stderr and stays visible: `bash -o pipefail -c 'time <pipeline>'`. The worked DB-import instance, including the `'\''` nested-quote escape, is in `docs/deployment/deploy_runbook.md` (Step 2 import).
 
 ## Empty Bind Mounts Recovery (Docker Desktop / WSL)
 
-If tests fail with `Command "test" is not defined.` or `/var/www/html` is empty inside `app` (which also leaves `/tmp/app-cron` empty in `cron`, so scheduled jobs silently no-op until the container is recreated):
+If tests fail with `Command "test" is not defined.` or `/var/www/html` is empty inside `app` (this also empties `/tmp/app-cron` in `cron`, so scheduled jobs silently no-op until container recreation):
 
 1. **Verify host-daemon visibility:**
 
