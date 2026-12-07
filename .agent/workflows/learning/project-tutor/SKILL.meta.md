@@ -2,9 +2,8 @@
 
 ## AI Assistant Compatibility
 
-- Tested With:
-  - Aider
-  - GLM 5.3 Flash (August 27, 2026 release)
+- Tested With: Aider
+- LLM: Gemini 4 Neon
 - Potential Compatible Assistants:
   - Other Claude models
   - GitHub Copilot (with modifications)
@@ -46,22 +45,27 @@
   verification, context verification, high-level overview, component deep
   dives, improvement analysis with learning path, then revisit-or-end check.
 
-## Gotchas / Sync Notes
+## Best Practices
 
-- The high-level overview is based only on files added to the chat, not the
-  entire repository.
-- If a directory cannot be added, ask for its individual files instead.
-- The workflow waits for explicit user input at each stop point.
-- Keep the step-by-step workflow and stage details authoritative in
-  SKILL.md. Do not duplicate them here.
-- The sentinel line `<!-- sentinel: learning/project-tutor -->` must remain
-  the final content line of SKILL.md; the orchestrator quotes it to detect
-  truncated loads.
+- Map large repositories with one bounded listing before loading files.
+- Load one component batch at a time and drop finished files before loading the next batch.
+- Keep explanations and optimization ideas grounded in loaded files only.
+
+## Potential Challenges
+
+- Reference drift between `SKILL.md` and `references/` (`gotchas.md`, `templates.md`, `rules.md`).
+- Context inflation when users ask to explain an entire repository at once.
+
+## Recommended Mitigation Strategies
+
+- Review `references/` whenever `SKILL.md` changes and keep templates authoritative in `references/templates.md`.
+- Enforce the map, sample, and drop loop so token usage stays flat across components.
+- Keep `<!-- sentinel: learning/project-tutor -->` as the final content line of `SKILL.md`.
 
 ## Version
 
-- Current Version: 1.0.1
-- Last Updated: 2026-12-05
+- Current Version: 1.1.0
+- Last Updated: 2026-12-06
 - Stability: Experimental
 
 ## Purpose

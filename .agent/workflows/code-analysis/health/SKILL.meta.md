@@ -44,8 +44,8 @@ Medium. A staged, interactive review with a manual per-file check.
 
 ## Version
 
-- Current Version: 1.1.6
-- Last Updated: 2026-12-05
+- Current Version: 1.1.7
+- Last Updated: 2026-12-06
 - Stability: Experimental
 
 ## Description

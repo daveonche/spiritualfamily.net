@@ -4,7 +4,7 @@
 
 - Tested With:
   - Aider
-  - LLM: GLM 5.3 Flash
+  - LLM: Gemini 4 Neon
 - Potential Compatible Assistants:
   - Other Claude models
   - GitHub Copilot (with modifications)
@@ -43,7 +43,7 @@
 ## Command Behavior
 
 - `$workflows-project-scaffolding-chain`: Starts or resumes the chain — fresh/resume check, presentation of the phase command table, phase selection, on-demand loading of the selected phase's SKILL.md, then a [STOP] waiting for the user to run a phase command.
-- Phase commands (`$planning-vision-statement`, `$requirements-initial-project`, `$requirements-revised-project`, `$architecture-tech-stack`, `#generate-framework-docs` / `#update-framework-docs`, `$architecture-design`, `$documentation-plantUML-diagram`, `$architecture-frontend-design`, `$architecture-mobile-app-design`, `$planning-scaffolding-sprint-story`, `$planning-story-analysis S<X.Y>`, `$code-implementation S<X.Y> [step-number]`, `$code-review [path]`, `$testing-unit-test S<X.Y> [step-number]`, `$testing-component-test S<X.Y>`, `$testing-integration-test S<X.Y>`, `$testing-e2e-test`, `$code-pentest`, `$code-dependency-management`, `#analyze-health`, `$monitoring-observability`, `$deployment-release`, `$documentation-project-README`, `$incident-response`, `$learning-project-tutor`): activate the corresponding phase. The authoritative command table lives in SKILL.md.
+- Phase commands (`$planning-proposal-pricing`, `$planning-vision-statement`, `$requirements-initial-project`, `$requirements-revised-project`, `$architecture-tech-stack`, `#generate-framework-docs` / `#update-framework-docs`, `$architecture-design`, `#generate-plantuml-diagram`, `$architecture-frontend-design`, `$architecture-mobile-app-design`, `$planning-scaffolding-sprint-story`, `$planning-story-analysis S<X.Y>`, `$code-implementation S<X.Y> [step-number]`, `$code-review [path]`, `$testing-unit-test S<X.Y> [step-number]`, `$testing-component-test S<X.Y>`, `$testing-integration-test S<X.Y>`, `$testing-e2e-test`, `$code-pentest`, `$code-dependency-management`, `#analyze-health`, `$monitoring-observability`, `$deployment-release`, `$documentation-project-README`, `$incident-response`, `$learning-project-tutor`): activate the corresponding phase. The authoritative command table lives in SKILL.md.
 
 ## Gotchas / Sync Notes
 
@@ -52,7 +52,8 @@
 - `$architecture-mobile-app-design` (Phase 4C) is conditional: run it only when the tech stack includes a mobile app client consuming the API backend; independent of Phase 4B.
 - `$code-review` (Phase 7A.1) is conditional: activate it only for steps touching a sensitive area or on user request.
 - `$code-pentest` (Phase 8) is conditional: activate it only at sprint close, with a deployed staging target and written authorization.
-- The conditional phases 2A, 3A, 4D, and 9 through 14 run only when their trigger fires; `$incident-response` (Phase 13) is event driven and can fire at any point.
+- `$planning-proposal-pricing` (Phase 0) is conditional: run it before Phase 1 when commercial pricing, proposal, demo, onboarding, or maintenance artifacts are needed; skip it for internal projects.
+- The conditional phases 0, 2A, 3A, 4D, and 9 through 14 run only when their trigger fires; `$incident-response` (Phase 13) is event driven and can fire at any point.
 - Load phase prompts on demand via their phase commands to avoid context overload.
 - Scope stays within initial scaffolding; later features are out of chain scope.
 - The phase sequence, Input/Output Chain, Chain Dependencies, and verification points are authoritative in SKILL.md. Do not duplicate them here.
@@ -60,8 +61,8 @@
 
 ## Version
 
-- Current Version: 1.10.0
-- Last Updated: 2026-12-05
+- Current Version: 1.11.2
+- Last Updated: 2026-12-06
 - Stability: Experimental
 
 ## Purpose

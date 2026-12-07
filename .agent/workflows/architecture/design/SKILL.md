@@ -25,9 +25,9 @@ Load `references/gotchas.md` before starting `[STEP 1]`.
 
 ### [STEP 1] Context Verification
 
-Ask the user: "Are the requirements and tech-stack files currently loaded in your context? If yes, name them. (Y/N)" — do not assess context contents yourself (Critical Rule 3). Expected locations: `docs/requirements.md` or `docs/requirements/core_requirements.md`, and `docs/tech_stack.md`. Also confirm the application type (UI, CLI, service, library, or hybrid).
+Read the copies already in context and verify each required file with a verbatim quote of a distinctive line (heading, sentinel, or unique phrase) from it — never ask the user to name or confirm loaded files (Critical Rule 3). Expected locations: `docs/requirements.md` or `docs/requirements/core_requirements.md`, and `docs/tech_stack.md`. Also confirm the application type (UI, CLI, service, library, or hybrid).
 
-Present the Context Verification Template from `references/templates.md`. Fill `✓`/`✗` only from files the user named or that were added this session — never from transcript recall (Critical Rule 3). If either file is missing or unclear, ask the user to provide the path.
+Present the Context Verification Template from `references/templates.md`. Fill `✓`/`✗` only from the quote scan above — never from transcript recall (Critical Rule 3). If either file is missing or unclear, first emit a bounded listing of its expected directory (for example `git --no-pager ls-files docs/`) to locate the actual path, then ask the user to add it with `/read-only`.
 
 Inspect before asking (gstack plan-tune, spec): when the repository already holds code or docs, read them and cite what you found before asking the user anything. Never ask a question the repository or a command can answer; only product and preference calls reach the user.
 
@@ -130,4 +130,3 @@ When `#architecture-status` is seen, respond using the Status Template from `ref
 See `references/rules.md` for the full list of consolidated rules.
 
 <!-- sentinel: architecture/design -->
-

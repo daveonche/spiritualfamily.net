@@ -4,6 +4,7 @@
 
 - Tested With:
   - Aider
+  - LLM: Gemini 4 Neon
 - Potential Compatible Assistants:
   - Other Claude models
   - GitHub Copilot (with modifications)
@@ -41,6 +42,24 @@
 - Diagram Support: None
 - Chained Workflow: Yes (conditional phase: Phase 10 scaffolding, Phase 4B.7 post-scaffolding)
 
+## Best Practices
+
+- Define SLIs and SLOs from measured baselines with computed error budgets before instrumenting or alerting.
+- Instrument the three pillars with one trace ID spanning metrics, logs, and traces.
+- Build the stack in order: instrument, dashboards, alerts, runbooks, on-call, chaos validation.
+
+## Potential Challenges
+
+- Alert fatigue from noisy or threshold-only alerts trains the team to ignore pages.
+- Dashboard sprawl hides the investigation path from alert to root cause.
+- First deployments lack production baselines, inviting vanity SLO targets.
+
+## Recommended Mitigation Strategies
+
+- Prune noisy alerts ruthlessly and raise thresholds from observed baselines.
+- Keep a three-level dashboard hierarchy navigable from alert to root cause in under two minutes.
+- Use staging data as a proxy baseline and recalibrate after 48 to 72 hours of production traffic.
+
 ## Command Behavior
 
 - `$monitoring-observability`: Starts or resumes the monitoring/observability workflow — context verification, SLIs/SLOs, instrumentation, dashboards, alert strategy, runbooks, on-call, chaos validation, artifact save.
@@ -49,13 +68,14 @@
 ## Gotchas / Sync Notes
 
 - Conditional chain phase: Phase 10 in the project scaffolding chain, Phase 4B.7 in the post-scaffolding chain; always-on cadence, not release-bound.
-- Covers the monitoring/observability TODO item in both chains; release-specific rollback triggers stay in `$deployment-release` STEP 5; incident command and postmortem facilitation is covered by `$incident-response`, whose foundations are this skill's STEP 7.
+- Covers the monitoring/observability TODO item in both chains; release-specific rollback triggers stay in `$deployment-release` STEP 6; incident command and postmortem facilitation is covered by `$incident-response`, whose foundations are this skill's STEP 7.
 - The sentinel line `<!-- sentinel: monitoring/observability -->` must remain the final content line of SKILL.md; the orchestrator quotes it to detect truncated loads.
+- The pack's gotchas, templates, and rules live in `references/` and must stay in sync with SKILL.md.
 
 ## Version
 
-- Current Version: 1.1.2
-- Last Updated: 2026-12-05
+- Current Version: 1.2.0
+- Last Updated: 2026-12-07
 - Stability: Experimental
 
 ## Purpose
@@ -70,3 +90,4 @@ Before considering this metadata file current, verify:
 - [ ] Gotchas / Sync Notes reflect the current SKILL.md gotchas
 - [ ] Version and Last Updated are incremented after SKILL.md changes
 - [ ] No workflow details, core rules, or validation points are duplicated here
+- [ ] references/ files (gotchas, templates, rules) stay in sync with SKILL.md

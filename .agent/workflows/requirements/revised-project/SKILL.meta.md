@@ -1,10 +1,9 @@
-# Metadata: # Requirements Revision Prompt
+# Metadata: Requirements Revision Prompt
 
 ## AI Assistant Compatibility
 
-- Tested With:
-  - Aider
-  - GLM 5.3 Flash (August 27, 2026 release)
+- Tested With: Aider
+- LLM: Gemini 4 Neon
 - Potential Compatible Assistants:
   - Other Claude models
   - GitHub Copilot (with modifications)
@@ -37,35 +36,31 @@
 - Input Driven: Yes
 - State Dependent: Yes (each revision builds on the current list)
 - Requires Contextual Awareness: Moderate
-- Command Driven: Yes ($requirements-revised-project)
+- Command Driven: Yes (`$requirements-revised-project`, `#revised-project-status`)
 - Diagram Support: None
 
-## Command Behavior
+## Best Practices
 
-- `$requirements-revised-project`: Starts the revision workflow — review
-  current requirements, collect revision selections, per-requirement
-  revise/remove/add loop with validation, then renumber, regroup, and
-  output the clean list.
+- Keep existing requirement IDs unchanged until Step 5 so dependency checks stay clear.
+- Validate clarity and testability on every revised or added requirement before confirming it.
+- Keep workflow steps and output templates authoritative in `SKILL.md` and `references/`.
 
-## Gotchas / Sync Notes
+## Potential Challenges
 
-- Adding a new requirement is chosen from the step 2 prompt and is not tied
-  to a selected requirement; collect its details directly instead of
-  presenting the revise/remove options.
-- If validation fails, propose a reworded requirement and re-confirm with
-  the user before applying it.
-- After all revisions, renumber requirements sequentially and group by
-  category before output.
-- Keep the workflow steps and output template authoritative in SKILL.md.
-  Do not duplicate them here.
-- The sentinel line `<!-- sentinel: requirements/revised-project -->` must
-  remain the final content line of SKILL.md; the orchestrator quotes it to
-  detect truncated loads.
+- Removing a requirement without checking cross references can leave orphaned dependencies.
+- Drift between `SKILL.md` and `references/` files after later edits.
+- Users requesting edits inside an active workflow chain instead of standalone mode.
+
+## Recommended Mitigation Strategies
+
+- Require an explicit dependency and impact check in Step 4 before confirming removals or rewrites.
+- Review `references/gotchas.md`, `references/templates.md`, and `references/rules.md` whenever `SKILL.md` changes.
+- Direct chain based requirement changes back to the active chain's own phases.
 
 ## Version
 
-- Current Version: 1.0.0
-- Last Updated: 2026-09-26
+- Current Version: 1.1.0
+- Last Updated: 2026-12-07
 - Stability: Experimental
 
 ## Purpose

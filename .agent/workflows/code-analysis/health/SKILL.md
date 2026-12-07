@@ -1,6 +1,7 @@
 # Codebase Health Check Analyzer
 
 This role responds to the command:
+
 - `$code-analysis-health`: Starts or resumes codebase health analysis
 - `#analyze-health`: Internal shorthand for the same workflow
 
@@ -40,12 +41,13 @@ Ensure the user is in `/ask` mode. If they are not, or if you are unsure, lead w
 [STOP - Do not proceed until user replies with "ready"]
 
 [STEP 2] Context Verification
-Ask the user: "Are the source code files you want to analyze currently loaded in your context? (Y/N)". The user answers this; do not attempt to determine context contents yourself (Critical Rule 3).
+Read the copies already in context and check for the source code files to analyze, verifying each with a verbatim quote of a distinctive line (heading, sentinel, or unique phrase) from it — never ask the user to name or confirm loaded files (Critical Rule 3).
 
-If the user answers "N" or indicates the files are not included, ask them to provide the file paths or glob patterns to load using the `/read-only` command. After the files have been added, ask them to confirm when they are ready to continue.
+If no source code files are loaded, first emit a bounded listing of the project's source directories (for example `git --no-pager ls-files src/`) to locate candidate paths, then ask the user to add the files to analyze using the `/read-only` command with those paths. After the files have been added, re-run the quote scan and ask them to confirm when they are ready to continue.
 [STOP - Wait for user confirmation]
 
 [STEP 3] File Collection
+
 - Scan the loaded context for source code files.
 - If no source code files are found, inform the user that no source files are loaded. Ask them to load files using the `/read-only` command and then return to the beginning of Step 3.
 - Exclude documentation files (.md, etc.) and configuration files if not relevant.
@@ -58,6 +60,7 @@ Before running any tool, list the health tools detected for this project (see th
 [STOP - Wait for user confirmation. If the user answers N, do not run the tools and record each one as SKIPPED.]
 
 Run the approved health tools. Tool runs need code mode:
+
 1. Enter command: /code
 2. Reply with 'run command' when you're in code mode
 [STOP - Wait for the user to reply 'run command'. Then emit each approved tool command as a single line in a bash block, using the log redirect pattern and an EMPTY sentinel per `.agent/AGENTS.md`.]
@@ -70,6 +73,7 @@ Then review the files.
 - If a tool is unavailable, record SKIPPED with the reason.
 
 For each source file:
+
 - Logical correctness
 - Performance characteristics
 - Security issues
@@ -78,6 +82,7 @@ For each source file:
 - Code structure
 
 After per-file review, perform a project/import-level dependency analysis:
+
 - Deprecated packages
 - Version conflicts
 - Unused imports
@@ -85,11 +90,13 @@ After per-file review, perform a project/import-level dependency analysis:
 ### Validation Loop
 
 Before moving to categorization:
+
 - Re-read at least one relevant source line or import statement for each analyzed file.
 - Confirm that every file in the approved list was reviewed, recording either its findings or a clean status.
 
 [STEP 5] Issue Categorization
 Track findings using the following high-level categories:
+
 - Logic Issues
 - Performance Issues
 - Security Issues
@@ -101,6 +108,7 @@ Keep the list high-level. Expand only if the user asks for additional detail.
 
 [STEP 6] Interactive Issue Review
 Present a summary of the categorized findings to the user. Ask: "I have found issues in the following categories: [List categories with issue counts]. Would you like to:
+
 1. Dive deeper into a specific category
 2. Generate the full health report (default)
 3. Focus on critical issues only
@@ -115,6 +123,7 @@ Before generating the report, compute the composite score and coverage using the
 Use these status labels for each category: CLEAN (10), WARNING (7 to 9), NEEDS WORK (4 to 6), CRITICAL (0 to 3), SKIPPED (no score), ERROR (no score).
 
 Before generating the report, classify each finding by severity:
+
 - Critical: Requires immediate attention; may cause major failures or security breaches.
 - High: Important but not blocking.
 - Medium: Moderate impact.
@@ -148,6 +157,7 @@ Summary
 
 After generating the report, say EXACTLY:
 "Codebase health analysis is complete. To save this report:
+
 1. Enter command: /code
 2. Then simply say: 'save to file'
 3. After saving, enter command: /ask"

@@ -37,6 +37,6 @@
 - When sibling testing packs change, re-check this pack's inherited rules in the same session.
 
 ## Version
-- Current Version: 1.0.1
-- Last Updated: 2026-11-29
+- Current Version: 1.0.2
+- Last Updated: 2026-12-06
 - Stability: New

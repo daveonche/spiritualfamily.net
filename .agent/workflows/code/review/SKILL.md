@@ -61,11 +61,12 @@ I have found in the context:
 
 Determine the coding conventions to apply, in this order:
 
-1. Ask the user: "Is a conventions file from `.agent/specs/`
-   (or its `references/` directory) currently loaded in your context?
-   If yes, name it. (Y/N)" — do not assess context contents yourself
-   (Critical Rule 3).
-2. If the user confirms one is loaded and it matches the target file type
+1. Read the copies already in context and check for a conventions file
+   from `.agent/specs/` (or its `references/` directory), verifying it
+   with a verbatim quote of a distinctive line (heading, sentinel, or
+   unique phrase) from it — never ask the user to name or confirm loaded
+   files (Critical Rule 3).
+2. If the quote scan finds one and it matches the target file type
    per the Conventions Reference Routing table in `.agent/AGENTS.md`,
    announce it as the review criteria and continue directly to STEP 3.
    Do NOT ask the user for conventions.

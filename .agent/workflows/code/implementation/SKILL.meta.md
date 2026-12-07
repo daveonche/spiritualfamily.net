@@ -83,7 +83,7 @@ Guides the implementation of a specific step from a story analysis report, enfor
 
 ## Version
 
-- Current Version: 1.2.1
-- Last Updated: 2026-12-05
+- Current Version: 1.2.2
+- Last Updated: 2026-12-06
 - Stability: Beta
 - Keep metadata synchronized with changes to SKILL.md; update version and date when SKILL.md changes

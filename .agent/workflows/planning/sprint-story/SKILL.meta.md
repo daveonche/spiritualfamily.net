@@ -84,6 +84,6 @@
 
 ## Version
 
-- Current Version: 1.4.1
-- Last Updated: 2026-12-03
+- Current Version: 1.4.2
+- Last Updated: 2026-12-06
 - Stability: Experimental

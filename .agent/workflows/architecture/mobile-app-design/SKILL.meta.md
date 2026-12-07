@@ -6,8 +6,8 @@ Guides the design and implementation of production-grade cross-platform mobile a
 
 ## AI Assistant Compatibility
 
-- Tested With:
-  - Aider
+- LLM: Gemini 4 Neon
+- Tested With: Aider
 - Potential Compatible Assistants:
   - Should be compatible with most advanced LLMs capable of following complex, multi-step instructions.
 
@@ -25,7 +25,7 @@ Guides the design and implementation of production-grade cross-platform mobile a
 
 ## Usage Guidelines
 
-- Prerequisite: Project Framework Detection (`.agent/workflows/core/framework-detection/SKILL.md`) and a tech stack document that names a mobile app client consuming the API backend; when a framework is detected, its matching `.agent/specs/<framework>/SKILL.md`
+- Prerequisite: Project Framework Detection (`.agent/workflows/documentation/framework-docs/references/framework-detection.md`) and a tech stack document that names a mobile app client consuming the API backend; when a framework is detected, its matching `.agent/specs/<framework>/SKILL.md`
 - Requires:
   - Tech stack document identifying the mobile framework and target platforms
   - Architecture design document (the API backend the app consumes)
@@ -47,6 +47,24 @@ Guides the design and implementation of production-grade cross-platform mobile a
 - Validation Loop: Explicit checklist before final status
 - Status Reporting: #mobile-app-design-status shows progress without activating the workflow
 
+## Best Practices
+
+- Run Project Framework Detection and load the matching framework spec before any design decision.
+- Keep planning in `/ask` and implementation in `/code`; never mix the phases.
+- Persist the approved design artifact in [STEP 3A] so downstream phases load it from the file.
+
+## Potential Challenges
+
+- A tech stack document without a mobile client stops the workflow in [STEP 1].
+- Offline and sync strategy is easy to defer; it must be settled in the design direction.
+- Branding values left as placeholders produce a hard-coded or missing signature.
+
+## Recommended Mitigation Strategies
+
+- Confirm framework, platforms, and branding values with the user at [STEP 1] before drafting.
+- Treat offline behavior as a design-direction decision, not an implementation afterthought.
+- Loop on [STOP] points until the user replies 'proceed' at each review step.
+
 ## Command Behavior
 
 - `#generate-mobile-app-design`: Starts or resumes the mobile app design workflow.
@@ -59,11 +77,12 @@ Guides the design and implementation of production-grade cross-platform mobile a
 - The framework decision gate (Flutter / React Native / native) belongs to Phase 3 (tech stack); this skill adapts to the chosen framework and stops if the tech stack names no mobile client.
 - Store listing inputs are design outputs; store submission stays in `$deployment-release`.
 - Keep workflow instructions authoritative in SKILL.md. Do not duplicate full workflow steps or implementation details here.
+- The pack's gotchas, templates, and rules live in `references/` and must stay in sync with `SKILL.md`.
 
 ## Version
 
-- Current Version: 1.1.1
-- Last Updated: 2026-12-05
+- Current Version: 1.2.0
+- Last Updated: 2026-12-07
 - Stability: Experimental
 - Keep metadata synchronized with changes to SKILL.md; update version and date when SKILL.md changes
 
@@ -77,5 +96,6 @@ Before considering this metadata file current, verify:
 
 - [ ] `#mobile-app-design-status` description matches SKILL.md
 - [ ] Gotchas / Sync Notes reflect the current SKILL.md gotchas
+- [ ] Gotchas, templates, and rules in `references/` stay in sync with `SKILL.md`
 - [ ] Version and Last Updated are incremented after SKILL.md changes
 - [ ] No full workflow steps, command highlights, or implementation details are duplicated here

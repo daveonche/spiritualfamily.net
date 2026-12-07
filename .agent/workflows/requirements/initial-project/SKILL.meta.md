@@ -1,10 +1,9 @@
-# Metadata: # Initial Project Requirements Management Prompt
+# Metadata: Initial Project Requirements Management Prompt
 
 ## AI Assistant Compatibility
 
-- Tested With:
-  - Aider
-  - GLM 5.3 Flash (August 27, 2026 release)
+- Tested With: Aider
+- LLM: Gemini 4 Neon
 - Potential Compatible Assistants:
   - Other modern LLMs (the interactive workflow may require minor prompt adaptations)
 
@@ -43,39 +42,27 @@
 - Command Driven: Yes ($requirements-initial-project activation; #generate-requirements, #modify-requirements, #requirements-status)
 - Diagram Support: None
 
-## Command Behavior
+## Best Practices
 
-- `$requirements-initial-project`: Orchestrator activation command for the skill.
-- `#generate-requirements`: Starts new requirements generation — mode check, project idea verification and assessment, generation with the [VALIDATE] loop, review/revision loop, then save via `/code`.
-- `#modify-requirements`: Modifies existing requirements (add/modify/delete) with validation before saving.
-- `#requirements-status`: Reports progress from the tracked checklist; does not activate the full workflow.
+- Ground initial requirements in the Phase 1 Vision Statement Document (`docs/vision/project_vision.md`) when available.
+- Keep each requirement atomic, testable, and focused on what is needed rather than implementation details.
+- Load `references/gotchas.md`, `references/templates.md`, and `references/rules.md` on demand rather than duplicating them in `SKILL.md`.
 
-## Gotchas / Sync Notes
+## Potential Challenges
 
-- This skill uses `#`-prefixed commands, which intentionally differ from the orchestrator's `$<category>-<promptname>` shorthand; do not rename them without coordinating changes across the other workflow files.
-- Saving requires a mode sequence: stay in `/ask` for every review step, switch to `/code` only for the 'save to file' step, then return to `/ask`. Never emit SEARCH/REPLACE blocks during review steps.
-- REQ-IDs must remain unique across both the generate and modify flows; reuse the `[CAT]` abbreviation scheme when adding categories.
-- The `[Assumed]` prefix is permitted only when the user explicitly chose option 2 in STEP 2 of the generate workflow; never add it retroactively.
-- Keep the workflow steps, requirement formats, and validation rules authoritative in SKILL.md. Do not duplicate them here.
-- The sentinel line `<!-- sentinel: requirements/initial-project -->` must remain the final content line of SKILL.md; the orchestrator quotes it to detect truncated loads.
+- Reference drift between `SKILL.md` and the supporting files under `references/`.
+- Accidental assumption creep when users supply brief project ideas.
+- Mode mismatch when switching between `/ask` review steps and `/code` save steps.
+
+## Recommended Mitigation Strategies
+
+- Keep formats, interactive menus, checklists, gotchas, and rules authoritative in `references/` and link them from `SKILL.md`.
+- Enforce the four `[VALIDATE]` checks before every approval gate and allow `[Assumed]` items only after explicit option 2 selection.
+- Preserve the explicit `/ask` and `/code` `[STOP]` gates around every file save.
 
 ## Version
 
-- Current Version: 1.2.1
-- Last Updated: 2026-09-26
+- Current Version: 1.3.0
+- Last Updated: 2026-12-06
 - Stability: Beta
-
-## Purpose
-
-This metadata file describes the initial project requirements management
-skill. Workflow steps, requirement formats, and validation rules are
-defined in SKILL.md.
-
-## Sync / Validation Checklist
-
-Before considering this metadata file current, verify:
-
-- [ ] `#requirements-status` description matches SKILL.md
-- [ ] Gotchas / Sync Notes reflect the current SKILL.md gotchas
-- [ ] Version and Last Updated are incremented after SKILL.md changes
-- [ ] No workflow steps, requirement formats, or validation rules are duplicated here
+- Changes: Restructured `SKILL.md` to the workflow pack skeleton, extracted `references/gotchas.md`, `references/templates.md`, and `references/rules.md`, and updated compatibility metadata to Gemini 4 Neon.

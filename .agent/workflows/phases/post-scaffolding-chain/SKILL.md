@@ -19,7 +19,7 @@ This role responds to the following commands:
 
 - `$requirements-revised-project` - Activates conditional Phase 1A: Requirements Revision (`.agent/workflows/requirements/revised-project/SKILL.md`)
 - `#generate-framework-docs` / `#update-framework-docs` - Activates conditional Phase 4A.2: Framework Documentation Update (`.agent/workflows/documentation/framework-docs/SKILL.md`)
-- `$documentation-plantUML-diagram` - Activates conditional Phase 4A.3: Subsystem Diagram (`.agent/workflows/documentation/plantUML-diagram/SKILL.md`)
+- `#generate-plantuml-diagram` - Activates conditional Phase 4A.3: Subsystem Diagram (`.agent/workflows/documentation/framework-docs/SKILL.md`)
 - `#analyze-health` - Activates conditional Phase 4B.6: Codebase Health Check (`.agent/workflows/code-analysis/health/SKILL.md`)
 - `$monitoring-observability` - Activates conditional Phase 4B.7: Monitoring & Observability (`.agent/workflows/monitoring/observability/SKILL.md`)
 - `$deployment-release` - Activates conditional Phase 4B.8: Deployment & Release (`.agent/workflows/deployment/release/SKILL.md`)
@@ -97,7 +97,7 @@ Each phase depends on the output of the previous phase. Use this table to choose
 | `$code-dependency-management` | Conditional: Dependency Management |
 | `$requirements-revised-project` | Conditional: Phase 1A Requirements Revision |
 | `#generate-framework-docs` / `#update-framework-docs` | Conditional: Phase 4A.2 Framework Documentation Update |
-| `$documentation-plantUML-diagram` | Conditional: Phase 4A.3 Subsystem Diagram |
+| `#generate-plantuml-diagram` | Conditional: Phase 4A.3 Subsystem Diagram |
 | `#analyze-health` | Conditional: Phase 4B.6 Codebase Health Check |
 | `$monitoring-observability` | Conditional: Phase 4B.7 Monitoring & Observability |
 | `$deployment-release` | Conditional: Phase 4B.8 Deployment & Release |
@@ -384,9 +384,9 @@ Refresh the distilled framework docs when an implementation step upgrades a depe
 
 - The updated framework spec pack
 
-### Conditional Phase 4A.3: Subsystem Diagram (`$documentation-plantUML-diagram`)
+### Conditional Phase 4A.3: Subsystem Diagram (`#generate-plantuml-diagram`)
 
-[PlantUML Diagram Prompt](../../documentation/plantUML-diagram/SKILL.md)
+[Framework Documentation Prompt](../../documentation/framework-docs/SKILL.md)
 
 #### Phase 4A.3 Purpose
 
@@ -711,7 +711,7 @@ Run a categorized code quality review at the sprint boundary, after the Phase 4A
 
     - Run for onboarding once the chain has produced outputs
 
-Mid chain conditionals: run `$requirements-revised-project` (Phase 1A) when requirements change, `#generate-framework-docs` / `#update-framework-docs` (Phase 4A.2) on dependency upgrades or ref bumps, and `$documentation-plantUML-diagram` (Phase 4A.3) to document new subsystems.
+Mid chain conditionals: run `$requirements-revised-project` (Phase 1A) when requirements change, `#generate-framework-docs` / `#update-framework-docs` (Phase 4A.2) on dependency upgrades or ref bumps, and `#generate-plantuml-diagram` (Phase 4A.3) to document new subsystems.
 
 ## Chain Dependencies
 
@@ -816,16 +816,16 @@ Remember: The strength of this workflow lies in its chained nature. Each phase b
 
 ## Orchestrator Support (not chain phases)
 
-The conditional phases above cover the former on-demand gates. Two support
-entries remain outside the phases:
+The conditional phases above cover the former on-demand gates. One support
+entry remains outside the phases:
 
 | Skill | When to invoke |
 | --- | --- |
-| `$core-framework-detection` | Invoked inside Frontend Design; not run directly |
 | `$session-checkpoint` | Between sessions; records chain position |
 
-`$ci-pipeline` is routed, not chained: a task touching CI/CD files activates
-it via the Conventions Reference Routing row in `.agent/AGENTS.md`.
+`$deployment-release` (Track A) is also routed for per PR CI/CD pipeline tasks
+via the Conventions Reference Routing row in `.agent/AGENTS.md` (paired with
+`.agent/specs/coolify/SKILL.md` when targeting Coolify).
 
 ## SDLC Coverage
 
@@ -833,8 +833,8 @@ Record of SDLC areas covered by this chain's phases and routed skills:
 
 - [x] Unit / component / integration / end-to-end testing (unit: Phase 4B.1 per step; component: Phase 4B.2 per UI story; integration: Phase 4B.3 per story; E2E: Phase 4B.4 at sprint close)
 - [x] Deployment / release workflow (Phase 4B.8, conditional)
-- [x] CI/CD pipeline management (routed: `$ci-pipeline` via `.agent/AGENTS.md`; conventions reference: `.agent/specs/references/ci-cd-best-practices.md`)
-- [x] Monitoring / observability (Phase 4B.7, conditional; deployment-window monitoring: Phase 4B.8 / `$deployment-release` STEP 5)
+- [x] CI/CD pipeline management (routed: `$deployment-release` Track A via `.agent/AGENTS.md`; conventions reference: `.agent/specs/references/ci-cd-best-practices.md`)
+- [x] Monitoring / observability (Phase 4B.7, conditional; deployment-window monitoring: Phase 4B.8 / `$deployment-release` STEP 6)
 - [x] Incident response (Phase 5, conditional; on-call rotation and the incident workflow are foundations in Phase 4B.7 / `$monitoring-observability` STEP 7)
 
 <!-- sentinel: workflows/post-scaffolding-chain -->

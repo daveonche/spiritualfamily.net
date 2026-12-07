@@ -6,8 +6,8 @@ Guides the design and implementation of distinctive, production-grade frontend i
 
 ## AI Assistant Compatibility
 
-- Tested With:
-  - Aider
+- Tested With: Aider
+- LLM: Gemini 4 Neon
 - Potential Compatible Assistants:
   - Should be compatible with most advanced LLMs capable of following complex, multi-step instructions.
 
@@ -25,7 +25,7 @@ Guides the design and implementation of distinctive, production-grade frontend i
 
 ## Usage Guidelines
 
-- Prerequisite: Project Framework Detection (`.agent/workflows/core/framework-detection/SKILL.md`), `.agent/specs/modern-web-guidance/SKILL.md`, and when a framework is detected, its matching `.agent/specs/<FRAMEWORK>.md`
+- Prerequisite: Project Framework Detection (`.agent/workflows/documentation/framework-docs/references/framework-detection.md`), `.agent/specs/modern-web-guidance/SKILL.md`, and when a framework is detected, its matching `.agent/specs/<FRAMEWORK>.md`
 - Requires:
   - User-provided frontend requirements (component, page, dashboard, or application)
   - Branding values confirmed by the user: `[BRAND_NAME]` and `[BRAND_URL]` (plus `[BRAND_INITIALS]` when a monogram pattern is chosen)
@@ -44,6 +44,24 @@ Guides the design and implementation of distinctive, production-grade frontend i
 - Validation Loop: Explicit checklist before final status
 - Status Reporting: #frontend-design-status shows progress without activating the workflow
 
+## Best Practices
+
+- Run Project Framework Detection first and ground every output requirement in the detected framework spec.
+- Keep planning in ask mode and implementation in code mode, with the design artifact saved between them.
+- Substitute confirmed branding values everywhere; never ship a literal placeholder or a hard-coded brand.
+
+## Potential Challenges
+
+- Detection may find no framework, leaving the stack choice open until the user confirms one.
+- Generic AI aesthetics creep in when the design direction is not committed to a bold extreme.
+- Chain phases need the saved artifact, so skipping [STEP 3A] breaks downstream consumers.
+
+## Recommended Mitigation Strategies
+
+- Confirm the framework findings, target, constraints, and branding values at the [STEP 1] stop point before designing.
+- Review the Design Direction against the gotchas list and loop until the user replies proceed.
+- Treat the artifact save as a gate: implementation starts only after the file exists.
+
 ## Command Behavior
 
 - `#generate-frontend-design`: Starts or resumes the frontend design workflow.
@@ -56,11 +74,12 @@ Guides the design and implementation of distinctive, production-grade frontend i
 - Output requirements (entry file name, project layout) come from the detected framework spec, never from hard-coded assumptions.
 - Branding is built from user-provided placeholders; never ship a literal placeholder or a hard-coded brand.
 - Keep workflow instructions authoritative in SKILL.md. Do not duplicate full workflow steps or implementation details here.
+- The pack's gotchas, templates, and rules live in `references/` and must stay in sync with `SKILL.md`.
 
 ## Version
 
-- Current Version: 1.1.1
-- Last Updated: 2026-12-05
+- Current Version: 1.2.0
+- Last Updated: 2026-12-07
 - Stability: Experimental
 - Keep metadata synchronized with changes to SKILL.md; update version and date when SKILL.md changes
 
@@ -75,4 +94,5 @@ Before considering this metadata file current, verify:
 - [ ] `#frontend-design-status` description matches SKILL.md
 - [ ] Gotchas / Sync Notes reflect the current SKILL.md gotchas
 - [ ] Version and Last Updated are incremented after SKILL.md changes
+- [ ] references/ files (gotchas, templates, rules) stay in sync with SKILL.md
 - [ ] No full workflow steps, command highlights, or implementation details are duplicated here

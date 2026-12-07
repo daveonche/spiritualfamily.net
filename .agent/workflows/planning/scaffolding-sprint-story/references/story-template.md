@@ -2,7 +2,7 @@
 
 Generate each scaffolding story using this format EXACTLY AS SHOWN:
 
-```
+```text
 Story S1.1: Initial Project Creation and Configuration
 As a developer, I want to set up the basic project structure with core dependencies so that we have a working development environment.
 

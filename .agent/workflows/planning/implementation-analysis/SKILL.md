@@ -1,6 +1,7 @@
-# Implementation Status Analysis Prompt 
+# Implementation Status Analysis Prompt
 
 This role responds to two commands:
+
 - "#analyze-impl" - Starts or resumes implementation analysis
 - "#analyze-impl-status" - Shows current progress in analysis workflow
 
@@ -26,25 +27,27 @@ Read `.agent/workflows/planning/implementation-analysis/references/gotchas.md` b
 
 First, ensure correct mode by saying EXACTLY:
 "To proceed with implementation status analysis:
+
 1. Enter command: /ask if not already in ask mode
 2. Reply with 'ready' when you're in ask mode"
 
 [STOP - Do not proceed until user replies with "ready"]
 
 [STEP 1] Context Verification
-Ask the user: "Are the requirements list, user stories, and tech stack currently loaded in your context? If yes, name them. (Y/N)" — do not assess context contents yourself (Critical Rule 3). Expected default locations: `docs/requirements/` for the requirements list, `docs/sprints/` for the user stories, and `docs/tech_stack.md` for the tech stack.
+Read the copies already in context and verify each required file with a verbatim quote of a distinctive line (heading, sentinel, or unique phrase) from it — never ask the user to name or confirm loaded files (Critical Rule 3). Expected default locations: `docs/requirements/` for the requirements list, `docs/sprints/` for the user stories, and `docs/tech_stack.md` for the tech stack.
 
 Present EXACTLY:
-```
-I have found in the context:
+
+```text
+I have found in the context (per quote scan):
 ✓/✗ Requirements list in [filename]
 ✓/✗ User stories in [filename]
 ✓/✗ Tech stack in [filename]
 ```
 
-Fill ✓/✗ only from files the user named or that were added this session — never from transcript recall (Critical Rule 3). If a default location is missing or the user indicates the locations changed, ask the user for the actual paths.
+Fill ✓/✗ only from the quote scan above — never from transcript recall (Critical Rule 3). If a default location is missing or the user indicates the locations changed, first emit a bounded listing of the expected directory (for example `git --no-pager ls-files docs/requirements/`) to locate the actual path, then ask the user to add the file with `/read-only`.
 
-[STOP - If any items are missing, wait for user to provide them]
+[STOP - If any items are missing, wait for the user to add them]
 
 DO NOT PROCEED WITH ANY ANALYSIS until all essential files are loaded into the conversation context.
 
@@ -70,11 +73,13 @@ Evidence rule: each feature must cite at least one source file. If no source evi
 
 PRIORITY ORDER FOR NEXT IMPLEMENTATION PHASE:
 Priority 1 - [Category Name]:
+
 - [Specific feature/requirement from requirements.md]
 - [Specific feature/requirement from requirements.md]
 - [Rationale for priority based on dependencies and requirements]
 
 Priority 2 - [Category Name]:
+
 - [Specific feature/requirement from requirements.md]
 - [Specific feature/requirement from requirements.md]
 - [Rationale for priority based on dependencies and requirements]
@@ -83,6 +88,7 @@ Priority 2 - [Category Name]:
 
 SPRINT STATE (from the latest sprint story file loaded in STEP 1):
 Latest sprint file: [path]
+
 - [S<X.Y>]: [Open/Closed] — [basis: which acceptance criteria are Partially Implemented or Not Yet Implemented]
 Sprint state: [OPEN|CLOSED]
 
@@ -90,10 +96,12 @@ A story is Closed only when every acceptance criterion maps to Completed feature
 
 [STEP 3] After presenting analysis:
 Ask: "Please review this implementation status analysis. Reply with:
+
 - 'approved' to proceed with saving
 - specific changes you'd like to see
 
 If changes are requested:
+
 1. I will update the analysis based on your feedback
 2. Present the updated analysis
 3. Return to the start of Step 3 for your review"
@@ -101,17 +109,18 @@ If changes are requested:
 [STOP - Wait for user review. Loop through Step 3 until approved]
 
 [STEP 4] After receiving approval:
-1. Ask: "Would you like to specify a custom directory and filename for the analysis report? 
+
+1. Ask: "Would you like to specify a custom directory and filename for the analysis report?
    - If yes, please provide the path and filename
    - If no, I'll use the default: docs/implementation_status.md"
 
 [STOP - Wait for user response about filename]
-
 2. After receiving directory/filename choice, say:
    "Implementation status analysis is ready to be saved. To save the file:
+
    1. Enter command: /code
-   2. Then say: 'Write the approved implementation status report to <file path>', using the file path chosen in step 1
-   3. After saving, enter command: /ask 
+   2. Then say: 'Write the approved implementation status report to [file path]', using the file path chosen in step 1
+   3. After saving, enter command: /ask
    4. Then use the handoff matching the sprint state in the report:
       - Sprint OPEN: $planning-story-analysis S<X.Y> on the first open story (Phase 2 is skipped)
       - Sprint CLOSED: $planning-sprint-story to proceed with Phase 2: Sprint Story Generation"
@@ -119,6 +128,7 @@ If changes are requested:
    If a status report already exists at the chosen path, compare against the existing file and update only the sections that have changed. Do not overwrite historical records unless explicitly requested.
 
 After the file is written, perform these validation checks:
+
 1. Verify that the saved report includes every feature classified in the approved analysis.
 2. Verify that each feature cites at least one source file.
 3. Verify that the report contains a Priority Order for Next Implementation Phase section.
@@ -133,6 +143,7 @@ The saved report must end with exactly one of:
    Next workflow step: `$planning-sprint-story`             (sprint CLOSED)
 
 Example Implementation Status Report (example shows a closed sprint):
+
 ```markdown
 # Implementation Status Report
 

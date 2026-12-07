@@ -4,7 +4,7 @@
 
 - Tested With:
   - Aider
-  - LLM: GLM 5.3 Flash (August 27, 2026 release)
+  - LLM: Gemini 4 Neon
 - Potential Compatible Assistants:
   - Other Claude models
   - GitHub Copilot (with modifications)
@@ -47,8 +47,8 @@
 - Maintain clean separation between analysis and implementation phases
 - Update both documentation and dependency files
 - Use `$code-dependency-management S<X.Y>` and `$code-dependency-status` command aliases consistently
-- Run post-change verification using the project’s dependency manager (lockfile, dependency resolution, etc.)
-- Handle the “no new dependencies required” path as an explicit no-op, not an empty update
+- Run post-change verification using the project's dependency manager (lockfile, dependency resolution, etc.)
+- Handle the "no new dependencies required" path as an explicit no-op, not an empty update
 
 ## Potential Challenges
 
@@ -72,15 +72,15 @@
 - Explicit mode switching instructions
 - Mandatory post-change verification commands (`npm install --package-lock-only`, `pip install -r`, `bundle lock --update`, `mvn dependency:resolve`, `gradle dependencies`)
 - Define both `#` and `$code` aliases consistently in prompts
-- Add an explicit no-op branch for “no new dependencies required”
+- Add an explicit no-op branch for "no new dependencies required"
 - Keep metadata version and notes synchronized with the prompt workflow
 
 ## Version
 
-- Current Version: 1.2.1
-- Last Updated: 2026-12-05
+- Current Version: 1.3.0
+- Last Updated: 2026-12-06
 - Stability: Experimental
-- Changes: Synced with `SKILL.md` v1.2 enhancements (workflow progress checklist, `Gotchas` section, clarified step 6 save instruction, updated resume command to `$code-implementation`)
+- Changes: Applied the workflow pack skeleton (Quick Start, Status Command, Decision Defaults, references/ with gotchas, templates, and rules); moved inline templates and manifest snippets to references/templates.md; LLM GLM 5.3 Flash to Gemini 4 Neon
 
 ## Integration Points
 
@@ -97,7 +97,7 @@
 - No unresolved peer dependency conflicts with existing locked versions
 - Dependency files and lockfiles are updated/committed where required
 - Post-change dependency manager verification command succeeds
-- No-op path is selected for “no new dependencies required” when applicable
+- No-op path is selected for "no new dependencies required" when applicable
 - Successful return to implementation with `$code-implementation S<X.Y>` command
 
 ## Failure Modes

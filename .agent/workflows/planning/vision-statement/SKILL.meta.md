@@ -71,8 +71,8 @@
 
 ## Version
 
-- Current Version: 1.3.1
-- Last Updated: 2026-12-03
+- Current Version: 1.3.2
+- Last Updated: 2026-12-06
 - Stability: Beta
 
 ## Purpose

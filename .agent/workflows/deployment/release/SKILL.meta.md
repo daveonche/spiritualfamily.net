@@ -1,9 +1,10 @@
-# Metadata: # Deployment / Release Prompt
+# Deployment and Release Prompt Metadata
 
 ## AI Assistant Compatibility
 
 - Tested With:
   - Aider
+  - LLM: Gemini 4 Neon
 - Potential Compatible Assistants:
   - Other Claude models
   - GitHub Copilot (with modifications)
@@ -11,26 +12,25 @@
 
 ## SDLC Phase
 
-- Phase: Deployment & Operations
-- Sub-Phase: Production release (conditional chain phase)
-- Workflow: Safe production deployment with rollback capability (activated via `$deployment-release`)
+- Phase: CI/CD, Deployment, and Operations
+- Sub-Phase: Continuous pipeline design/hardening (Track A) and conditional production release (Track B)
+- Workflow: Unified GitHub Actions pipeline audit/design and safe production deployment with Coolify spec integration (activated via `$deployment-release`)
 
 ## Complexity Rating
 
 - Complexity: High
 - Cognitive Load: High
-- Technical Depth: Pipeline sequencing, strategy selection, backward-compatible migration planning, quantitative rollback triggers, performance gating
+- Technical Depth: SHA pinning verification, least privilege permissions, tiered test design, Coolify alignment, strategy selection, backward compatible migrations, rollback triggers, performance gating
 
 ## Usage Guidelines
 
-- Prerequisite: the release scope is implemented and verified (sprint-close gates passed: `$testing-e2e-test`, `$code-security-audit`)
+- Prerequisite: none for Track A (per PR CI/CD work); sprint close gates passed (`$testing-e2e-test`, `$code-pentest`) for Track B (production release)
 - Requires:
-  - Release scope (sprint stories, release notes, or changelog)
-  - CI/CD pipeline and deployment/infrastructure configuration
-  - Migration files when the release includes schema changes
-  - Staging environment and monitoring platform (or an explicit plan for their absence)
-- Assumptions: the user (or CI) executes deployment stages; the prompt plans, gates, and verifies
-- Modes: the prompt manages its own `/ask`/`/code` transitions
+  - CI/CD workflows (`.github/workflows/`), when present, and `.agent/specs/references/ci-cd-best-practices.md`
+  - Deployment/infrastructure config and `.agent/specs/coolify/SKILL.md` when targeting Coolify
+  - Release scope, migrations (if any), and monitoring details for Track B
+- Uses progressive disclosure: core `SKILL.md` plus `references/gotchas.md`, `references/templates.md`, and `references/rules.md`
+- Modes: manages explicit `/ask` and `/code` transitions
 
 ## Prompt Characteristics
 
@@ -39,34 +39,31 @@
 - Requires Contextual Awareness: High
 - Command Driven: Yes (`$deployment-release` plus `#release-status`)
 - Diagram Support: None
-- Chained Workflow: Yes (conditional phase: Phase 11 scaffolding, Phase 4B.8 post-scaffolding)
+- Chained Workflow: Yes (Track A on demand per PR; Track B conditional Phase 11 scaffolding and Phase 4B.8 post scaffolding)
 
-## Command Behavior
+## Best Practices
 
-- `$deployment-release`: Starts or resumes the deployment/release workflow — pipeline verification, strategy selection, migration plan, rollback triggers, performance gate, runbook save, execution and confirmation.
-- `#release-status`: Reports progress only. It NEVER advances the workflow, skips steps, or changes state.
+- Load `references/gotchas.md` before starting and load `references/templates.md` and `references/rules.md` on demand
+- Verify every `uses` action SHA with `git --no-pager ls-remote` and validate workflows with `actionlint` before merging
+- Load `.agent/specs/coolify/SKILL.md` and run its freshness check whenever the target deploys on Coolify
+- Enforce the mandatory approval pause between staging verification and production cutover
 
-## Gotchas / Sync Notes
+## Potential Challenges
 
-- Conditional chain phase: Phase 11 in the project scaffolding chain, Phase 4B.8 in the post-scaffolding chain; invoked when a release is ready, after the sprint-close gates.
-- Covers the deployment TODO item in both chains; CI/CD pipeline design is `$ci-pipeline` (this skill verifies the production sequence in STEP 2 only) and always-on monitoring is `$monitoring-observability` (this skill defines release-specific triggers and logging in STEP 5 only).
-- The sentinel line `<!-- sentinel: deployment/release -->` must remain the final content line of SKILL.md; the orchestrator quotes it to detect truncated loads.
+- Unverified or mutable GitHub Action references introducing supply chain risk
+- Reference files (`gotchas.md`, `templates.md`, `rules.md`) drifting out of sync with `SKILL.md`
+- Coolify instance backups mistaken for full application or volume backups
+- Breaking schema migrations blocking rollback during a deployment window
+
+## Recommended Mitigation Strategies
+
+- Require `.agent/specs/references/ci-cd-best-practices.md` in Step 1 and run `actionlint` plus SHA verification in Step 3
+- Review `references/` files whenever `SKILL.md` changes and keep `<!-- sentinel: deployment/release -->` as the final line of `SKILL.md`
+- Pair Coolify deployments with matched rules from `.agent/specs/coolify/SKILL.md` (backups, persistent storage, health checks, notifications, and MCP tools)
+- Enforce add, backfill, switch, and drop phases across releases with verified backups and tested rollback scripts
 
 ## Version
 
-- Current Version: 1.0.2
-- Last Updated: 2026-12-05
+- Current Version: 1.1.0
+- Last Updated: 2026-12-06
 - Stability: Experimental
-
-## Purpose
-
-This metadata file describes the deployment/release prompt. The workflow steps, core rules, and validation checklist are defined in SKILL.md.
-
-## Sync / Validation Checklist
-
-Before considering this metadata file current, verify:
-
-- [ ] Command Behavior matches the commands in SKILL.md
-- [ ] Gotchas / Sync Notes reflect the current SKILL.md gotchas
-- [ ] Version and Last Updated are incremented after SKILL.md changes
-- [ ] No workflow details, core rules, or validation points are duplicated here

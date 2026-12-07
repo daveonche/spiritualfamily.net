@@ -4,6 +4,7 @@
 
 - Tested With:
   - Aider
+  - LLM: Gemini 4 Neon
 - Potential Compatible Assistants:
   - Other Claude models
   - GitHub Copilot (with modifications)
@@ -39,6 +40,24 @@
 - Diagram Support: None
 - Chained Workflow: No (on-demand quality gate, not a chain phase)
 
+## Best Practices
+
+- Verify context with verbatim quotes before planning any journey.
+- Keep the suite minimal: one test per approved critical journey.
+- Use user-facing locators and auto-retriable assertions in the project's tool idiom.
+
+## Potential Challenges
+
+- Flaky tests from time-based waits or implementation-coupled selectors.
+- Missing E2E tooling or config in the project under test.
+- Acceptance criteria spread across many story steps reports.
+
+## Recommended Mitigation Strategies
+
+- Fix or quarantine flakes with a report note before sprint close.
+- Fall back to the baked in @playwright/test when no tool is declared.
+- Source every journey's criteria from its story steps report, never memory.
+
 ## Command Behavior
 
 - `$testing-e2e-test`: Starts or resumes the E2E testing workflow — context verification, journey scoping, test plan, implementation, report save, sprint-close handoff.
@@ -48,12 +67,13 @@
 
 - Quality gate, not a chain phase: invoked at sprint close alongside `$code-security-audit`; referenced from both chains' Quality Gates tables.
 - Scope is E2E only: unit testing is `$testing-unit-test`; integration testing is `$testing-integration-test` (per story).
+- The pack's gotchas, templates, and rules live in `references/` and must stay in sync with `SKILL.md`.
 - The sentinel line `<!-- sentinel: testing/e2e-test -->` must remain the final content line of SKILL.md; the orchestrator quotes it to detect truncated loads.
 
 ## Version
 
-- Current Version: 1.0.2
-- Last Updated: 2026-11-29
+- Current Version: 1.1.0
+- Last Updated: 2026-12-07
 - Stability: Experimental
 
 ## Purpose
@@ -66,5 +86,6 @@ Before considering this metadata file current, verify:
 
 - [ ] Command Behavior matches the commands in SKILL.md
 - [ ] Gotchas / Sync Notes reflect the current SKILL.md gotchas
+- [ ] references/ files (gotchas, templates, rules) stay in sync with SKILL.md
 - [ ] Version and Last Updated are incremented after SKILL.md changes
 - [ ] No workflow details, core rules, or validation points are duplicated here

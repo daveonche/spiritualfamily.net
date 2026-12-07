@@ -26,7 +26,7 @@ Read `.agent/workflows/testing/component-test/references/gotchas.md` before star
 ## Workflow Overview
 
 ### [STEP 1] Context Check
-Ask the user: "Are the story steps report, sprint story, the story's UI component implementation files, dependency definition file, component tooling config, and any existing component tests currently loaded in your context? If yes, name them. (Y/N)" — do not assess context contents yourself (Critical Rule 3). Required items:
+Read the copies already in context and verify each required file with a verbatim quote of a distinctive line (heading, sentinel, or unique phrase) from it — never ask the user to name or confirm loaded files (Critical Rule 3). Required items:
 1. Story steps report (`docs/analysis/S<X.Y>-story-steps.md`)
 2. Sprint story (`docs/sprints/sprint_[number]_stories.md`)
 3. Implementation files for the story's UI components
@@ -34,9 +34,9 @@ Ask the user: "Are the story steps report, sprint story, the story's UI componen
 5. Component tooling config, when present (e.g., Playwright/Cypress component-testing config, Storybook, or the test-runner config covering component tests)
 6. Existing component tests and helpers, when present
 
-Fill the findings list below only from files the user named or that were added this session — never from transcript recall:
+Fill the findings list below only from the quote scan above — never from transcript recall:
 ```
-I have found in the context (per user confirmation):
+I have found in the context (per quote scan):
 ✓ Story steps report in [filename]
 ✓ Sprint story in [filename]
 ✓ Component implementation files:

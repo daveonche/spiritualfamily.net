@@ -4,7 +4,7 @@
 
 - Tested With:
   - Aider
-  - LLM: Gemini 4 Neon
+  - LLM: GLM 5.3 Flash
 - Last Validated Model: Claude 3.5 Sonnet
 - Potential Compatible Assistants:
   - Other Claude models
@@ -76,6 +76,6 @@
 
 ## Version
 
-- Current Version: 1.4.0
-- Last Updated: 2026-12-05
+- Current Version: 1.4.1
+- Last Updated: 2026-12-06
 - Stability: Experimental

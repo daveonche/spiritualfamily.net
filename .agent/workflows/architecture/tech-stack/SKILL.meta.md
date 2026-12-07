@@ -107,6 +107,6 @@ Use this prompt when starting a new project to select the core technology, frame
 
 ## Version
 
-- Current Version: 1.1.2
-- Last Updated: 2026-12-05
+- Current Version: 1.1.3
+- Last Updated: 2026-12-06
 - Stability: Experimental

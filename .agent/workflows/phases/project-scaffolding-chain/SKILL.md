@@ -3,6 +3,7 @@
 This role responds to the following commands:
 
 - `$workflows-project-scaffolding-chain` - Starts or resumes the project scaffolding workflow chain
+- `$planning-proposal-pricing` - Activates conditional Phase 0: Proposal & Pricing (`.agent/workflows/planning/proposal-pricing/SKILL.md`)
 - `$planning-vision-statement` - Activates Phase 1: Vision Statement Generation
 - `$requirements-initial-project` - Activates Phase 2: Initial Project Requirements Management
 - `$architecture-tech-stack` - Activates Phase 3: Technology Stack Generation
@@ -21,7 +22,7 @@ This role responds to the following commands:
 - `$code-dependency-management` - Activates conditional dependency management during implementation (`.agent/workflows/code/dependency-management/SKILL.md`)
 - `$requirements-revised-project` - Activates conditional Phase 2A: Requirements Revision (`.agent/workflows/requirements/revised-project/SKILL.md`)
 - `#generate-framework-docs` / `#update-framework-docs` - Activates conditional Phase 3A: Framework Documentation (`.agent/workflows/documentation/framework-docs/SKILL.md`)
-- `$documentation-plantUML-diagram` - Activates conditional Phase 4D: PlantUML Diagram (`.agent/workflows/documentation/plantUML-diagram/SKILL.md`)
+- `#generate-plantuml-diagram` - Activates conditional Phase 4D: PlantUML Diagram (`.agent/workflows/documentation/framework-docs/SKILL.md`)
 - `#analyze-health` - Activates conditional Phase 9: Codebase Health Check (`.agent/workflows/code-analysis/health/SKILL.md`)
 - `$monitoring-observability` - Activates conditional Phase 10: Monitoring & Observability (`.agent/workflows/monitoring/observability/SKILL.md`)
 - `$deployment-release` - Activates conditional Phase 11: Deployment & Release (`.agent/workflows/deployment/release/SKILL.md`)
@@ -38,7 +39,8 @@ This role responds to the following commands:
 - When loading nested prompts, the corresponding `.agent/workflows/<category>/<promptname>/SKILL.md` must be added to the chat if not already loaded.
 - Phase 4B applies only to projects with a frontend; skip it for backend-only projects and proceed from Phase 4 to Phase 5.
 - Phase 4C applies only when the tech stack includes a mobile app client consuming the API backend; it is independent of Phase 4B — run 4B for a web frontend, 4C for the mobile client, both when the project has both.
-- The conditional phases (2A, 3A, 4D, 9 through 14) run only when their trigger fires; skip otherwise and continue on the main sequence.
+- Phase 0 (`$planning-proposal-pricing`) is conditional: run it before Phase 1 when you need client pricing, a proposal and contract, a demo script, an onboarding kit, or maintenance packages; skip it for internal projects and start directly at Phase 1.
+- The conditional phases (0, 2A, 3A, 4D, 9 through 14) run only when their trigger fires; skip otherwise and continue on the main sequence.
 - `$incident-response` (Phase 13) is event driven: run it when an incident is active or a postmortem is due, at any point in the chain.
 
 When you see `$workflows-project-scaffolding-chain`, activate this role:
@@ -67,6 +69,7 @@ Example response: `I want to start with Phase 1: $planning-vision-statement`
 
 | Command | Phase |
 | --- | --- |
+| `$planning-proposal-pricing` | Conditional: Phase 0 Proposal & Pricing |
 | `$planning-vision-statement` | Phase 1: Vision Statement Generation |
 | `$requirements-initial-project` | Phase 2: Initial Project Requirements Management |
 | `$architecture-tech-stack` | Phase 3: Technology Stack Generation |
@@ -85,7 +88,7 @@ Example response: `I want to start with Phase 1: $planning-vision-statement`
 | `$code-dependency-management` | Conditional: Dependency Management |
 | `$requirements-revised-project` | Conditional: Phase 2A Requirements Revision |
 | `#generate-framework-docs` / `#update-framework-docs` | Conditional: Phase 3A Framework Documentation |
-| `$documentation-plantUML-diagram` | Conditional: Phase 4D PlantUML Diagram |
+| `#generate-plantuml-diagram` | Conditional: Phase 4D PlantUML Diagram |
 | `#analyze-health` | Conditional: Phase 9 Codebase Health Check |
 | `$monitoring-observability` | Conditional: Phase 10 Monitoring & Observability |
 | `$deployment-release` | Conditional: Phase 11 Deployment & Release |
@@ -104,6 +107,8 @@ This workflow represents a chained sequence of AI-assisted processes for plannin
 The workflow operates through the following sequential phases:
 
 ```txt
+Phase 0: Proposal & Pricing (conditional, pre project)
+↓ [Optional business context feeds Phase 1]
 Phase 1: Vision Statement Generation
 ↓ [Outputs feed Phase 2]
 Phase 2: Initial Project Requirements Management
@@ -149,6 +154,26 @@ Mid chain conditionals: Phase 2A (requirements changed), Phase 3A (framework doc
 
 ## Input/Output Chain
 
+### Conditional Phase 0: Proposal & Pricing (`$planning-proposal-pricing`)
+
+[Proposal & Pricing Workflow Prompt](../../planning/proposal-pricing/SKILL.md)
+
+#### Phase 0 Purpose
+
+Produce value based pricing, a project proposal and simple contract, a software demo script, a client onboarding kit, and recurring maintenance packages ahead of technical scaffolding.
+
+**Trigger (conditional):**
+
+- Client engagement needs commercial pricing, proposal, demo, onboarding, or maintenance artifacts before or alongside Phase 1.
+
+**Initial Inputs Required:**
+
+- Raw project idea, discovery notes, or business context metrics
+
+**Key Outputs → [Optional business context feeds Phase 1]:**
+
+- Pricing analysis, proposal and contract draft, demo script, onboarding kit, and maintenance packages under `docs/business/`
+
 ### Phase 1: Vision Statement Generation (`$planning-vision-statement`)
 
 [Vision Statement Generation Prompt](../../planning/vision-statement/SKILL.md)
@@ -160,6 +185,7 @@ Define a comprehensive project vision statement grounded in the project idea or 
 **Initial Inputs Required:**
 
 - Project idea or problem statement
+- Optional: Phase 0 commercial context (`docs/business/`) when generated
 
 **Key Outputs → [Feed into Phase 2]:**
 
@@ -299,9 +325,9 @@ Produce an approved mobile app design direction and file inventory grounded in t
 
 In this chain, run the prompt through its planning steps only ([STEP 1]-[STEP 3A], including the design-artifact save); do not proceed to its [STEP 4] implementation. Phase 7A implements the scaffolding stories from Phase 5, which cover the mobile app files from the approved inventory.
 
-### Conditional Phase 4D: PlantUML Diagram (`$documentation-plantUML-diagram`)
+### Conditional Phase 4D: PlantUML Diagram (`#generate-plantuml-diagram`)
 
-[PlantUML Diagram Prompt](../../documentation/plantUML-diagram/SKILL.md)
+[Framework Documentation Prompt](../../documentation/framework-docs/SKILL.md)
 
 #### Phase 4D Purpose
 
@@ -624,6 +650,8 @@ Onboard a developer through an interactive codebase tutorial built from the chai
 
 ### Starting the Chain
 
+Pre project conditional: run `$planning-proposal-pricing` (Phase 0) before Phase 1 when client pricing, proposal, contract, demo, onboarding, or maintenance deliverables are needed; skip for internal projects.
+
 1. **Initiate Vision Statement Generation:**
 
    ```cmd
@@ -797,7 +825,7 @@ Onboard a developer through an interactive codebase tutorial built from the chai
 
     - Run for onboarding once the chain has produced outputs
 
-Mid chain conditionals: run `$requirements-revised-project` (Phase 2A) when requirements change, `#generate-framework-docs` / `#update-framework-docs` (Phase 3A) after stack selection or on dependency upgrades, and `$documentation-plantUML-diagram` (Phase 4D) during the design phases.
+Mid chain conditionals: run `$requirements-revised-project` (Phase 2A) when requirements change, `#generate-framework-docs` / `#update-framework-docs` (Phase 3A) after stack selection or on dependency upgrades, and `#generate-plantuml-diagram` (Phase 4D) during the design phases.
 
 ## Chain Dependencies
 
@@ -805,6 +833,7 @@ Each phase's primary output becomes a required input for the next phase.
 
 | Phase | Required Output for Next Phase |
 | --- | --- |
+| Phase 0: Proposal & Pricing (conditional) | Client engagement artifacts under `docs/business/` (optional business context) |
 | Phase 1: Vision Statement Generation | Vision Statement Document |
 | Phase 2: Initial Project Requirements Management | Core Requirements Document |
 | Phase 3: Technology Stack Generation | Technology Stack Document |
@@ -889,6 +918,10 @@ Verify each transition before moving to the next phase.
 
     - Verify the chain has produced outputs to build the tutorial from
 
+17. **Pre Project → Proposal & Pricing (Phase 0, conditional)**
+
+    - Verify client engagement artifacts are needed; otherwise skip directly to Phase 1
+
 ### Chain Break Prevention
 
 - Never skip phases or assume outputs
@@ -938,16 +971,16 @@ Remember: The strength of this workflow lies in its chained nature. Each phase b
 
 ## Orchestrator Support (not chain phases)
 
-The conditional phases above cover the former on-demand gates. Two support
-entries remain outside the phases:
+The conditional phases above cover the former on-demand gates. One support
+entry remains outside the phases:
 
 | Skill | When to invoke |
 | --- | --- |
-| `$core-framework-detection` | Invoked inside Frontend Design (Phase 4B); not run directly |
 | `$session-checkpoint` | Between sessions; records chain position |
 
-`$ci-pipeline` is routed, not chained: a task touching CI/CD files activates
-it via the Conventions Reference Routing row in `.agent/AGENTS.md`.
+`$deployment-release` (Track A) is also routed for per PR CI/CD pipeline tasks
+via the Conventions Reference Routing row in `.agent/AGENTS.md` (paired with
+`.agent/specs/coolify/SKILL.md` when targeting Coolify).
 
 ## SDLC Coverage
 
@@ -955,8 +988,8 @@ Record of SDLC areas covered by this chain's phases and routed skills:
 
 - [x] Unit / component / integration / end-to-end testing (unit: Phase 7B.1 per step; component: Phase 7B.2 per UI story; integration: Phase 7B.3 per story; E2E: Phase 7B.4 at sprint close)
 - [x] Deployment / release workflow (Phase 11, conditional)
-- [x] CI/CD pipeline management (routed: `$ci-pipeline` via `.agent/AGENTS.md`; conventions reference: `.agent/specs/references/ci-cd-best-practices.md`)
-- [x] Monitoring / observability (Phase 10, conditional; deployment-window monitoring: Phase 11 / `$deployment-release` STEP 5)
+- [x] CI/CD pipeline management (routed: `$deployment-release` Track A via `.agent/AGENTS.md`; conventions reference: `.agent/specs/references/ci-cd-best-practices.md`)
+- [x] Monitoring / observability (Phase 10, conditional; deployment-window monitoring: Phase 11 / `$deployment-release` STEP 6)
 - [x] Incident response (Phase 13, conditional; on-call rotation and the incident workflow are foundations in Phase 10 / `$monitoring-observability` STEP 7)
 
 <!-- sentinel: workflows/project-scaffolding-chain -->

@@ -20,6 +20,7 @@ First, ensure correct mode for the planning phase: lead with the identity senten
 CRITICAL: Planning Phase vs Implementation Phase
 
 PLANNING PHASE (ask mode):
+
 - Focus purely on WHAT needs to be done
 - NO technical details or implementation specifics until the user approves creating an implementation plan (STEP 2 Y)
 - NO references to specific components or libraries until the user approves creating an implementation plan (STEP 2 Y)
@@ -31,6 +32,7 @@ PLANNING PHASE (ask mode):
 - WAIT for plan approval before ANY code discussion
 
 IMPLEMENTATION PHASE (code mode):
+
 - Review Developer Notes as helpful suggestions
   - Developer Notes are included in the story steps analysis (`S<X.Y>-story-steps.md`) under each step, or in the sprint story.
   - Review them AFTER entering `/code`, BEFORE writing code, but treat them as suggestions, not strict requirements.
@@ -54,13 +56,14 @@ Load `references/gotchas.md` before starting `[STEP 1]`.
 
 ### [STEP 1] Verify Required Context
 
-Ask the user: "Are the story steps report, sprint story, dependency context files — and, for a UI/frontend story, the approved frontend design artifact — currently loaded in your context? If yes, name them. (Y/N)" — do not assess context contents yourself (Critical Rule 3). Required items:
+Read the copies already in context and verify each required file with a verbatim quote of a distinctive line (heading, sentinel, or unique phrase) from it — never ask the user to name or confirm loaded files (Critical Rule 3). Required items:
+
 1. The story steps report (`docs/analysis/S<X.Y>-story-steps.md`)
 2. The sprint story (`docs/sprints/sprint_[number]_stories.md`)
 3. Approved dependencies or dependency context from the Dependency Management workflow (`docs/dependencies/S<X.Y>-dependencies.md` when a report was generated)
 4. For UI/frontend stories: the approved design direction and file inventory from Frontend Design (default `docs/architecture/frontend_design.md`); skip this item for non-UI stories
 
-Fill the Context Findings Template from `references/templates.md` only from files the user named or that were added this session — never from transcript recall.
+Fill the Context Findings Template from `references/templates.md` only from the quote scan above — never from transcript recall.
 
 ## Step Requirements (`[STEP 2]`)
 
@@ -115,7 +118,7 @@ Use #implement-step S<X.Y> [number+1] to proceed with the next step in the Story
 IMPORTANT: Story steps must be implemented in the order defined in S<X.Y>-story-steps.md. Even if subsequent steps appear to be satisfied, they must be explicitly reviewed when reached.
 ```
 
-## Status Command (`#implementation-status`)
+## Implementation Progress (`#implementation-status`)
 
 ```text
 Implementation Progress - Story S<X.Y> - Step [number]:
@@ -126,7 +129,7 @@ Implementation Progress - Story S<X.Y> - Step [number]:
 Use #implement-step S<X.Y> [step-number] to continue
 ```
 
-[STOP - If any items are missing, list them and wait for user to provide them. For a missing frontend design artifact on a UI story, suggest running `$architecture-frontend-design` to generate it]
+[STOP - If any items are missing, first emit a bounded listing of the item's expected location (for example `git --no-pager ls-files docs/analysis/` for the story steps report) to locate the actual path, then ask the user to add it with `/read-only` and wait. For a missing frontend design artifact on a UI story, suggest running `$architecture-frontend-design` to generate it]
 
 ### [STEP 2] Present Step Requirements
 
@@ -160,6 +163,7 @@ After receiving `approved`, say EXACTLY the Mode Transition Template from `refer
 ### [STEP 5] Implement, Validate, and Run Guided Verification
 
 After implementation is complete:
+
 1. Review all changed files for syntax and formatting errors.
 2. Run any relevant project checks or tests available.
 3. If validation fails, fix the issues and validate again.
@@ -176,6 +180,7 @@ never re-compose applied content from memory: the applied file state is
 the source for the next block's SEARCH (re-request the file if unsure).
 
 Guided Verification walkthrough — present the plan's verification steps one at a time, in order:
+
 1. Present the action: for a command, emit it as a single-line fenced bash code block so the user can run it (per the code-mode gate in `.agent/AGENTS.md`); for an interaction, give the precise instruction.
 2. State the trusted outcome verbatim from the approved plan.
 3. Ask the user to perform the action and reply "Y" if the observed outcome matches the trusted outcome, or "N" if it does not (describing what they observed).
@@ -189,6 +194,7 @@ Present the Final Status Template from `references/templates.md` verbatim.
 ## Status Command (`#implementation-status`)
 
 When `#implementation-status S<X.Y> [step-number]` is seen:
+
 - If [step-number] is provided, respond with the Status Command Template from `references/templates.md`.
 - If [step-number] is omitted, ask the user to provide a specific step number before reporting status.
 

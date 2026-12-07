@@ -4,7 +4,7 @@
 
 - Tested With:
   - Aider
-  - LLM: GLM 5.3 Flash
+  - LLM: Gemini 4 Neon
 - Potential Compatible Assistants:
   - Other Claude models
   - GitHub Copilot (with modifications)
@@ -43,7 +43,7 @@
 ## Command Behavior
 
 - `$workflows-post-scaffolding-chain`: Starts or resumes the chain — presentation of the phase command table, phase selection, on-demand loading of the selected phase's SKILL.md, then a [STOP] waiting for the user to run a phase command.
-- Phase commands (`$planning-implementation-analysis`, `$planning-sprint-story`, `$requirements-revised-project`, `$architecture-frontend-design`, `$architecture-mobile-app-design`, `$planning-story-analysis S<X.Y>`, `$code-implementation S<X.Y> [step-number]`, `#generate-framework-docs` / `#update-framework-docs`, `$documentation-plantUML-diagram`, `$code-review [path]`, `$testing-unit-test S<X.Y> [step-number]`, `$testing-component-test S<X.Y>`, `$testing-integration-test S<X.Y>`, `$testing-e2e-test`, `$code-pentest`, `$code-dependency-management`, `#analyze-health`, `$monitoring-observability`, `$deployment-release`, `$documentation-project-README`, `$incident-response`, `$learning-project-tutor`): activate the corresponding phase. The authoritative command table lives in SKILL.md.
+- Phase commands (`$planning-implementation-analysis`, `$planning-sprint-story`, `$requirements-revised-project`, `$architecture-frontend-design`, `$architecture-mobile-app-design`, `$planning-story-analysis S<X.Y>`, `$code-implementation S<X.Y> [step-number]`, `#generate-framework-docs` / `#update-framework-docs`, `#generate-plantuml-diagram`, `$code-review [path]`, `$testing-unit-test S<X.Y> [step-number]`, `$testing-component-test S<X.Y>`, `$testing-integration-test S<X.Y>`, `$testing-e2e-test`, `$code-pentest`, `$code-dependency-management`, `#analyze-health`, `$monitoring-observability`, `$deployment-release`, `$documentation-project-README`, `$incident-response`, `$learning-project-tutor`): activate the corresponding phase. The authoritative command table lives in SKILL.md.
 
 ## Gotchas / Sync Notes
 
@@ -63,8 +63,8 @@
 
 ## Version
 
-- Current Version: 1.12.0
-- Last Updated: 2026-12-05
+- Current Version: 1.12.2
+- Last Updated: 2026-12-06
 - Stability: Experimental
 
 ## Purpose

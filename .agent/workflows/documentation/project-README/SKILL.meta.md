@@ -2,9 +2,8 @@
 
 ## AI Assistant Compatibility
 
-- Tested With:
-  - Aider
-  - GLM 5.3 Flash (August 27, 2026 release)
+- Tested With: Aider
+- LLM: Gemini 4 Neon
 - Potential Compatible Assistants:
   - Other Claude models
   - GitHub Copilot (with modifications)
@@ -48,23 +47,27 @@
   setup, analysis, generation, validation loop, then output as a saved
   file (requires `/code` mode) or a copyable markdown block.
 
-## Gotchas / Sync Notes
+## Best Practices
 
-- Preserve manually maintained README content (badges, team documentation,
-  custom sections) when updating an existing README.
-- `/read-only` and `/drop` commands must use the full path including
-  `.agent/`.
-- Use actual commands from package/config files, never placeholders.
-- Keep the README structure template and workflow steps authoritative in
-  SKILL.md. Do not duplicate them here.
-- The sentinel line `<!-- sentinel: documentation/project-README -->` must
-  remain the final content line of SKILL.md; the orchestrator quotes it to
-  detect truncated loads.
+- Preserve manually maintained sections when updating an existing `README.md`.
+- Extract exact commands and versions from config files, scripts, and root `AGENTS.md`.
+- Consolidate repeated setup recipes with section links to prevent documentation drift.
+
+## Potential Challenges
+
+- Reference drift between `SKILL.md` and `references/` (`gotchas.md`, `templates.md`, `rules.md`).
+- Overwriting manually curated sections when refreshing an established `README.md`.
+
+## Recommended Mitigation Strategies
+
+- Keep templates authoritative in `references/templates.md` and review `references/` whenever `SKILL.md` changes.
+- Validate every generated command, path, and preserved section against loaded files in Step 4 before saving.
+- Keep `<!-- sentinel: documentation/project-README -->` as the final content line of `SKILL.md`.
 
 ## Version
 
-- Current Version: 1.0.1
-- Last Updated: 2026-12-05
+- Current Version: 1.1.0
+- Last Updated: 2026-12-06
 - Stability: Experimental
 
 ## Purpose

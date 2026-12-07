@@ -1,9 +1,10 @@
-# Metadata: # Incident Response Prompt
+# Metadata: Incident Response Prompt
 
 ## AI Assistant Compatibility
 
 - Tested With:
   - Aider
+  - LLM: Gemini 4 Neon
 - Potential Compatible Assistants:
   - Other Claude models
   - GitHub Copilot (with modifications)
@@ -40,6 +41,25 @@
 - Diagram Support: None
 - Chained Workflow: Yes (conditional phase: Phase 13 scaffolding, Phase 5 post-scaffolding)
 
+## Best Practices
+
+- Load `references/gotchas.md` before intake and `references/templates.md` before drafting updates or postmortems.
+- Pin incident onset from monitoring or user evidence rather than the time someone first noticed the issue.
+- Reassess severity whenever new evidence widens or narrows user impact, and update the timeline immediately.
+- Require explicit `/code proceed` approval before applying any code or configuration mitigation.
+
+## Potential Challenges
+
+- Reference drift between `SKILL.md` and `references/` (`gotchas.md`, `templates.md`, `rules.md`) after workflow updates.
+- Premature resolution claims before dashboards or user reports confirm sustained recovery.
+- Speculation or blameful phrasing creeping into live updates and postmortems under time pressure.
+
+## Recommended Mitigation Strategies
+
+- Keep `references/rules.md` and `references/templates.md` synchronized with `SKILL.md` whenever steps or templates change.
+- Run the Validation Checklist in `references/rules.md` before closing an incident or saving final artifacts.
+- Use `$session-checkpoint` during long incidents so timeline state and completed steps survive `/clear`.
+
 ## Command Behavior
 
 - `$incident-response`: Starts or resumes the incident response workflow — intake and context verification, severity and roles, first status update and cadence, mitigation and resolution confirmation, blameless postmortem, artifact save.
@@ -49,26 +69,28 @@
 ## Gotchas / Sync Notes
 
 - Conditional chain phase: Phase 13 in the project scaffolding chain, Phase 5 in the post-scaffolding chain; event driven, runs when an incident is active or a postmortem is due.
-- Covers the Incident response item in both chains' SDLC Coverage sections; on-call rotation and the incident workflow from `$monitoring-observability` STEP 7 are its foundations.
-- Release-specific rollback triggers stay in `$deployment-release` STEP 5; this skill consumes them during mitigation but does not redefine them.
+- Covers the Incident response item in both chains' SDLC Coverage sections; on call rotation and the incident workflow from `$monitoring-observability` STEP 7 are its foundations.
+- Release rollback triggers stay in `$deployment-release` STEP 6; this skill consumes them during mitigation without redefining them.
 - Postmortem action items feed the next sprint via `$planning-sprint-story` in the post-scaffolding chain.
-- The sentinel line `<!-- sentinel: incident/response -->` must remain the final content line of SKILL.md; the orchestrator quotes it to detect truncated loads.
+- Detailed gotchas, output templates, core rules, and the validation checklist live in `references/` (`gotchas.md`, `templates.md`, `rules.md`) and must stay in sync with `SKILL.md`.
+- The sentinel line `<!-- sentinel: incident/response -->` must remain the final content line of `SKILL.md`; the orchestrator quotes it to detect truncated loads.
 
 ## Version
 
-- Current Version: 1.0.2
-- Last Updated: 2026-12-05
+- Current Version: 1.1.0
+- Last Updated: 2026-12-07
 - Stability: Experimental
 
 ## Purpose
 
-This metadata file describes the incident response prompt. The workflow steps, core rules, and validation checklist are defined in SKILL.md.
+This metadata file describes the incident response prompt. The workflow steps are defined in `SKILL.md`, and supporting gotchas, templates, rules, and checklists live in `references/`.
 
 ## Sync / Validation Checklist
 
 Before considering this metadata file current, verify:
 
-- [ ] Command Behavior matches the commands in SKILL.md
-- [ ] Gotchas / Sync Notes reflect the current SKILL.md gotchas
-- [ ] Version and Last Updated are incremented after SKILL.md changes
+- [ ] Command Behavior matches the commands in `SKILL.md`
+- [ ] Gotchas / Sync Notes reflect `SKILL.md` and `references/gotchas.md`
+- [ ] `references/templates.md` and `references/rules.md` stay aligned with `SKILL.md`
+- [ ] Version and Last Updated are incremented after `SKILL.md` changes
 - [ ] No workflow details, core rules, or validation points are duplicated here

@@ -96,6 +96,13 @@ stable version the manifest records; the pack must direct
 legacy-version work to its upgrade notes to upgrade to the latest
 stable before any `rules/` topic is used.
 
+Use the `$documentation-framework-docs` workflow
+(`.agent/workflows/documentation/framework-docs/SKILL.md`) to run these
+distillation tasks: `#generate-framework-docs` for an initial pack
+distillation and `#update-framework-docs` to refresh `rules/`,
+`references/upgrade-notes/`, and `references/source-listing-<version>.json`
+when the freshness check finds a newer release.
+
 ## Adding a pack
 
 1. Create `<pack>/` with `SKILL.md`, `SKILL.meta.md`, `rules/`, and
@@ -104,8 +111,10 @@ stable before any `rules/` topic is used.
    `SKILL.md`.
 3. Framework packs link their language pack (for example, Elgg links
    `php-best-practices/SKILL.md`).
-4. If the pack distills upstream documentation, add the provenance
-   manifest and freshness check per Source freshness.
+4. If the pack distills upstream documentation, use
+   `$documentation-framework-docs` (`#generate-framework-docs` targeting
+   `.agent/specs/<pack>/`) and add the provenance manifest and
+   freshness check per Source freshness.
 5. Run `python3 -m pytest tests/test_s4_2_step1.py`.
 
 ## Migrating a flat file

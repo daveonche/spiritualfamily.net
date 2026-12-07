@@ -97,6 +97,7 @@ When reviewing an `AGENTS.md` file, verify:
 - [ ] Follows the GFM rules in
       `references/github-flavored-markdown.md`.
 - [ ] Detail lives in referenced files, not duplicated inline.
+- [ ] Streamlined format kept: substance verbatim, no flag-by-flag tutorials (Streamlined Format hard rule).
 
 ## Gotchas
 
@@ -113,6 +114,14 @@ When reviewing an `AGENTS.md` file, verify:
 Before committing `AGENTS.md` changes: render-check against the GFM rules,
 run every listed command once to confirm it works, and re-check the review
 checklist above.
+
+## Streamlined Format (hard rule)
+
+When creating or updating any `AGENTS.md` covered by this convention, keep
+the streamlined format: preserve every command, flag, prerequisite, and
+authoring rule verbatim; strip redundant prose and flag-by-flag tutorials,
+never substance. Detailed rationale lives in referenced files (progressive
+disclosure above), not duplicated in the root file.
 
 ## Bounded Test-Command Format (hard rule)
 
