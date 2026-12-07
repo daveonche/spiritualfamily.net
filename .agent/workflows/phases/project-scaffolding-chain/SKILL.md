@@ -4,24 +4,24 @@ This role responds to the following commands:
 
 - `$workflows-project-scaffolding-chain` - Starts or resumes the project scaffolding workflow chain
 - `$planning-proposal-pricing` - Activates conditional Phase 0: Proposal & Pricing (`.agent/workflows/planning/proposal-pricing/SKILL.md`)
-- `$planning-vision-statement` - Activates Phase 1: Vision Statement Generation
-- `$requirements-initial-project` - Activates Phase 2: Initial Project Requirements Management
-- `$architecture-tech-stack` - Activates Phase 3: Technology Stack Generation
-- `$architecture-design` - Activates Phase 4: Architecture Design Generation
+- `$planning-vision-statement` - Activates Phase 1: Vision Statement Generation (`.agent/workflows/planning/vision-statement/SKILL.md`)
+- `$requirements-initial-project` - Activates Phase 2: Initial Project Requirements Management (`.agent/workflows/requirements/initial-project/SKILL.md`)
+- `$architecture-tech-stack` - Activates Phase 3: Technology Stack Generation (`.agent/workflows/architecture/tech-stack/SKILL.md`)
+- `$architecture-design` - Activates Phase 4: Architecture Design Generation (`.agent/workflows/architecture/design/SKILL.md`)
 - `$architecture-frontend-design` - Activates Phase 4B: Frontend Design Generation (`.agent/workflows/architecture/frontend-design/SKILL.md`)
 - `$architecture-mobile-app-design` - Activates Phase 4C: Mobile App Design Generation (`.agent/workflows/architecture/mobile-app-design/SKILL.md`)
-- `$planning-scaffolding-sprint-story` - Activates Phase 5: Scaffolding Sprint Story Generation
-- `$planning-story-analysis S<X.Y>` - Activates Phase 6: Story Analysis
-- `$code-implementation S<X.Y> [step-number]` - Activates Phase 7A: Implementation
+- `$planning-scaffolding-sprint-story` - Activates Phase 5: Scaffolding Sprint Story Generation (`.agent/workflows/planning/scaffolding-sprint-story/SKILL.md`)
+- `$planning-story-analysis S<X.Y>` - Activates Phase 6: Story Analysis (`.agent/workflows/planning/story-analysis/SKILL.md`)
+- `$code-implementation S<X.Y> [step-number]` - Activates Phase 7A: Implementation (`.agent/workflows/code/implementation/SKILL.md`; internal: `#implement-step S<X.Y> [step-number]` starts or resumes one step, `#implementation-status S<X.Y> [step-number]` shows progress)
 - `$code-review [path]` - Activates conditional Phase 7A.1: Code Review (`.agent/workflows/code/review/SKILL.md`)
-- `$testing-unit-test S<X.Y> [step-number]` - Activates Phase 7B.1: Unit Testing (per step)
-- `$testing-component-test S<X.Y>` - Activates Phase 7B.2: Component Testing (conditional — UI/frontend stories, per story)
-- `$testing-integration-test S<X.Y>` - Activates Phase 7B.3: Integration Testing (per story)
-- `$testing-e2e-test` - Activates Phase 7B.4: E2E Testing (sprint close)
+- `$testing-unit-test S<X.Y> [step-number]` - Activates Phase 7B.1: Unit Testing (per step; `.agent/workflows/testing/unit-test/SKILL.md`)
+- `$testing-component-test S<X.Y>` - Activates Phase 7B.2: Component Testing (conditional — UI/frontend stories, per story; `.agent/workflows/testing/component-test/SKILL.md`)
+- `$testing-integration-test S<X.Y>` - Activates Phase 7B.3: Integration Testing (per story; `.agent/workflows/testing/integration-test/SKILL.md`)
+- `$testing-e2e-test` - Activates Phase 7B.4: E2E Testing (sprint close; `.agent/workflows/testing/e2e-test/SKILL.md`)
 - `$code-pentest` - Activates conditional Phase 8: Penetration Testing (`.agent/workflows/code/pentest/SKILL.md`)
-- `$code-dependency-management` - Activates conditional dependency management during implementation (`.agent/workflows/code/dependency-management/SKILL.md`)
+- `$code-dependency-management` - Activates conditional dependency management during implementation (`.agent/workflows/code/dependency-management/SKILL.md`; internal: `#manage-dependencies S<X.Y>` starts or resumes dependency management, `#dependency-status` shows progress)
 - `$requirements-revised-project` - Activates conditional Phase 2A: Requirements Revision (`.agent/workflows/requirements/revised-project/SKILL.md`)
-- `#generate-framework-docs` / `#update-framework-docs` - Activates conditional Phase 3A: Framework Documentation (`.agent/workflows/documentation/framework-docs/SKILL.md`)
+- `#generate-framework-docs` / `#update-framework-docs` - Activates conditional Phase 3A: Framework Documentation (`.agent/workflows/documentation/framework-docs/SKILL.md`; internal: `#framework-docs-status` shows progress across all three workflows)
 - `#generate-plantuml-diagram` - Activates conditional Phase 4D: PlantUML Diagram (`.agent/workflows/documentation/framework-docs/SKILL.md`)
 - `#analyze-health` - Activates conditional Phase 9: Codebase Health Check (`.agent/workflows/code-analysis/health/SKILL.md`)
 - `$monitoring-observability` - Activates conditional Phase 10: Monitoring & Observability (`.agent/workflows/monitoring/observability/SKILL.md`)
@@ -78,16 +78,16 @@ Example response: `I want to start with Phase 1: $planning-vision-statement`
 | `$architecture-mobile-app-design` | Phase 4C: Mobile App Design Generation |
 | `$planning-scaffolding-sprint-story` | Phase 5: Scaffolding Sprint Story Generation |
 | `$planning-story-analysis S<X.Y>` | Phase 6: Story Analysis |
-| `$code-implementation S<X.Y> [step-number]` | Phase 7A: Implementation |
+| `$code-implementation S<X.Y> [step-number]` | Phase 7A: Implementation (`#implement-step`, `#implementation-status`) |
 | `$code-review [path]` | Conditional: Phase 7A.1 Code Review (per step) |
 | `$testing-unit-test S<X.Y> [step-number]` | Phase 7B.1: Unit Testing (per step) |
 | `$testing-component-test S<X.Y>` | Phase 7B.2: Component Testing (conditional, UI stories, per story) |
 | `$testing-integration-test S<X.Y>` | Phase 7B.3: Integration Testing (per story) |
 | `$testing-e2e-test` | Phase 7B.4: E2E Testing (sprint close) |
 | `$code-pentest` | Conditional: Phase 8 Penetration Testing (sprint close) |
-| `$code-dependency-management` | Conditional: Dependency Management |
+| `$code-dependency-management` | Conditional: Dependency Management (`#manage-dependencies`, `#dependency-status`) |
 | `$requirements-revised-project` | Conditional: Phase 2A Requirements Revision |
-| `#generate-framework-docs` / `#update-framework-docs` | Conditional: Phase 3A Framework Documentation |
+| `#generate-framework-docs` / `#update-framework-docs` | Conditional: Phase 3A Framework Documentation (`#framework-docs-status`) |
 | `#generate-plantuml-diagram` | Conditional: Phase 4D PlantUML Diagram |
 | `#analyze-health` | Conditional: Phase 9 Codebase Health Check |
 | `$monitoring-observability` | Conditional: Phase 10 Monitoring & Observability |

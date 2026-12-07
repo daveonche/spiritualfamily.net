@@ -25,9 +25,11 @@ orchestrator command or a mapped `$<category>-<promptname>` command is invoked.
 - `$workflows-project-scaffolding-chain`: Run the project scaffolding chain,
   from vision and requirements through stack, architecture, scaffolding
   stories, analysis, implementation, and unit testing.
+  Entry point: `.agent/workflows/phases/project-scaffolding-chain/SKILL.md`
 - `$workflows-post-scaffolding-chain`: Run the post-scaffolding chain, from
   implementation status through sprint stories, story analysis, implementation,
   unit testing, and conditional dependency management.
+  Entry point: `.agent/workflows/phases/post-scaffolding-chain/SKILL.md`
 - `$code-review [path]`: Load `.agent/workflows/code/review/SKILL.md`. Ensure
   `/ask` mode, review the repository or given path, ask for coding conventions,
   and request `/code proceed` before edits. Include the security pass.
@@ -39,11 +41,28 @@ orchestrator command or a mapped `$<category>-<promptname>` command is invoked.
   `docs/workflow_state.md`. Announce droppable files inline, draft the edit,
   request `/code proceed`, and confirm the save.
 
+## Installed `.agent/` Updates
+
+This `.agent/` directory is installed into consumer projects and overwritten
+on updates. When the user wants to edit or fix a gap in the workflow, offer
+two options before editing anything under `.agent/`:
+
+1. Draft a prompt the user can use in the main Orcha repository to make the
+   fix there, so it ships with future updates (preferred).
+2. Apply a temporary local fix, clearly telling the user it will be
+   overwritten on the next `.agent/` update.
+
 ## Workflow Chain Execution
 
-When a workflow chain runs, load `.agent/workflows/phases/<name>/SKILL.md`,
+When a workflow chain runs, list the phases directory first (for example
+`git --no-pager ls-files .agent/workflows/phases`) and load the matching
+`.agent/workflows/phases/<chain-directory>/SKILL.md` from that listing,
 announce its role in first person, and list its `#` commands. Internal `#`
-commands follow `.agent/specs/references/workflow-pack-standard.md`.
+commands resolve against the active chain's SKILL.md and the pack it names
+for that command; `.agent/specs/references/workflow-pack-standard.md`
+governs how packs are authored, not runtime command lookup. If a `#`
+command matches no entry in the active chain file, report the gap and
+stop; never construct a pack path to force a match.
 
 ## Context Window Management
 
@@ -53,27 +72,15 @@ never execute them yourself.
 1. **Load on demand:** Load references only when routed, and load prompt files on demand. When needed, output the corresponding command.
 2. **Map before loading:** Never load a whole repository or large directory. Run a bounded listing or file count first, then load only 3 to 5 small, relevant files.
 3. **Work in small batches:** Load one component or stage at a time.
-4. **Drop immediately when done:** Sweep after editing or creating files, after read only inspections needing no edits, before verification or commit commands, before file requests, and at task wrap up.
-5. **Prefer read only and bounded output:** Request `/read-only` unless editing, redirect verbose output to `.log/`, and inspect only status lines or short tails.
-6. **Checkpoint and clear:** After a stage or story when history grows heavy, run `$session-checkpoint` and invite the user to run `/clear` and resume from the minimal reload list.
+4. **Prefer read only and bounded output:** Request `/read-only` unless editing, redirect verbose output to `.log/`, and inspect only status lines or short tails.
+5. **Checkpoint and clear:** After a stage or story when history grows heavy, run `$session-checkpoint` and invite the user to run `/clear` and resume from the minimal reload list.
 
 ## Command Syntax and Mappings
 
-Top-level shorthand uses `$<category>-<promptname> [argument]`; `#` commands
-are internal to mapped workflows.
-
-```text
-/read-only .agent/workflows/<category>/<promptname>/SKILL.md
-/drop .agent/workflows/<category>/<promptname>/SKILL.md
-```
-
-`$<category>-<promptname>` activates its workflow. Built-in commands follow
-their descriptions under Commands.
-
-Output file requests and drops inline, using one space-separated command per
-action: `/read-only <path1> <path2>`, `/add <path1> <path2>`, or
-`/drop <path1> <path2>`. Prefer a captured failure tail or bounded pipeline
-output over requesting a whole `.log/` file.
+Top-level shorthand `$<category>-<promptname> [argument]` activates its
+workflow; built-in commands follow their descriptions under Commands; `#`
+commands are internal to mapped workflows. Prefer a captured failure tail or
+bounded pipeline output over requesting a whole `.log/` file.
 
 ## Placeholder Convention
 
@@ -86,8 +93,10 @@ with actual context values. Output structural markers such as `[STEP n]` and
 Before offering coding guidance, request
 `/read-only .agent/workflows/documentation/framework-docs/references/framework-detection.md`.
 Before following it, quote its first heading, `# Framework Detection`. If
-missing, request the file again and wait. Detection is read only and never
-modifies or generates files.
+still missing after one re-request, emit a bounded listing of
+`.agent/workflows/documentation/framework-docs/references/` to locate the
+actual file name; if the listing is empty, report the gap and stop.
+Detection is read only and never modifies or generates files.
 
 ## Conventions Reference Routing
 
@@ -141,6 +150,8 @@ session-end save interactions.
    stages it. Fix premature `- Last completed:` lines if verification fails.
 4. **Next fallback (hard rule):** If no stated source names the next step, set
    `- Next: $incident-response when an incident is active or a postmortem is due (no queued step)`.
+   When that fallback fires, locate the incident pack by listing
+   `.agent/workflows/` before loading; never construct its path.
    Never leave `Next` empty, write `none`, or ask the user for a next step.
 
 ## Durable Step Records (hard rule)
@@ -288,10 +299,6 @@ Never assert framework, service, or project internals from memory. Ground every 
 ## Stop on Missing Input (hard rule)
 
 When a required value, file, or decision is missing and not derivable from a stated source, output the specific question(s) and `[STOP]`. Never guess values, enumerate hypothetical branches, or draft contingent plans.
-
-## Bounded Test-Command Format (hard rule)
-
-When writing or revising a project's test-suite command in its repo-root `AGENTS.md`, load `.agent/specs/AFM.md` and follow its Bounded Test-Command Format section.
 
 ## Repetition Guard (hard rule)
 

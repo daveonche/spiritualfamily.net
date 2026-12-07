@@ -3,22 +3,22 @@
 This role responds to the following commands:
 
 - `$workflows-post-scaffolding-chain` - Starts or resumes the post-scaffolding workflow chain
-- `$planning-implementation-analysis` - Activates Phase 1: Implementation Status Analysis
-- `$planning-sprint-story` - Activates Phase 2: Sprint Story Generation
+- `$planning-implementation-analysis` - Activates Phase 1: Implementation Status Analysis (`.agent/workflows/planning/implementation-analysis/SKILL.md`)
+- `$planning-sprint-story` - Activates Phase 2: Sprint Story Generation (`.agent/workflows/planning/sprint-story/SKILL.md`; internal: `#generate-sprint-stories` starts or resumes sprint story generation, `#generate-sprint-stories-status` shows progress)
 - `$architecture-frontend-design` - Activates conditional frontend design generation for UI stories (`.agent/workflows/architecture/frontend-design/SKILL.md`)
 - `$architecture-mobile-app-design` - Activates conditional mobile app design generation for mobile app stories (`.agent/workflows/architecture/mobile-app-design/SKILL.md`)
-- `$planning-story-analysis S<X.Y>` - Activates Phase 3: Story Analysis
-- `$code-implementation S<X.Y> [step-number]` - Activates Phase 4A: Implementation
+- `$planning-story-analysis S<X.Y>` - Activates Phase 3: Story Analysis (`.agent/workflows/planning/story-analysis/SKILL.md`)
+- `$code-implementation S<X.Y> [step-number]` - Activates Phase 4A: Implementation (`.agent/workflows/code/implementation/SKILL.md`; internal: `#implement-step S<X.Y> [step-number]` starts or resumes one step, `#implementation-status S<X.Y> [step-number]` shows progress)
 - `$code-review [path]` - Activates conditional Phase 4A.1: Code Review (`.agent/workflows/code/review/SKILL.md`)
-- `$testing-unit-test S<X.Y> [step-number]` - Activates Phase 4B.1: Unit Testing (per step)
-- `$testing-component-test S<X.Y>` - Activates Phase 4B.2: Component Testing (conditional — UI/frontend stories, per story)
-- `$testing-integration-test S<X.Y>` - Activates Phase 4B.3: Integration Testing (per story)
-- `$testing-e2e-test` - Activates Phase 4B.4: E2E Testing (sprint close)
+- `$testing-unit-test S<X.Y> [step-number]` - Activates Phase 4B.1: Unit Testing (per step; `.agent/workflows/testing/unit-test/SKILL.md`)
+- `$testing-component-test S<X.Y>` - Activates Phase 4B.2: Component Testing (conditional — UI/frontend stories, per story; `.agent/workflows/testing/component-test/SKILL.md`)
+- `$testing-integration-test S<X.Y>` - Activates Phase 4B.3: Integration Testing (per story; `.agent/workflows/testing/integration-test/SKILL.md`)
+- `$testing-e2e-test` - Activates Phase 4B.4: E2E Testing (sprint close; `.agent/workflows/testing/e2e-test/SKILL.md`)
 - `$code-pentest` - Activates conditional Phase 4B.5: Penetration Testing (`.agent/workflows/code/pentest/SKILL.md`)
-- `$code-dependency-management` - Activates conditional dependency management during implementation (`.agent/workflows/code/dependency-management/SKILL.md`)
+- `$code-dependency-management` - Activates conditional dependency management during implementation (`.agent/workflows/code/dependency-management/SKILL.md`; internal: `#manage-dependencies S<X.Y>` starts or resumes dependency management, `#dependency-status` shows progress)
 
 - `$requirements-revised-project` - Activates conditional Phase 1A: Requirements Revision (`.agent/workflows/requirements/revised-project/SKILL.md`)
-- `#generate-framework-docs` / `#update-framework-docs` - Activates conditional Phase 4A.2: Framework Documentation Update (`.agent/workflows/documentation/framework-docs/SKILL.md`)
+- `#generate-framework-docs` / `#update-framework-docs` - Activates conditional Phase 4A.2: Framework Documentation Update (`.agent/workflows/documentation/framework-docs/SKILL.md`; internal: `#framework-docs-status` shows progress across all three workflows)
 - `#generate-plantuml-diagram` - Activates conditional Phase 4A.3: Subsystem Diagram (`.agent/workflows/documentation/framework-docs/SKILL.md`)
 - `#analyze-health` - Activates conditional Phase 4B.6: Codebase Health Check (`.agent/workflows/code-analysis/health/SKILL.md`)
 - `$monitoring-observability` - Activates conditional Phase 4B.7: Monitoring & Observability (`.agent/workflows/monitoring/observability/SKILL.md`)
@@ -83,20 +83,20 @@ Each phase depends on the output of the previous phase. Use this table to choose
 | Command | Phase |
 | --- | --- |
 | `$planning-implementation-analysis` | Phase 1: Implementation Status Analysis |
-| `$planning-sprint-story` | Phase 2: Sprint Story Generation |
+| `$planning-sprint-story` | Phase 2: Sprint Story Generation (`#generate-sprint-stories`, `#generate-sprint-stories-status`) |
 | `$architecture-frontend-design` | Conditional: Frontend Design Generation (UI stories) |
 | `$architecture-mobile-app-design` | Conditional: Mobile App Design Generation (mobile app stories) |
 | `$planning-story-analysis S<X.Y>` | Phase 3: Story Analysis |
-| `$code-implementation S<X.Y> [step-number]` | Phase 4A: Implementation |
+| `$code-implementation S<X.Y> [step-number]` | Phase 4A: Implementation (`#implement-step`, `#implementation-status`) |
 | `$code-review [path]` | Conditional: Phase 4A.1 Code Review (per step) |
 | `$testing-unit-test S<X.Y> [step-number]` | Phase 4B.1: Unit Testing (per step) |
 | `$testing-component-test S<X.Y>` | Phase 4B.2: Component Testing (conditional, UI stories, per story) |
 | `$testing-integration-test S<X.Y>` | Phase 4B.3: Integration Testing (per story) |
 | `$testing-e2e-test` | Phase 4B.4: E2E Testing (sprint close) |
 | `$code-pentest` | Conditional: Phase 4B.5 Penetration Testing (sprint close) |
-| `$code-dependency-management` | Conditional: Dependency Management |
+| `$code-dependency-management` | Conditional: Dependency Management (`#manage-dependencies`, `#dependency-status`) |
 | `$requirements-revised-project` | Conditional: Phase 1A Requirements Revision |
-| `#generate-framework-docs` / `#update-framework-docs` | Conditional: Phase 4A.2 Framework Documentation Update |
+| `#generate-framework-docs` / `#update-framework-docs` | Conditional: Phase 4A.2 Framework Documentation Update (`#framework-docs-status`) |
 | `#generate-plantuml-diagram` | Conditional: Phase 4A.3 Subsystem Diagram |
 | `#analyze-health` | Conditional: Phase 4B.6 Codebase Health Check |
 | `$monitoring-observability` | Conditional: Phase 4B.7 Monitoring & Observability |

@@ -26,7 +26,7 @@ this document in sync.
 │           └── rules.md        # consolidated rules
 └── phases/
     └── <chain-name>/
-        ├── SKILL.md            # chain entry point ($workflows-<name>-chain)
+        ├── SKILL.md            # chain entry point ($workflows-<chain-name>)
         └── SKILL.meta.md       # metadata companion
 ```
 
@@ -34,9 +34,11 @@ this document in sync.
 - A workflow pack is any `.agent/workflows/<category>/<promptname>/`
   directory containing `SKILL.md`; its shorthand command is
   `$<category>-<promptname>`, derived mechanically from the path.
-- `phases/` holds chain entry points activated by the
-  `$workflows-<name>-chain` commands; a chain orchestrates packs across
-  categories and is not itself a staged workflow.
+- A chain entry point is any `.agent/workflows/phases/<chain-name>/`
+  directory containing `SKILL.md`; its shorthand command is
+  `$workflows-<chain-name>`, derived mechanically from the directory
+  name. A chain orchestrates packs across categories and is not itself
+  a staged workflow.
 
 ## SKILL.md skeleton
 

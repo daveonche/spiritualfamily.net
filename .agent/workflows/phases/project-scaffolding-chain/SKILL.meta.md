@@ -4,7 +4,7 @@
 
 - Tested With:
   - Aider
-  - LLM: Gemini 4 Neon
+  - LLM: GLM 5.3 Flash
 - Potential Compatible Assistants:
   - Other Claude models
   - GitHub Copilot (with modifications)
@@ -61,8 +61,8 @@
 
 ## Version
 
-- Current Version: 1.11.2
-- Last Updated: 2026-12-06
+- Current Version: 1.11.3
+- Last Updated: 2026-12-07
 - Stability: Experimental
 
 ## Purpose
