@@ -208,12 +208,11 @@ references, newly created files, and finished workflow files. Keep only an
 actively running `SKILL.md`, active standing keepers, and files needed for
 the immediate next step.
 
-**Standing keepers (sweep exceptions):** Never list these as droppable while
-their condition holds:
+**Standing keepers (sweep exceptions):** Never list these as droppable:
 
-- `.agent/AGENTS.md` while this orchestrator role is active.
-- The repository root `AGENTS.md` while steps are being verified or committed.
-- `docs/workflow_state.md` while the current task still has steps left. After the final commit at task wrap up it becomes droppable.
+- `.agent/AGENTS.md`
+- The repository root `AGENTS.md`
+- `docs/workflow_state.md`
 
 Run a mechanical sweep at every checkpoint:
 

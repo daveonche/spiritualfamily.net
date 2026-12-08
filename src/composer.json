@@ -15,7 +15,8 @@
 		"coldtrick/site_announcements": "v13.0",
 		"coldtrick/widget_manager": "v18.0.1",
 		"elgg/data_views": "1.0.0",
-		"elgg/elgg": "7.1.4"
+		"elgg/elgg": "7.1.4",
+		"htmlawed/htmlawed": "1.2.15.1"
 	},
 	"require-dev": {
 		"phpunit/phpunit": "9.6.38"

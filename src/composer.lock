@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "775f98b46a9ab40a9924e6662d05914b",
+    "content-hash": "e70321ffd7b9fe3ff685297fa934987f",
     "packages": [
         {
             "name": "bower-asset/jquery-ui-multiselect-widget",

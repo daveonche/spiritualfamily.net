@@ -71,9 +71,9 @@
 
 ### Input Filtering (REQ-FR-PS-9)
 
-- htmlawed/htmlawed ~1.2.15
+- htmlawed/htmlawed 1.2.15.1
   - Purpose: HTML input filtering
-  - Chosen because: runtime dependency of elgg/elgg 7.1.4 itself (vendor record: `"htmlawed/htmlawed": "~1.2.15"` in its composer.json); not pinned in the project file
+  - Chosen because: runtime dependency of elgg/elgg 7.1.4 itself (vendor record: `"htmlawed/htmlawed": "~1.2.15"` in its composer.json); pinned exactly in the project file at the version the resolution selects
 
 ## Bundled Elgg 7.1.4 Plugins (no Composer packages required)
 
