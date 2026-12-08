@@ -1,6 +1,24 @@
 {
         "packages": [
                 {
+                        "name": "bower-asset/jquery-ui-multiselect-widget",
+                        "version": "v3.0.1",
+                        "version_normalized": "3.0.1.0",
+                        "source": {
+                                "type": "git",
+                                "url": "git@github.com:ehynds/jquery-ui-multiselect-widget.git",
+                                "reference": "7efce3706f2a9ebb7bafebc0320b3644d3f62bd2"
+                        },
+                        "dist": {
+                                "type": "zip",
+                                "url": "https://api.github.com/repos/ehynds/jquery-ui-multiselect-widget/zipball/7efce3706f2a9ebb7bafebc0320b3644d3f62bd2",
+                                "reference": "7efce3706f2a9ebb7bafebc0320b3644d3f62bd2"
+                        },
+                        "type": "bower-asset",
+                        "installation-source": "dist",
+                        "install-path": "../bower-asset/jquery-ui-multiselect-widget"
+                },
+                {
                         "name": "cakephp/chronos",
                         "version": "3.5.2",
                         "version_normalized": "3.5.2.0",
@@ -459,6 +477,462 @@
                                 "source": "https://github.com/cakephp/utility"
                         },
                         "install-path": "../cakephp/utility"
+                },
+                {
+                        "name": "coldtrick/analytics",
+                        "version": "v5.0",
+                        "version_normalized": "5.0.0.0",
+                        "source": {
+                                "type": "git",
+                                "url": "https://github.com/ColdTrick/analytics.git",
+                                "reference": "824831fbce76d2f04982d606a3f0481b2668cd2d"
+                        },
+                        "dist": {
+                                "type": "zip",
+                                "url": "https://api.github.com/repos/ColdTrick/analytics/zipball/824831fbce76d2f04982d606a3f0481b2668cd2d",
+                                "reference": "824831fbce76d2f04982d606a3f0481b2668cd2d",
+                                "shasum": ""
+                        },
+                        "conflict": {
+                                "elgg/elgg": "<5.1"
+                        },
+                        "time": "2024-07-04T13:14:16+00:00",
+                        "type": "elgg-plugin",
+                        "installation-source": "dist",
+                        "notification-url": "https://packagist.org/downloads/",
+                        "license": [
+                                "GPL-2.0-only"
+                        ],
+                        "description": "Adds analytics tracking code (by Google) to all Elgg pages",
+                        "keywords": [
+                                "analytics",
+                                "elgg",
+                                "plugin"
+                        ],
+                        "support": {
+                                "issues": "https://github.com/ColdTrick/analytics/issues",
+                                "source": "https://github.com/ColdTrick/analytics"
+                        },
+                        "funding": [
+                                {
+                                        "url": "https://www.paypal.me/ColdTrick",
+                                        "type": "custom"
+                                },
+                                {
+                                        "url": "https://github.com/ColdTrick",
+                                        "type": "github"
+                                }
+                        ],
+                        "abandoned": true,
+                        "install-path": "../../mod/analytics"
+                },
+                {
+                        "name": "coldtrick/blog_tools",
+                        "version": "v17.0",
+                        "version_normalized": "17.0.0.0",
+                        "source": {
+                                "type": "git",
+                                "url": "https://github.com/ColdTrick/blog_tools.git",
+                                "reference": "55efd66486ea5c76bf9959917649f7d2c750ac4c"
+                        },
+                        "dist": {
+                                "type": "zip",
+                                "url": "https://api.github.com/repos/ColdTrick/blog_tools/zipball/55efd66486ea5c76bf9959917649f7d2c750ac4c",
+                                "reference": "55efd66486ea5c76bf9959917649f7d2c750ac4c",
+                                "shasum": ""
+                        },
+                        "conflict": {
+                                "elgg/elgg": "<7.0"
+                        },
+                        "time": "2026-05-29T09:34:16+00:00",
+                        "type": "elgg-plugin",
+                        "installation-source": "dist",
+                        "notification-url": "https://packagist.org/downloads/",
+                        "license": [
+                                "GPL-2.0-only"
+                        ],
+                        "description": "Offers additional functionality for Blogs",
+                        "homepage": "https://www.coldtrick.com",
+                        "keywords": [
+                                "content",
+                                "elgg",
+                                "plugin"
+                        ],
+                        "support": {
+                                "issues": "https://github.com/ColdTrick/blog_tools/issues",
+                                "source": "https://github.com/ColdTrick/blog_tools"
+                        },
+                        "funding": [
+                                {
+                                        "url": "https://www.paypal.me/ColdTrick",
+                                        "type": "custom"
+                                },
+                                {
+                                        "url": "https://github.com/ColdTrick",
+                                        "type": "github"
+                                }
+                        ],
+                        "install-path": "../../mod/blog_tools"
+                },
+                {
+                        "name": "coldtrick/event_manager",
+                        "version": "v21.2",
+                        "version_normalized": "21.2.0.0",
+                        "source": {
+                                "type": "git",
+                                "url": "https://github.com/ColdTrick/event_manager.git",
+                                "reference": "4cf750408df5f59c8ab120e449ac22f449388967"
+                        },
+                        "dist": {
+                                "type": "zip",
+                                "url": "https://api.github.com/repos/ColdTrick/event_manager/zipball/4cf750408df5f59c8ab120e449ac22f449388967",
+                                "reference": "4cf750408df5f59c8ab120e449ac22f449388967",
+                                "shasum": ""
+                        },
+                        "require": {
+                                "dompdf/dompdf": "~3.1.0",
+                                "kigkonsult/icalcreator": "^2.41",
+                                "npm-asset/fullcalendar": "~6.1.0"
+                        },
+                        "conflict": {
+                                "elgg/elgg": "<7.0"
+                        },
+                        "time": "2026-09-09T13:00:52+00:00",
+                        "type": "elgg-plugin",
+                        "installation-source": "dist",
+                        "notification-url": "https://packagist.org/downloads/",
+                        "license": [
+                                "GPL-2.0-only"
+                        ],
+                        "description": "Manage events, from a simple appointment to a multi day event with day programs and subscriptions",
+                        "homepage": "https://www.coldtrick.com",
+                        "keywords": [
+                                "elgg",
+                                "events",
+                                "plugin"
+                        ],
+                        "support": {
+                                "issues": "https://github.com/ColdTrick/event_manager/issues",
+                                "source": "https://github.com/ColdTrick/event_manager"
+                        },
+                        "funding": [
+                                {
+                                        "url": "https://www.paypal.me/ColdTrick",
+                                        "type": "custom"
+                                },
+                                {
+                                        "url": "https://github.com/ColdTrick",
+                                        "type": "github"
+                                }
+                        ],
+                        "install-path": "../../mod/event_manager"
+                },
+                {
+                        "name": "coldtrick/group_tools",
+                        "version": "v23.2",
+                        "version_normalized": "23.2.0.0",
+                        "source": {
+                                "type": "git",
+                                "url": "https://github.com/ColdTrick/group_tools.git",
+                                "reference": "356de5391d352a58fe3e8d4aadb5f94f80a021e1"
+                        },
+                        "dist": {
+                                "type": "zip",
+                                "url": "https://api.github.com/repos/ColdTrick/group_tools/zipball/356de5391d352a58fe3e8d4aadb5f94f80a021e1",
+                                "reference": "356de5391d352a58fe3e8d4aadb5f94f80a021e1",
+                                "shasum": ""
+                        },
+                        "conflict": {
+                                "elgg/elgg": "<7.0"
+                        },
+                        "time": "2026-08-19T14:55:22+00:00",
+                        "type": "elgg-plugin",
+                        "installation-source": "dist",
+                        "notification-url": "https://packagist.org/downloads/",
+                        "license": [
+                                "GPL-2.0-only"
+                        ],
+                        "description": "Combines different group additions into one plugin",
+                        "homepage": "https://www.coldtrick.com",
+                        "keywords": [
+                                "elgg",
+                                "groups",
+                                "plugin"
+                        ],
+                        "support": {
+                                "issues": "https://github.com/ColdTrick/group_tools/issues",
+                                "source": "https://github.com/ColdTrick/group_tools"
+                        },
+                        "funding": [
+                                {
+                                        "url": "https://www.paypal.me/ColdTrick",
+                                        "type": "custom"
+                                },
+                                {
+                                        "url": "https://github.com/ColdTrick",
+                                        "type": "github"
+                                }
+                        ],
+                        "install-path": "../../mod/group_tools"
+                },
+                {
+                        "name": "coldtrick/newsletter",
+                        "version": "v13.0",
+                        "version_normalized": "13.0.0.0",
+                        "source": {
+                                "type": "git",
+                                "url": "https://github.com/ColdTrick/newsletter.git",
+                                "reference": "e47efefbc8f9b8d9540f364f1a2f200dddd21781"
+                        },
+                        "dist": {
+                                "type": "zip",
+                                "url": "https://api.github.com/repos/ColdTrick/newsletter/zipball/e47efefbc8f9b8d9540f364f1a2f200dddd21781",
+                                "reference": "e47efefbc8f9b8d9540f364f1a2f200dddd21781",
+                                "shasum": ""
+                        },
+                        "conflict": {
+                                "elgg/elgg": "<7.0"
+                        },
+                        "time": "2026-05-29T09:44:04+00:00",
+                        "type": "elgg-plugin",
+                        "installation-source": "dist",
+                        "notification-url": "https://packagist.org/downloads/",
+                        "license": [
+                                "GPL-2.0-only"
+                        ],
+                        "description": "Allows the creation and management of a newsletter to site/group members",
+                        "homepage": "https://www.coldtrick.com",
+                        "keywords": [
+                                "communication",
+                                "elgg",
+                                "plugin",
+                                "tools"
+                        ],
+                        "support": {
+                                "issues": "https://github.com/ColdTrick/newsletter/issues",
+                                "source": "https://github.com/ColdTrick/newsletter"
+                        },
+                        "funding": [
+                                {
+                                        "url": "https://www.paypal.me/ColdTrick",
+                                        "type": "custom"
+                                },
+                                {
+                                        "url": "https://github.com/ColdTrick",
+                                        "type": "github"
+                                }
+                        ],
+                        "install-path": "../../mod/newsletter"
+                },
+                {
+                        "name": "coldtrick/profile_manager",
+                        "version": "v23.0",
+                        "version_normalized": "23.0.0.0",
+                        "source": {
+                                "type": "git",
+                                "url": "https://github.com/ColdTrick/profile_manager.git",
+                                "reference": "fa81e9bf73028ae7769601fee0c85e2a5e96c9b6"
+                        },
+                        "dist": {
+                                "type": "zip",
+                                "url": "https://api.github.com/repos/ColdTrick/profile_manager/zipball/fa81e9bf73028ae7769601fee0c85e2a5e96c9b6",
+                                "reference": "fa81e9bf73028ae7769601fee0c85e2a5e96c9b6",
+                                "shasum": ""
+                        },
+                        "require": {
+                                "bower-asset/jquery-ui-multiselect-widget": "~3.0.0"
+                        },
+                        "conflict": {
+                                "elgg/elgg": "<7.0"
+                        },
+                        "time": "2026-05-29T09:47:54+00:00",
+                        "type": "elgg-plugin",
+                        "installation-source": "dist",
+                        "notification-url": "https://packagist.org/downloads/",
+                        "license": [
+                                "GPL-2.0-only"
+                        ],
+                        "description": "Improved management of user and group profile fields",
+                        "homepage": "https://www.coldtrick.com",
+                        "keywords": [
+                                "elgg",
+                                "groups",
+                                "plugin",
+                                "profile"
+                        ],
+                        "support": {
+                                "issues": "https://github.com/ColdTrick/profile_manager/issues",
+                                "source": "https://github.com/ColdTrick/profile_manager"
+                        },
+                        "funding": [
+                                {
+                                        "url": "https://www.paypal.me/ColdTrick",
+                                        "type": "custom"
+                                },
+                                {
+                                        "url": "https://github.com/ColdTrick",
+                                        "type": "github"
+                                }
+                        ],
+                        "install-path": "../../mod/profile_manager"
+                },
+                {
+                        "name": "coldtrick/questions",
+                        "version": "v15.0",
+                        "version_normalized": "15.0.0.0",
+                        "source": {
+                                "type": "git",
+                                "url": "https://github.com/ColdTrick/questions.git",
+                                "reference": "83e1197011d72f4c5ec5a402886557d5b8311e23"
+                        },
+                        "dist": {
+                                "type": "zip",
+                                "url": "https://api.github.com/repos/ColdTrick/questions/zipball/83e1197011d72f4c5ec5a402886557d5b8311e23",
+                                "reference": "83e1197011d72f4c5ec5a402886557d5b8311e23",
+                                "shasum": ""
+                        },
+                        "conflict": {
+                                "elgg/elgg": "<7.0"
+                        },
+                        "time": "2026-05-29T09:49:07+00:00",
+                        "type": "elgg-plugin",
+                        "installation-source": "dist",
+                        "notification-url": "https://packagist.org/downloads/",
+                        "license": [
+                                "GPL-2.0-only"
+                        ],
+                        "authors": [
+                                {
+                                        "name": "Evan Winslow",
+                                        "homepage": "https://github.com/ewinslow/",
+                                        "role": "Developer"
+                                },
+                                {
+                                        "name": "Coldtrick IT Solutions",
+                                        "homepage": "https://github.com/coldtrick/",
+                                        "role": "Developer"
+                                }
+                        ],
+                        "description": "Q&A functionality analogous to Quora, Stack Overflow, or Facebook Questions",
+                        "homepage": "https://www.coldtrick.com",
+                        "keywords": [
+                                "elgg",
+                                "plugin"
+                        ],
+                        "support": {
+                                "issues": "https://github.com/ColdTrick/questions/issues",
+                                "source": "https://github.com/ColdTrick/questions"
+                        },
+                        "funding": [
+                                {
+                                        "url": "https://www.paypal.me/ColdTrick",
+                                        "type": "custom"
+                                },
+                                {
+                                        "url": "https://github.com/ColdTrick",
+                                        "type": "github"
+                                }
+                        ],
+                        "install-path": "../../mod/questions"
+                },
+                {
+                        "name": "coldtrick/site_announcements",
+                        "version": "v13.0",
+                        "version_normalized": "13.0.0.0",
+                        "source": {
+                                "type": "git",
+                                "url": "https://github.com/ColdTrick/site_announcements.git",
+                                "reference": "876b5515a87fb3e94534a3f791e8c11a2ee61a62"
+                        },
+                        "dist": {
+                                "type": "zip",
+                                "url": "https://api.github.com/repos/ColdTrick/site_announcements/zipball/876b5515a87fb3e94534a3f791e8c11a2ee61a62",
+                                "reference": "876b5515a87fb3e94534a3f791e8c11a2ee61a62",
+                                "shasum": ""
+                        },
+                        "conflict": {
+                                "elgg/elgg": "<7.0"
+                        },
+                        "time": "2026-05-29T09:52:16+00:00",
+                        "type": "elgg-plugin",
+                        "installation-source": "dist",
+                        "notification-url": "https://packagist.org/downloads/",
+                        "license": [
+                                "GPL-2.0-only"
+                        ],
+                        "description": "The admins can display important announcements to their users",
+                        "homepage": "https://www.coldtrick.com",
+                        "keywords": [
+                                "elgg",
+                                "plugin"
+                        ],
+                        "support": {
+                                "issues": "https://github.com/ColdTrick/site_announcements/issues",
+                                "source": "https://github.com/ColdTrick/site_announcements"
+                        },
+                        "funding": [
+                                {
+                                        "url": "https://www.paypal.me/ColdTrick",
+                                        "type": "custom"
+                                },
+                                {
+                                        "url": "https://github.com/ColdTrick",
+                                        "type": "github"
+                                }
+                        ],
+                        "install-path": "../../mod/site_announcements"
+                },
+                {
+                        "name": "coldtrick/widget_manager",
+                        "version": "v18.0.1",
+                        "version_normalized": "18.0.1.0",
+                        "source": {
+                                "type": "git",
+                                "url": "https://github.com/ColdTrick/widget_manager.git",
+                                "reference": "35cf2cb52b2fcf7d82267f5dbf7f6e1dd64ab8d2"
+                        },
+                        "dist": {
+                                "type": "zip",
+                                "url": "https://api.github.com/repos/ColdTrick/widget_manager/zipball/35cf2cb52b2fcf7d82267f5dbf7f6e1dd64ab8d2",
+                                "reference": "35cf2cb52b2fcf7d82267f5dbf7f6e1dd64ab8d2",
+                                "shasum": ""
+                        },
+                        "require": {
+                                "mobiledetect/mobiledetectlib": "~4.8.0",
+                                "npm-asset/muuri": "~0.9.5"
+                        },
+                        "conflict": {
+                                "elgg/elgg": "<7.0"
+                        },
+                        "time": "2026-07-30T09:18:13+00:00",
+                        "type": "elgg-plugin",
+                        "installation-source": "dist",
+                        "notification-url": "https://packagist.org/downloads/",
+                        "license": [
+                                "GPL-2.0-only"
+                        ],
+                        "description": "Manage your widgets",
+                        "homepage": "https://www.coldtrick.com",
+                        "keywords": [
+                                "elgg",
+                                "plugin",
+                                "widget"
+                        ],
+                        "support": {
+                                "issues": "https://github.com/ColdTrick/widget_manager/issues",
+                                "source": "https://github.com/ColdTrick/widget_manager"
+                        },
+                        "funding": [
+                                {
+                                        "url": "https://www.paypal.me/ColdTrick",
+                                        "type": "custom"
+                                },
+                                {
+                                        "url": "https://github.com/ColdTrick",
+                                        "type": "github"
+                                }
+                        ],
+                        "install-path": "../../mod/widget_manager"
                 },
                 {
                         "name": "composer/installers",
@@ -1000,6 +1474,170 @@
                         "install-path": "../doctrine/lexer"
                 },
                 {
+                        "name": "dompdf/dompdf",
+                        "version": "v3.1.6",
+                        "version_normalized": "3.1.6.0",
+                        "source": {
+                                "type": "git",
+                                "url": "https://github.com/dompdf/dompdf.git",
+                                "reference": "6d4b4eb8500f7a786da8868ba463a71b725a4005"
+                        },
+                        "dist": {
+                                "type": "zip",
+                                "url": "https://api.github.com/repos/dompdf/dompdf/zipball/6d4b4eb8500f7a786da8868ba463a71b725a4005",
+                                "reference": "6d4b4eb8500f7a786da8868ba463a71b725a4005",
+                                "shasum": ""
+                        },
+                        "require": {
+                                "dompdf/php-font-lib": "^1.0.0",
+                                "dompdf/php-svg-lib": "^1.0.0",
+                                "ext-dom": "*",
+                                "ext-mbstring": "*",
+                                "masterminds/html5": "^2.0",
+                                "php": "^7.1 || ^8.0"
+                        },
+                        "require-dev": {
+                                "ext-gd": "*",
+                                "ext-json": "*",
+                                "ext-zip": "*",
+                                "mockery/mockery": "^1.3",
+                                "phpunit/phpunit": "^7.5 || ^8 || ^9 || ^10 || ^11",
+                                "squizlabs/php_codesniffer": "^3.5",
+                                "symfony/process": "^4.4 || ^5.4 || ^6.2 || ^7.0"
+                        },
+                        "suggest": {
+                                "ext-gd": "Needed to process images",
+                                "ext-gmagick": "Improves image processing performance",
+                                "ext-imagick": "Improves image processing performance",
+                                "ext-zlib": "Needed for pdf stream compression"
+                        },
+                        "time": "2026-07-20T12:29:38+00:00",
+                        "type": "library",
+                        "installation-source": "dist",
+                        "autoload": {
+                                "psr-4": {
+                                        "Dompdf\\": "src/"
+                                },
+                                "classmap": [
+                                        "lib/"
+                                ]
+                        },
+                        "notification-url": "https://packagist.org/downloads/",
+                        "license": [
+                                "LGPL-2.1"
+                        ],
+                        "authors": [
+                                {
+                                        "name": "The Dompdf Community",
+                                        "homepage": "https://github.com/dompdf/dompdf/blob/master/AUTHORS.md"
+                                }
+                        ],
+                        "description": "DOMPDF is a CSS 2.1 compliant HTML to PDF converter",
+                        "homepage": "https://github.com/dompdf/dompdf",
+                        "support": {
+                                "issues": "https://github.com/dompdf/dompdf/issues",
+                                "source": "https://github.com/dompdf/dompdf/tree/v3.1.6"
+                        },
+                        "install-path": "../dompdf/dompdf"
+                },
+                {
+                        "name": "dompdf/php-font-lib",
+                        "version": "1.0.2",
+                        "version_normalized": "1.0.2.0",
+                        "source": {
+                                "type": "git",
+                                "url": "https://github.com/dompdf/php-font-lib.git",
+                                "reference": "a6e9a688a2a80016ac080b97be73d3e10c444c9a"
+                        },
+                        "dist": {
+                                "type": "zip",
+                                "url": "https://api.github.com/repos/dompdf/php-font-lib/zipball/a6e9a688a2a80016ac080b97be73d3e10c444c9a",
+                                "reference": "a6e9a688a2a80016ac080b97be73d3e10c444c9a",
+                                "shasum": ""
+                        },
+                        "require": {
+                                "ext-mbstring": "*",
+                                "php": "^7.1 || ^8.0"
+                        },
+                        "require-dev": {
+                                "phpunit/phpunit": "^7.5 || ^8 || ^9 || ^10 || ^11 || ^12"
+                        },
+                        "time": "2026-01-20T14:10:26+00:00",
+                        "type": "library",
+                        "installation-source": "dist",
+                        "autoload": {
+                                "psr-4": {
+                                        "FontLib\\": "src/FontLib"
+                                }
+                        },
+                        "notification-url": "https://packagist.org/downloads/",
+                        "license": [
+                                "LGPL-2.1-or-later"
+                        ],
+                        "authors": [
+                                {
+                                        "name": "The FontLib Community",
+                                        "homepage": "https://github.com/dompdf/php-font-lib/blob/master/AUTHORS.md"
+                                }
+                        ],
+                        "description": "A library to read, parse, export and make subsets of different types of font files.",
+                        "homepage": "https://github.com/dompdf/php-font-lib",
+                        "support": {
+                                "issues": "https://github.com/dompdf/php-font-lib/issues",
+                                "source": "https://github.com/dompdf/php-font-lib/tree/1.0.2"
+                        },
+                        "install-path": "../dompdf/php-font-lib"
+                },
+                {
+                        "name": "dompdf/php-svg-lib",
+                        "version": "1.0.2",
+                        "version_normalized": "1.0.2.0",
+                        "source": {
+                                "type": "git",
+                                "url": "https://github.com/dompdf/php-svg-lib.git",
+                                "reference": "8259ffb930817e72b1ff1caef5d226501f3dfeb1"
+                        },
+                        "dist": {
+                                "type": "zip",
+                                "url": "https://api.github.com/repos/dompdf/php-svg-lib/zipball/8259ffb930817e72b1ff1caef5d226501f3dfeb1",
+                                "reference": "8259ffb930817e72b1ff1caef5d226501f3dfeb1",
+                                "shasum": ""
+                        },
+                        "require": {
+                                "ext-mbstring": "*",
+                                "php": "^7.1 || ^8.0",
+                                "sabberworm/php-css-parser": "^8.4 || ^9.0"
+                        },
+                        "require-dev": {
+                                "phpunit/phpunit": "^7.5 || ^8 || ^9 || ^10 || ^11"
+                        },
+                        "time": "2026-01-02T16:01:13+00:00",
+                        "type": "library",
+                        "installation-source": "dist",
+                        "autoload": {
+                                "psr-4": {
+                                        "Svg\\": "src/Svg"
+                                }
+                        },
+                        "notification-url": "https://packagist.org/downloads/",
+                        "license": [
+                                "LGPL-3.0-or-later"
+                        ],
+                        "authors": [
+                                {
+                                        "name": "The SvgLib Community",
+                                        "homepage": "https://github.com/dompdf/php-svg-lib/blob/master/AUTHORS.md"
+                                }
+                        ],
+                        "description": "A library to read, parse and export to PDF SVG files.",
+                        "homepage": "https://github.com/dompdf/php-svg-lib",
+                        "support": {
+                                "issues": "https://github.com/dompdf/php-svg-lib/issues",
+                                "source": "https://github.com/dompdf/php-svg-lib/tree/1.0.2"
+                        },
+                        "install-path": "../dompdf/php-svg-lib"
+                },
+                {
                         "name": "dragonmantank/cron-expression",
                         "version": "v3.6.1",
                         "version_normalized": "3.6.1.0",
@@ -1199,6 +1837,43 @@
                                 "source": "https://github.com/Elgg/composer-config-reader/tree/master"
                         },
                         "install-path": "../elgg/composer-config-reader"
+                },
+                {
+                        "name": "elgg/data_views",
+                        "version": "1.0.0",
+                        "version_normalized": "1.0.0.0",
+                        "source": {
+                                "type": "git",
+                                "url": "https://github.com/Elgg/data_views.git",
+                                "reference": "0695f449f94ca82fb5fc8230c413602fb0c1c7af"
+                        },
+                        "dist": {
+                                "type": "zip",
+                                "url": "https://api.github.com/repos/Elgg/data_views/zipball/0695f449f94ca82fb5fc8230c413602fb0c1c7af",
+                                "reference": "0695f449f94ca82fb5fc8230c413602fb0c1c7af",
+                                "shasum": ""
+                        },
+                        "require": {
+                                "composer/installers": ">=1.0.8"
+                        },
+                        "time": "2016-02-22T15:52:06+00:00",
+                        "type": "elgg-plugin",
+                        "installation-source": "dist",
+                        "notification-url": "https://packagist.org/downloads/",
+                        "license": [
+                                "GPL-2.0"
+                        ],
+                        "description": "Elgg plugin that provides views for web services.",
+                        "keywords": [
+                                "elgg",
+                                "plugin"
+                        ],
+                        "support": {
+                                "issues": "https://github.com/Elgg/data_views/issues",
+                                "source": "https://github.com/Elgg/data_views/tree/1.0.0"
+                        },
+                        "abandoned": true,
+                        "install-path": "../../mod/data_views"
                 },
                 {
                         "name": "elgg/elgg",
@@ -2116,6 +2791,116 @@
                         "install-path": "../justinrainbow/json-schema"
                 },
                 {
+                        "name": "kigkonsult/icalcreator",
+                        "version": "v2.41.92",
+                        "version_normalized": "2.41.92.0",
+                        "source": {
+                                "type": "git",
+                                "url": "https://github.com/iCalcreator/iCalcreator.git",
+                                "reference": "a4d35d7a58c08b816dc8a7778db19f461c1429bd"
+                        },
+                        "dist": {
+                                "type": "zip",
+                                "url": "https://api.github.com/repos/iCalcreator/iCalcreator/zipball/a4d35d7a58c08b816dc8a7778db19f461c1429bd",
+                                "reference": "a4d35d7a58c08b816dc8a7778db19f461c1429bd",
+                                "shasum": ""
+                        },
+                        "require": {
+                                "ext-intl": "*",
+                                "ext-mbstring": "*",
+                                "ext-openssl": "*",
+                                "ext-simplexml": "*",
+                                "ext-zlib": "*",
+                                "php": ">=8.0"
+                        },
+                        "require-dev": {
+                                "degraciamathieu/php-arguments-detector": ">=0.5.0",
+                                "ext-xdebug": "*",
+                                "phpcompatibility/php-compatibility": ">=9.3.5",
+                                "phpmd/phpmd": ">=2.13.0",
+                                "phpstan/phpstan": ">=0.9.3",
+                                "phpunit/phpunit": ">=6.5.13",
+                                "squizlabs/php_codesniffer": ">=3.5.5",
+                                "vimeo/psalm": "*"
+                        },
+                        "time": "2025-01-17T10:06:29+00:00",
+                        "type": "library",
+                        "installation-source": "dist",
+                        "autoload": {
+                                "files": [
+                                        "autoload.php"
+                                ],
+                                "psr-4": {
+                                        "Kigkonsult\\Icalcreator\\": [
+                                                "src/"
+                                        ]
+                                },
+                                "classmap": [
+                                        "src/"
+                                ]
+                        },
+                        "notification-url": "https://packagist.org/downloads/",
+                        "license": [
+                                "LGPL-3.0-or-later"
+                        ],
+                        "authors": [
+                                {
+                                        "name": "Kjell-Inge Gustafsson",
+                                        "email": "ical@kigkonsult.se"
+                                }
+                        ],
+                        "description": "iCalcreator is the PHP implementation of rfc2445/rfc5545 and rfc updates, management of calendar information",
+                        "keywords": [
+                                "alarm",
+                                "availability",
+                                "calendar",
+                                "daylight",
+                                "event",
+                                "ical",
+                                "json",
+                                "location",
+                                "management",
+                                "participant",
+                                "resource",
+                                "rfc2445",
+                                "rfc5545",
+                                "rfc5870",
+                                "rfc6321",
+                                "rfc6868",
+                                "rfc7529",
+                                "rfc7808",
+                                "rfc7953",
+                                "rfc7986",
+                                "rfc9073",
+                                "rfc9074",
+                                "standard",
+                                "todo",
+                                "vCalendar",
+                                "valarm",
+                                "vevent",
+                                "vfreebusy",
+                                "vjournal",
+                                "vtimezone",
+                                "vtodo",
+                                "xml"
+                        ],
+                        "support": {
+                                "issues": "https://github.com/iCalcreator/iCalcreator/issues",
+                                "source": "https://github.com/iCalcreator/iCalcreator/tree/v2.41.92"
+                        },
+                        "funding": [
+                                {
+                                        "url": "https://paypal.me/kigkonsult",
+                                        "type": "other"
+                                },
+                                {
+                                        "url": "https://www.buymeacoffee.com/kigkonsult",
+                                        "type": "other"
+                                }
+                        ],
+                        "install-path": "../kigkonsult/icalcreator"
+                },
+                {
                         "name": "laravel/serializable-closure",
                         "version": "v2.2.0",
                         "version_normalized": "2.2.0.0",
@@ -2265,6 +3050,77 @@
                                 }
                         ],
                         "install-path": "../league/container"
+                },
+                {
+                        "name": "masterminds/html5",
+                        "version": "2.12.0",
+                        "version_normalized": "2.12.0.0",
+                        "source": {
+                                "type": "git",
+                                "url": "https://github.com/Masterminds/html5-php.git",
+                                "reference": "15e16663bd6f512352209d0e3a789c0a691c0d9b"
+                        },
+                        "dist": {
+                                "type": "zip",
+                                "url": "https://api.github.com/repos/Masterminds/html5-php/zipball/15e16663bd6f512352209d0e3a789c0a691c0d9b",
+                                "reference": "15e16663bd6f512352209d0e3a789c0a691c0d9b",
+                                "shasum": ""
+                        },
+                        "require": {
+                                "ext-dom": "*",
+                                "ext-mbstring": "*",
+                                "php": ">=7.4"
+                        },
+                        "require-dev": {
+                                "phpunit/phpunit": "^6 || ^7 || ^8 || ^9 || ^10"
+                        },
+                        "time": "2026-10-25T08:57:58+00:00",
+                        "type": "library",
+                        "extra": {
+                                "branch-alias": {
+                                        "dev-master": "2.7-dev"
+                                }
+                        },
+                        "installation-source": "dist",
+                        "autoload": {
+                                "psr-4": {
+                                        "Masterminds\\": "src"
+                                }
+                        },
+                        "notification-url": "https://packagist.org/downloads/",
+                        "license": [
+                                "MIT"
+                        ],
+                        "authors": [
+                                {
+                                        "name": "Matt Butcher",
+                                        "email": "technosophos@gmail.com"
+                                },
+                                {
+                                        "name": "Matt Farina",
+                                        "email": "matt@mattfarina.com"
+                                },
+                                {
+                                        "name": "Asmir Mustafic",
+                                        "email": "goetas@gmail.com"
+                                }
+                        ],
+                        "description": "An HTML5 parser and serializer.",
+                        "homepage": "http://masterminds.github.io/html5-php",
+                        "keywords": [
+                                "HTML5",
+                                "dom",
+                                "html",
+                                "parser",
+                                "querypath",
+                                "serializer",
+                                "xml"
+                        ],
+                        "support": {
+                                "issues": "https://github.com/Masterminds/html5-php/issues",
+                                "source": "https://github.com/Masterminds/html5-php/tree/2.12.0"
+                        },
+                        "install-path": "../masterminds/html5"
                 },
                 {
                         "name": "matthiasmullie/minify",
@@ -2501,6 +3357,73 @@
                                 "url"
                         ],
                         "install-path": "../misd/linkify"
+                },
+                {
+                        "name": "mobiledetect/mobiledetectlib",
+                        "version": "4.8.10",
+                        "version_normalized": "4.8.10.0",
+                        "source": {
+                                "type": "git",
+                                "url": "https://github.com/serbanghita/Mobile-Detect.git",
+                                "reference": "96b1e1fa9a968de7660a031106ab529f659d0192"
+                        },
+                        "dist": {
+                                "type": "zip",
+                                "url": "https://api.github.com/repos/serbanghita/Mobile-Detect/zipball/96b1e1fa9a968de7660a031106ab529f659d0192",
+                                "reference": "96b1e1fa9a968de7660a031106ab529f659d0192",
+                                "shasum": ""
+                        },
+                        "require": {
+                                "php": ">=8.0",
+                                "psr/simple-cache": "^3"
+                        },
+                        "require-dev": {
+                                "friendsofphp/php-cs-fixer": "^v3.75.0",
+                                "phpbench/phpbench": "^1.2",
+                                "phpstan/phpstan": "^2.1.11",
+                                "phpunit/phpunit": "^9.6.22",
+                                "squizlabs/php_codesniffer": "^3.12.1"
+                        },
+                        "time": "2026-01-09T16:21:59+00:00",
+                        "type": "library",
+                        "installation-source": "dist",
+                        "autoload": {
+                                "psr-4": {
+                                        "Detection\\": "src/"
+                                }
+                        },
+                        "notification-url": "https://packagist.org/downloads/",
+                        "license": [
+                                "MIT"
+                        ],
+                        "authors": [
+                                {
+                                        "name": "Serban Ghita",
+                                        "email": "serbanghita@gmail.com",
+                                        "homepage": "http://mobiledetect.net",
+                                        "role": "Developer"
+                                }
+                        ],
+                        "description": "Mobile_Detect is a lightweight PHP class for detecting mobile devices. It uses the User-Agent string combined with specific HTTP headers to detect the mobile environment.",
+                        "homepage": "https://github.com/serbanghita/Mobile-Detect",
+                        "keywords": [
+                                "detect mobile devices",
+                                "mobile",
+                                "mobile detect",
+                                "mobile detector",
+                                "php mobile detect"
+                        ],
+                        "support": {
+                                "issues": "https://github.com/serbanghita/Mobile-Detect/issues",
+                                "source": "https://github.com/serbanghita/Mobile-Detect/tree/4.8.10"
+                        },
+                        "funding": [
+                                {
+                                        "url": "https://github.com/serbanghita",
+                                        "type": "github"
+                                }
+                        ],
+                        "install-path": "../mobiledetect/mobiledetectlib"
                 },
                 {
                         "name": "monolog/monolog",
@@ -4615,6 +5538,135 @@
                         "install-path": "../npm-asset/focus-trap"
                 },
                 {
+                        "name": "npm-asset/fullcalendar",
+                        "version": "6.1.22",
+                        "version_normalized": "6.1.22.0",
+                        "dist": {
+                                "type": "tar",
+                                "url": "https://registry.npmjs.org/fullcalendar/-/fullcalendar-6.1.22.tgz",
+                                "shasum": "014770f25c7d42780aeb45855fcea8152afd6932"
+                        },
+                        "require": {
+                                "npm-asset/fullcalendar--core": "~6.1.22",
+                                "npm-asset/fullcalendar--daygrid": "~6.1.22",
+                                "npm-asset/fullcalendar--interaction": "~6.1.22",
+                                "npm-asset/fullcalendar--list": "~6.1.22",
+                                "npm-asset/fullcalendar--multimonth": "~6.1.22",
+                                "npm-asset/fullcalendar--timegrid": "~6.1.22"
+                        },
+                        "type": "npm-asset",
+                        "installation-source": "dist",
+                        "license": [
+                                "MIT"
+                        ],
+                        "install-path": "../npm-asset/fullcalendar"
+                },
+                {
+                        "name": "npm-asset/fullcalendar--core",
+                        "version": "6.1.22",
+                        "version_normalized": "6.1.22.0",
+                        "dist": {
+                                "type": "tar",
+                                "url": "https://registry.npmjs.org/@fullcalendar/core/-/core-6.1.22.tgz",
+                                "shasum": "446b9011d4f019b1e75c163bf1d2cae3b16e3098"
+                        },
+                        "require": {
+                                "npm-asset/preact": "~10.12.1"
+                        },
+                        "type": "npm-asset",
+                        "installation-source": "dist",
+                        "license": [
+                                "MIT"
+                        ],
+                        "install-path": "../npm-asset/fullcalendar--core"
+                },
+                {
+                        "name": "npm-asset/fullcalendar--daygrid",
+                        "version": "6.1.22",
+                        "version_normalized": "6.1.22.0",
+                        "dist": {
+                                "type": "tar",
+                                "url": "https://registry.npmjs.org/@fullcalendar/daygrid/-/daygrid-6.1.22.tgz",
+                                "shasum": "6a5db3e194e88ddf09aad34fb7f2c1f1739a4473"
+                        },
+                        "type": "npm-asset",
+                        "installation-source": "dist",
+                        "license": [
+                                "MIT"
+                        ],
+                        "install-path": "../npm-asset/fullcalendar--daygrid"
+                },
+                {
+                        "name": "npm-asset/fullcalendar--interaction",
+                        "version": "6.1.22",
+                        "version_normalized": "6.1.22.0",
+                        "dist": {
+                                "type": "tar",
+                                "url": "https://registry.npmjs.org/@fullcalendar/interaction/-/interaction-6.1.22.tgz",
+                                "shasum": "c06c6be7714c8e8900546965e7ca81ef53699232"
+                        },
+                        "type": "npm-asset",
+                        "installation-source": "dist",
+                        "license": [
+                                "MIT"
+                        ],
+                        "install-path": "../npm-asset/fullcalendar--interaction"
+                },
+                {
+                        "name": "npm-asset/fullcalendar--list",
+                        "version": "6.1.22",
+                        "version_normalized": "6.1.22.0",
+                        "dist": {
+                                "type": "tar",
+                                "url": "https://registry.npmjs.org/@fullcalendar/list/-/list-6.1.22.tgz",
+                                "shasum": "15bbf9ba4d8109e48ed8f1d1f25ab5d7a0eff41a"
+                        },
+                        "type": "npm-asset",
+                        "installation-source": "dist",
+                        "license": [
+                                "MIT"
+                        ],
+                        "install-path": "../npm-asset/fullcalendar--list"
+                },
+                {
+                        "name": "npm-asset/fullcalendar--multimonth",
+                        "version": "6.1.22",
+                        "version_normalized": "6.1.22.0",
+                        "dist": {
+                                "type": "tar",
+                                "url": "https://registry.npmjs.org/@fullcalendar/multimonth/-/multimonth-6.1.22.tgz",
+                                "shasum": "397d6ba32f839f213ff74ddce4349b173a049229"
+                        },
+                        "require": {
+                                "npm-asset/fullcalendar--daygrid": "~6.1.22"
+                        },
+                        "type": "npm-asset",
+                        "installation-source": "dist",
+                        "license": [
+                                "MIT"
+                        ],
+                        "install-path": "../npm-asset/fullcalendar--multimonth"
+                },
+                {
+                        "name": "npm-asset/fullcalendar--timegrid",
+                        "version": "6.1.22",
+                        "version_normalized": "6.1.22.0",
+                        "dist": {
+                                "type": "tar",
+                                "url": "https://registry.npmjs.org/@fullcalendar/timegrid/-/timegrid-6.1.22.tgz",
+                                "shasum": "87d5b1ac7fabe9c2ab289e535af852e689322fb2"
+                        },
+                        "require": {
+                                "npm-asset/fullcalendar--daygrid": "~6.1.22"
+                        },
+                        "type": "npm-asset",
+                        "installation-source": "dist",
+                        "license": [
+                                "MIT"
+                        ],
+                        "install-path": "../npm-asset/fullcalendar--timegrid"
+                },
+                {
                         "name": "npm-asset/fuzzysort",
                         "version": "3.1.0",
                         "version_normalized": "3.1.0.0",
@@ -6034,6 +7086,22 @@
                         "install-path": "../npm-asset/ms"
                 },
                 {
+                        "name": "npm-asset/muuri",
+                        "version": "0.9.5",
+                        "version_normalized": "0.9.5.0",
+                        "dist": {
+                                "type": "tar",
+                                "url": "https://registry.npmjs.org/muuri/-/muuri-0.9.5.tgz",
+                                "shasum": "ce5ccf28a596f67a4d9370cac6d3e661db43a380"
+                        },
+                        "type": "npm-asset",
+                        "installation-source": "dist",
+                        "license": [
+                                "MIT"
+                        ],
+                        "install-path": "../npm-asset/muuri"
+                },
+                {
                         "name": "npm-asset/normalize.css",
                         "version": "8.0.1",
                         "version_normalized": "8.0.1.0",
@@ -6048,6 +7116,22 @@
                                 "MIT"
                         ],
                         "install-path": "../npm-asset/normalize.css"
+                },
+                {
+                        "name": "npm-asset/preact",
+                        "version": "10.12.1",
+                        "version_normalized": "10.12.1.0",
+                        "dist": {
+                                "type": "tar",
+                                "url": "https://registry.npmjs.org/preact/-/preact-10.12.1.tgz",
+                                "shasum": "8f9cb5442f560e532729b7d23d42fd1161354a21"
+                        },
+                        "type": "npm-asset",
+                        "installation-source": "dist",
+                        "license": [
+                                "MIT"
+                        ],
+                        "install-path": "../npm-asset/preact"
                 },
                 {
                         "name": "npm-asset/property-information",

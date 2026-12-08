@@ -1,0 +1,36 @@
+<?php
+/**
+ * Update widgets access for group
+ */
+
+$group_guid = (int) get_input('group_guid');
+$new_access = get_input('widget_access_level'); // can't cast directly to int because of ACCESS_PRIVATE
+
+if (empty($group_guid) || $new_access === null) {
+	return elgg_error_response(elgg_echo('error:missing_data'));
+}
+
+$group = get_entity($group_guid);
+if (!$group instanceof \ElggGroup) {
+	return elgg_error_response(elgg_echo('error:missing_data'));
+}
+
+if (!$group->canEdit()) {
+	return elgg_error_response(elgg_echo('groups:cantedit'));
+}
+
+$widgets = elgg_get_entities([
+	'type' => 'object',
+	'subtype' => 'widget',
+	'owner_guid' => $group->guid,
+	'metadata_name' => 'context',
+	'metadata_value' => 'groups',
+	'limit' => false,
+]);
+
+foreach ($widgets as $widget) {
+	$widget->access_id = (int) $new_access;
+	$widget->save();
+}
+
+return elgg_ok_response('', elgg_echo('widget_manager:action:groups:update_widget_access:success'), $group->getURL());

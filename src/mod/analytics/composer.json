@@ -1,0 +1,14 @@
+{
+	"name": "coldtrick/analytics",
+	"description": "Adds analytics tracking code (by Google) to all Elgg pages",
+	"type": "elgg-plugin",
+	"keywords": ["elgg", "plugin", "analytics"],
+	"license": "GPL-2.0-only",
+	"support": {
+		"source": "https://github.com/ColdTrick/analytics",
+		"issues": "https://github.com/ColdTrick/analytics/issues"
+	},
+	"conflict": {
+		"elgg/elgg": "<5.1"
+	}
+}

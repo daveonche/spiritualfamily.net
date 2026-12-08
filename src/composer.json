@@ -5,6 +5,16 @@
 	"prefer-stable": true,
 	"minimum-stability": "dev",
 	"require": {
+		"coldtrick/analytics": "v5.0",
+		"coldtrick/blog_tools": "v17.0",
+		"coldtrick/event_manager": "v21.2",
+		"coldtrick/group_tools": "v23.2",
+		"coldtrick/newsletter": "v13.0",
+		"coldtrick/profile_manager": "v23.0",
+		"coldtrick/questions": "v15.0",
+		"coldtrick/site_announcements": "v13.0",
+		"coldtrick/widget_manager": "v18.0.1",
+		"elgg/data_views": "1.0.0",
 		"elgg/elgg": "7.1.4"
 	},
 	"require-dev": {

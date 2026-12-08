@@ -1,0 +1,27 @@
+{
+	"name": "coldtrick/questions",
+	"description": "Q&A functionality analogous to Quora, Stack Overflow, or Facebook Questions",
+	"homepage": "https://www.coldtrick.com",
+    "type": "elgg-plugin",
+    "keywords": ["elgg", "plugin"],
+    "license": "GPL-2.0-only",
+    "support": {
+        "source": "https://github.com/ColdTrick/questions",
+        "issues": "https://github.com/ColdTrick/questions/issues"
+    },
+    "authors": [
+		{
+			"name": "Evan Winslow",
+			"homepage": "https://github.com/ewinslow/",
+			"role": "Developer"
+		},
+		{
+			"name": "Coldtrick IT Solutions",
+			"homepage": "https://github.com/coldtrick/",
+			"role": "Developer"
+		}
+	],
+	"conflict": {
+		"elgg/elgg": "<7.0"
+	}
+}
