@@ -15,6 +15,7 @@ This role responds to the following commands:
 - `$testing-integration-test S<X.Y>` - Activates Phase 4B.3: Integration Testing (per story; `.agent/workflows/testing/integration-test/SKILL.md`)
 - `$testing-e2e-test` - Activates Phase 4B.4: E2E Testing (sprint close; `.agent/workflows/testing/e2e-test/SKILL.md`)
 - `$code-pentest` - Activates conditional Phase 4B.5: Penetration Testing (`.agent/workflows/code/pentest/SKILL.md`)
+- `$model-benchmark` - Activates on-demand Model Benchmark (`.agent/workflows/model/benchmark/SKILL.md`; internal: `#benchmark-status` shows round progress)
 - `$code-dependency-management` - Activates conditional dependency management during implementation (`.agent/workflows/code/dependency-management/SKILL.md`; internal: `#manage-dependencies S<X.Y>` starts or resumes dependency management, `#dependency-status` shows progress)
 
 - `$requirements-revised-project` - Activates conditional Phase 1A: Requirements Revision (`.agent/workflows/requirements/revised-project/SKILL.md`)
@@ -94,6 +95,7 @@ Each phase depends on the output of the previous phase. Use this table to choose
 | `$testing-integration-test S<X.Y>` | Phase 4B.3: Integration Testing (per story) |
 | `$testing-e2e-test` | Phase 4B.4: E2E Testing (sprint close) |
 | `$code-pentest` | Conditional: Phase 4B.5 Penetration Testing (sprint close) |
+| `$model-benchmark` | On demand: Model Benchmark (any phase; `#benchmark-status`) |
 | `$code-dependency-management` | Conditional: Dependency Management (`#manage-dependencies`, `#dependency-status`) |
 | `$requirements-revised-project` | Conditional: Phase 1A Requirements Revision |
 | `#generate-framework-docs` / `#update-framework-docs` | Conditional: Phase 4A.2 Framework Documentation Update (`#framework-docs-status`) |
@@ -137,6 +139,7 @@ Each phase depends on the output of the previous phase. Use this table to choose
 - Do not run implementation and unit-testing commands together; complete implementation before requesting validation tests.
 - `$code-dependency-management` is conditional and should be activated only when a new dependency is identified during Phase 4A.
 - `$code-review` (Phase 4A.1) and `$code-pentest` (Phase 4B.5) are conditional: run the review only for steps touching a sensitive area or on request, and run the pentest only with a deployed staging target and written authorization.
+- `$model-benchmark` is on demand and can run at any point in the chain; it is not a chain phase and does not gate chain completion.
 - If you skip a phase, the next phase may not have the required input and should prompt you to run the missing phase first.
 
 - The conditional phases (1A, 4A.2, 4A.3, 4B.6 through 4B.9, 5, 6) run only when their trigger fires; skip otherwise and continue on the main sequence.

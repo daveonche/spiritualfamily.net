@@ -13,7 +13,7 @@
 # Main model:
 
 ## Specify the model to use for the main chat
-model: openrouter/z-ai/glm-5.3-flash
+model: openrouter/deepseek/deepseek-v4.1-flash-1017
 
 #################
 # Model settings:
@@ -29,12 +29,16 @@ model-settings-file: .agent/.aider.model.settings.yml
 
 ## Specify multiple values like this:
 alias:
- - "Godmode:openrouter/anthropic/claude-fable-5.2"
- - "Genius:openrouter/google/gemini-4-neon"
- - "Specialist:openrouter/openai/gpt-6.1-terra"
- - "Architect:openrouter/amazon/ergo-1.0"
- - "Editor:openrouter/deepseek/deepseek-v4.1-flash-1017"
- - "Helper:openrouter/z-ai/glm-5.3-flash"
+ # most demanding technical work
+ - "Genius:openrouter/anthropic/claude-fable-5.2"
+ # Coding and agentic work
+ - "Specialist:openrouter/google/gemini-4-neon"
+ # Coding, terminal, and computer-use agents
+ - "Architect:openrouter/deepseek/deepseek-v4.1-flash-1017"
+ # Coding and long-horizon agent
+ - "Editor:openrouter/z-ai/glm-5.3-flash"
+ # Screenshots and on-screen content
+ - "Helper:openrouter/openai/gpt-6.1-terra"
 
 ## Set the reasoning_effort API parameter (default: not set)
 #reasoning-effort: xxx

@@ -4,7 +4,7 @@
 
 - Tested With:
   - Aider
-  - LLM: GLM 5.3 Flash
+  - LLM: DeepSeek V4.1 Flash 1017
 - Potential Compatible Assistants:
   - Other Claude models
   - GitHub Copilot (with modifications)
@@ -43,6 +43,7 @@
 ## Command Behavior
 
 - `$workflows-post-scaffolding-chain`: Starts or resumes the chain — presentation of the phase command table, phase selection, on-demand loading of the selected phase's SKILL.md, then a [STOP] waiting for the user to run a phase command.
+- `$model-benchmark`: On demand at any phase; runs a model evaluation round.
 - Phase commands (`$planning-implementation-analysis`, `$planning-sprint-story`, `$requirements-revised-project`, `$architecture-frontend-design`, `$architecture-mobile-app-design`, `$planning-story-analysis S<X.Y>`, `$code-implementation S<X.Y> [step-number]`, `#generate-framework-docs` / `#update-framework-docs`, `#generate-plantuml-diagram`, `$code-review [path]`, `$testing-unit-test S<X.Y> [step-number]`, `$testing-component-test S<X.Y>`, `$testing-integration-test S<X.Y>`, `$testing-e2e-test`, `$code-pentest`, `$code-dependency-management`, `#analyze-health`, `$monitoring-observability`, `$deployment-release`, `$documentation-project-README`, `$incident-response`, `$learning-project-tutor`): activate the corresponding phase. The authoritative command table lives in SKILL.md.
 
 ## Gotchas / Sync Notes
@@ -55,6 +56,7 @@
 - `$code-dependency-management` is conditional: activate it only when a new dependency is identified during Phase 4A.
 - `$code-review` (Phase 4A.1) is conditional: activate it only for steps touching a sensitive area or on user request.
 - `$code-pentest` (Phase 4B.5) is conditional: activate it only at sprint close, with a deployed staging target and written authorization.
+- `$model-benchmark` is on demand and can run at any point; it is not a chain phase.
 - The conditional phases 1A, 4A.2, 4A.3, 4B.6 through 4B.9, 5, and 6 run only when their trigger fires; `$incident-response` (Phase 5) is event driven and can fire at any point.
 - Load phase prompts on demand via their phase commands to avoid context overload.
 - Scope stays within the current sprint; later features are out of chain scope.
@@ -63,8 +65,8 @@
 
 ## Version
 
-- Current Version: 1.12.3
-- Last Updated: 2026-12-07
+- Current Version: 1.12.4
+- Last Updated: 2026-12-08
 - Stability: Experimental
 
 ## Purpose

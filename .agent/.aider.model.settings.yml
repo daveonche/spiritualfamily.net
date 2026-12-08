@@ -1,4 +1,4 @@
-# Switch with /model Godmode
+# Switch with /model Genius
 - name: openrouter/anthropic/claude-fable-5.2
   edit_format: diff
   extra_params:
@@ -11,7 +11,7 @@
         allow_fallbacks: false
         data_collection: "deny"
 
-# Switch with /model Genius
+# Switch with /model Specialist
 - name: openrouter/google/gemini-4-neon
   edit_format: diff
   extra_params:
@@ -24,37 +24,25 @@
         allow_fallbacks: false
         data_collection: "deny"
 
-# Switch with /model Specialist
-- name: openrouter/openai/gpt-6.1-terra
-  edit_format: diff
-  extra_params:
-    extra_body:
-      # reasoning_effort: "low"
-      provider:
-        sort: "price"
-        # only: ["Together", "DeepInfra", "Baseten", "Novita", "Relace", "Sail Research", "Wafer", "Reka"]
-        allow_fallbacks: false
-        data_collection: "deny"
-
 # Switch with /model Architect
-- name: openrouter/amazon/ergo-1.0
-  edit_format: diff
-  extra_params:
-    extra_body:
-      # reasoning_effort: "high"
-      provider:
-        sort: "price"
-        # Check providers with https://openrouter.ai/api/v1/models/amazon/ergo-1.0/endpoints
-        only: ["Io Net", "Morph", "Amazon Bedrock", "Chutes", "Reka", "Pareto Inference"]
-        allow_fallbacks: true
-        data_collection: "deny"
-
-# Switch with /model Editor
 - name: openrouter/deepseek/deepseek-v4.1-flash-1017
   edit_format: diff
   extra_params:
     extra_body:
-      # reasoning_effort: "low"
+      reasoning_effort: "max"
+      provider:
+        sort: "price"
+        # Check providers with https://openrouter.ai/api/v1/models/deepseek/deepseek-v4.1-flash-1017/endpoints
+        only: ["Together", "DeepInfra", "Baseten", "Novita", "Relace", "Sail Research", "Wafer", "Reka"]
+        allow_fallbacks: true
+        data_collection: "deny"
+
+# Switch with /model Editor
+- name: openrouter/z-ai/glm-5.3-flash
+  edit_format: diff
+  extra_params:
+    extra_body:
+      # reasoning_effort: "max"
       provider:
         sort: "price"
         only: ["Together", "DeepInfra", "Baseten", "Novita", "Relace", "Sail Research", "Wafer", "Reka"]
@@ -64,13 +52,14 @@
     # max_tokens: 4096
 
 # Switch with /model Helper
-- name: openrouter/z-ai/glm-5.3-flash
+- name: openrouter/openai/gpt-6.1-terra
   edit_format: diff
   extra_params:
     extra_body:
+      reasoning_effort: "max"
       provider:
         sort: "price"
-        only: ["Together", "DeepInfra", "Baseten", "Novita", "Relace", "Sail Research", "Wafer", "Reka"]
-        allow_fallbacks: true
+        # only: ["Together", "DeepInfra", "Baseten", "Novita", "Relace", "Sail Research", "Wafer", "Reka"]
+        allow_fallbacks: false
         data_collection: "deny"
     temperature: 0.1

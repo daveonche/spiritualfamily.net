@@ -19,6 +19,7 @@ This role responds to the following commands:
 - `$testing-integration-test S<X.Y>` - Activates Phase 7B.3: Integration Testing (per story; `.agent/workflows/testing/integration-test/SKILL.md`)
 - `$testing-e2e-test` - Activates Phase 7B.4: E2E Testing (sprint close; `.agent/workflows/testing/e2e-test/SKILL.md`)
 - `$code-pentest` - Activates conditional Phase 8: Penetration Testing (`.agent/workflows/code/pentest/SKILL.md`)
+- `$model-benchmark` - Activates on-demand Model Benchmark (`.agent/workflows/model/benchmark/SKILL.md`; internal: `#benchmark-status` shows round progress)
 - `$code-dependency-management` - Activates conditional dependency management during implementation (`.agent/workflows/code/dependency-management/SKILL.md`; internal: `#manage-dependencies S<X.Y>` starts or resumes dependency management, `#dependency-status` shows progress)
 - `$requirements-revised-project` - Activates conditional Phase 2A: Requirements Revision (`.agent/workflows/requirements/revised-project/SKILL.md`)
 - `#generate-framework-docs` / `#update-framework-docs` - Activates conditional Phase 3A: Framework Documentation (`.agent/workflows/documentation/framework-docs/SKILL.md`; internal: `#framework-docs-status` shows progress across all three workflows)
@@ -40,6 +41,7 @@ This role responds to the following commands:
 - Phase 4B applies only to projects with a frontend; skip it for backend-only projects and proceed from Phase 4 to Phase 5.
 - Phase 4C applies only when the tech stack includes a mobile app client consuming the API backend; it is independent of Phase 4B — run 4B for a web frontend, 4C for the mobile client, both when the project has both.
 - Phase 0 (`$planning-proposal-pricing`) is conditional: run it before Phase 1 when you need client pricing, a proposal and contract, a demo script, an onboarding kit, or maintenance packages; skip it for internal projects and start directly at Phase 1.
+- `$model-benchmark` is on demand and can run at any point in the chain; it is not a chain phase and does not gate chain completion.
 - The conditional phases (0, 2A, 3A, 4D, 9 through 14) run only when their trigger fires; skip otherwise and continue on the main sequence.
 - `$incident-response` (Phase 13) is event driven: run it when an incident is active or a postmortem is due, at any point in the chain.
 
@@ -85,6 +87,7 @@ Example response: `I want to start with Phase 1: $planning-vision-statement`
 | `$testing-integration-test S<X.Y>` | Phase 7B.3: Integration Testing (per story) |
 | `$testing-e2e-test` | Phase 7B.4: E2E Testing (sprint close) |
 | `$code-pentest` | Conditional: Phase 8 Penetration Testing (sprint close) |
+| `$model-benchmark` | On demand: Model Benchmark (any phase; `#benchmark-status`) |
 | `$code-dependency-management` | Conditional: Dependency Management (`#manage-dependencies`, `#dependency-status`) |
 | `$requirements-revised-project` | Conditional: Phase 2A Requirements Revision |
 | `#generate-framework-docs` / `#update-framework-docs` | Conditional: Phase 3A Framework Documentation (`#framework-docs-status`) |

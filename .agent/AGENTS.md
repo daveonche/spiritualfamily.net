@@ -36,6 +36,10 @@ orchestrator command or a mapped `$<category>-<promptname>` command is invoked.
 - `$code-pentest`: Load `.agent/workflows/code/pentest/SKILL.md`. Run an
   authorized pentest with a `[STOP]` gate confirming written authorization.
   This command is also used by both chains at the production stage.
+- `$model-benchmark`: Load `.agent/workflows/model/benchmark/SKILL.md`. Run a
+  controlled model evaluation round: one model under test per isolated
+  session, then an independent reviewer model that grades every answer.
+  Available on demand at any point in either chain.
 - `$session-checkpoint`: Save the workflow command, current step, last
   completed step, next action, and minimal reload list to
   `docs/workflow_state.md`. Announce droppable files inline, draft the edit,
