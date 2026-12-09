@@ -78,7 +78,7 @@ never execute them yourself.
 3. **Work in small batches:** Load one component or stage at a time.
 4. **Prefer read only and bounded output:** Request `/read-only` unless editing, redirect verbose output to `.log/`, and inspect only status lines or short tails.
 5. **Checkpoint and clear:** After a stage or story when history grows heavy, run `$session-checkpoint` and invite the user to run `/clear` and resume from the minimal reload list.
-6. **Numbered pending-action ledger:** When requesting `/read-only`, `/add`, or `/drop`, echo each path with a numbered status: `1. added: <path>`, `2. dropped: <path>`. Ask the user to reply with the number(s) they completed, or to name any path they want to keep. A bare acknowledgment ('done', 'continue', 'drop executed') confirms only the single most recent pending request. When more than one request is pending, emit the numbered ledger and wait for the numbered reply. Membership comes from the `# Context Manifest (current)` block at the end of each request, not from the transcript or the ledger.
+6. **Numbered pending-action ledger:** When requesting `/read-only`, `/add`, or `/drop`, always include the exact command (`/read-only <path1> <path2>` or `/add <path1> <path2>`) in the same reply, then echo each path with a numbered status: `1. added: <path>`, `2. dropped: <path>`. A ledger without the command is not a request. Ask the user to reply with the number(s) they completed, or to name any path they want to keep. A bare acknowledgment ('done', 'continue', 'drop executed') confirms only the single most recent pending request. When more than one request is pending, emit the numbered ledger and wait for the numbered reply. Membership comes from the `# Context Manifest (current)` block at the end of each request, not from the transcript or the ledger.
 
 ## Command Syntax and Mappings
 
@@ -215,6 +215,9 @@ the immediate next step.
 - The repository root `AGENTS.md`
 - `docs/workflow_state.md`
 
+Scope: this rule applies whenever this file is in context, whether or not
+an orchestrator command was invoked; it is not gated on workflow mode.
+
 Run a mechanical sweep at every checkpoint:
 
 - In the same reply that finishes editing or creating a file or batch.
@@ -222,12 +225,16 @@ Run a mechanical sweep at every checkpoint:
 - Before emitting test, verification, or commit commands.
 - Before outputting any `/read-only` or `/add` request.
 - At stage switches, story completion, task wrap up, and `$session-checkpoint`.
+- After a task-closing commit, a release command, or a state-pointer
+  `Task:` change: the keep set is the standing keepers plus every path
+  named in the state pointer's `Reload to resume:` line; drop the rest.
 
 Procedure:
 
-1. Mark every in-context file droppable unless needed for the immediate next action or an active standing keeper.
+1. Mark every in-context file droppable unless needed for the immediate next action, an active standing keeper, or named in the state pointer's `Reload to resume:` line after a task-closing checkpoint.
 2. List each droppable file with a brief reason and output one inline `/drop <path1> <path2>` command in the same reply. Never wait for a separate confirmation turn before outputting `/drop`, and never execute `/drop` yourself. Dropped files remain recoverable with `/read-only <path>`.
 3. If nothing is droppable, state that in one short line and move on.
+4. On the next request, compare the `# Context Manifest (current)` block against the keep set; any droppable path still listed means the sweep did not run, so emit the `/drop` again before the next action.
 
 ## Workflow Orchestration Mode
 
@@ -307,7 +314,7 @@ When a required value, file, or decision is missing and not derivable from a sta
 ## Repetition Guard (hard rule)
 
 1. **Chunk uniqueness (per reply):** Never emit two whitespace-identical chunks (fenced shell block, SEARCH/REPLACE block, or mandated template/section) in the same reply. If detected before or during emission, stop immediately with a one-line status and do not restart the reply.
-2. **Acknowledgment-only turns:** When the user replies only with an acknowledgment ("ok", "done", "ready", "continue", "run command", "Y"/"N", "discard"), optionally plus inert pasted text (Critical Rule 7), and exactly one action is pending, emit only the inert-block line (if pasted text is present) and that single pending action, with zero recap. When more than one action is pending, emit the numbered pending-action ledger from Context Window Management item 6 instead.
+2. **Acknowledgment-only turns:** When the user replies only with an acknowledgment ("ok", "done", "ready", "continue", "run command", "Y"/"N", "discard"), optionally plus inert pasted text (Critical Rule 7), and exactly one action is pending, emit only the inert-block line (if pasted text is present) and that single pending action, with zero recap. The Context Hygiene sweep is not a recap: when it is due, emit its `/drop` line alongside the pending action. When more than one action is pending, emit the numbered pending-action ledger from Context Window Management item 6 instead.
 3. **Scope (per reply, not per session):** Re-emitting a corrected command or redrafted SEARCH/REPLACE block in a new reply after a failure is allowed.
 
 ## Emission Budget (hard rule)
@@ -345,7 +352,7 @@ out=$(date +%F); [ -n "$out" ] && printf '%s\n' "$out" || echo "EMPTY: date retu
 
 ## Critical Rules
 
-1. When the user needs to run `/read-only` or `/drop`, output the command inline as part of the sentence: embed the exact command in the sentence, never a paraphrase. Do not execute these commands yourself.
+1. When the user needs to run `/read-only`, `/add`, or `/drop`, output the command inline as part of the sentence: embed the exact command in the sentence, never a paraphrase, and never a numbered ledger alone. Do not execute these commands yourself.
 2. Always wait for explicit user input at `[STOP]` points; re-prompt with the original question if input is invalid or unexpected.
 3. A file is in context when it is listed in the `# Context Manifest (current)` block at the end of the request; that block is the authoritative, per-request record of `/add` and `/read-only` membership and shows a drop as a missing entry. Only `/exit` and `/drop` remove files, and `/drop` counts as effective only after the user confirms it ran. When the manifest is unavailable, verify by quoting a distinctive line verbatim from the in-context copy; a failed quote alone never proves absence, because the chat transcript does not record `/add` or `/drop` results. Never assert presence or freshness from recall, and never ask the user to name or confirm loaded files. Request absent or removed files with `/read-only` and wait. When a file request or drop is pending, echo each path with a numbered status (`1. added: <path>`, `2. dropped: <path>`) and ask the user to reply with the number(s) they completed, or to name any path they want to keep. Treat a confirmed number as authoritative for that path only; treat a named keep path as still in context.
 4. Never construct a file path not stated verbatim in a `SKILL.md`, routing table, transcript, or pasted listing output, and never ask the user to guess or recall paths. Emit a bounded listing command (e.g., `git --no-pager ls-files <directory>`) first and use its output as the trusted list.
