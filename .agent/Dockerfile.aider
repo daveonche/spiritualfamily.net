@@ -3,7 +3,7 @@
 # Build context for this file is the .agent directory itself (managed by
 # launcher.py, which auto-creates a minimal .dockerignore). The only files
 # copied from the build context are the build-time patch scripts under
-# patch/ (Layers I and J); project source code is never baked in:
+# patch/ (Layers I, J, and K); project source code is never baked in:
 #   - Project source code is provided at runtime via the same-path bind mount
 #     of the project root (see run_container in launcher.py).
 #   - `docker` / `docker compose` executed inside the container talk to the
@@ -426,6 +426,19 @@ RUN python3 /tmp/aider-patch-edit-format-rules.py && \
 # AIDER_REPETITION_GUARD=0. Fail closed if any anchor changes upstream.
 COPY patch/install_repetition_guard.py patch/repetition_guard.py /tmp/aider-patch/
 RUN python3 /tmp/aider-patch/install_repetition_guard.py && \
+    rm -rf /tmp/aider-patch
+
+# ---- Layer K: per-request context manifest ---------------------------------
+# Appends a "# Context Manifest (current)" system block to every request
+# listing the editable (/add) and read-only (/read-only) files currently in
+# context, so membership is observable in the prompt instead of inferred
+# from the chat transcript (which never records /add or /drop results).
+# Depends on Layer I: the anchor is the post-Layer-I tail of
+# format_chat_chunks. Fail closed if the anchor changes upstream. Disable
+# with AIDER_CONTEXT_MANIFEST=0. Takes effect on the next image rebuild
+# (./.agent/start.sh).
+COPY patch/install_context_manifest.py patch/context_manifest.py /tmp/aider-patch/
+RUN python3 /tmp/aider-patch/install_context_manifest.py && \
     rm -rf /tmp/aider-patch
 
 # ---- Layer E: runtime configuration ----------------------------------------
