@@ -50,16 +50,3 @@
         data_collection: "deny"
     temperature: 0.1
     # max_tokens: 4096
-
-# Switch with /model Helper
-- name: openrouter/openai/gpt-6.1-terra
-  edit_format: diff
-  extra_params:
-    extra_body:
-      reasoning_effort: "max"
-      provider:
-        sort: "price"
-        # only: ["Together", "DeepInfra", "Baseten", "Novita", "Relace", "Sail Research", "Wafer", "Reka"]
-        allow_fallbacks: false
-        data_collection: "deny"
-    temperature: 0.1

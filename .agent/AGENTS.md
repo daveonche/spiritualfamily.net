@@ -310,6 +310,31 @@ When a required value, file, or decision is missing and not derivable from a sta
 2. **Acknowledgment-only turns:** When the user replies only with an acknowledgment ("ok", "done", "ready", "continue", "run command", "Y"/"N", "discard"), optionally plus inert pasted text (Critical Rule 7), and exactly one action is pending, emit only the inert-block line (if pasted text is present) and that single pending action, with zero recap. When more than one action is pending, emit the numbered pending-action ledger from Context Window Management item 6 instead.
 3. **Scope (per reply, not per session):** Re-emitting a corrected command or redrafted SEARCH/REPLACE block in a new reply after a failure is allowed.
 
+## Emission Budget (hard rule)
+
+After one verification pass, emit. Never re-derive the same fact (a log
+offset, a SEARCH snippet, a stub branch) more than twice in a reply. If
+a detail is still uncertain, state the assumption in one line and emit
+the block. When a reply would exceed three SEARCH/REPLACE blocks, emit
+the first three, name the remaining blocks, and stop for confirmation.
+
+## Batched Edit Application (hard rule)
+
+Apply edits in small, verified batches, never as one large chunk:
+
+1. **One concern per batch:** Group blocks that touch the same file and
+   the same change; never mix unrelated files or concerns in one batch.
+2. **Verify between batches:** After each batch, run the bounded test
+   command (or the narrowest relevant test) and report the status line
+   before emitting the next batch. Fix a failing batch before proposing
+   any further edit.
+3. **Name the remaining batches:** When more blocks are pending, list
+   them by file and concern so the plan is visible without reading the
+   whole diff.
+4. **Fresh context only:** Never emit a block for a file whose current
+   content has not been confirmed in context since the last batch;
+   re-request it instead.
+
 ## Date Source (hard rule)
 
 Never write dates from memory, chat, or prior files. Run this command under the `/code` gate first and use the exact printed date (ask the user if `EMPTY`):

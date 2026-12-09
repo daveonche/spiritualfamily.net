@@ -37,8 +37,6 @@ alias:
  - "Architect:openrouter/deepseek/deepseek-v4.1-flash-1017"
  # Coding and long-horizon agent
  - "Editor:openrouter/z-ai/glm-5.3-flash"
- # Screenshots and on-screen content
- - "Helper:openrouter/openai/gpt-6.1-terra"
 
 ## Set the reasoning_effort API parameter (default: not set)
 #reasoning-effort: xxx

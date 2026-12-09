@@ -7,7 +7,7 @@ Guides the implementation of a specific step from a story analysis report, enfor
 ## AI Assistant Compatibility
 
 - Tested With: Aider
-- LLM: GLM 5.3 Flash
+- LLM: DeepSeek V4.1 Flash 1017
 - Potential Compatible Assistants:
   - Should be compatible with most advanced LLMs capable of following complex, multi-step instructions.
 
@@ -83,7 +83,7 @@ Guides the implementation of a specific step from a story analysis report, enfor
 
 ## Version
 
-- Current Version: 1.2.2
-- Last Updated: 2026-12-06
+- Current Version: 1.2.3
+- Last Updated: 2026-12-09
 - Stability: Beta
 - Keep metadata synchronized with changes to SKILL.md; update version and date when SKILL.md changes
