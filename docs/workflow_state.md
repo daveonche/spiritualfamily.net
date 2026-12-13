@@ -2,8 +2,8 @@
 Last updated: 2026-12-13
 
 ## Active Workflow
-- Workflow: $workflows-post-scaffolding-chain (S1.14 complete; next stage unit testing)
-- Command: $workflows-post-scaffolding-chain
-- Last completed: S1.14 step 6 complete (bumped 8 third-party plugins to Elgg 7.1-compatible releases; questions v16.0.1 closed the registerFilterTabs gap; guard suite OK 162 tests 1514 assertions; plugin listing verified clean)
-- Next action: resume the post-scaffolding chain at the unit testing stage for S1.14
-- Reload to resume: .agent/AGENTS.md AGENTS.md .agent/workflows/phases/post-scaffolding-chain/SKILL.md docs/analysis/S1.14-story-steps.md docs/tech_stack.md
+- Workflow: $workflows-post-scaffolding-chain (S1.14 step 1 unit tests complete; next: step 2 unit tests)
+- Command: $testing-unit-test S1.14 2
+- Last completed: S1.14 step 1 unit tests complete (PluginProvisioningExactPinTest: 3 tests, 62 assertions, OK; ten plugins pinned exactly per compatibility matrix; no range operators)
+- Next action: run $testing-unit-test S1.14 2
+- Reload to resume: .agent/AGENTS.md AGENTS.md .agent/workflows/testing/unit-test/SKILL.md docs/analysis/S1.14-story-steps.md docs/tech_stack.md src/composer.json
