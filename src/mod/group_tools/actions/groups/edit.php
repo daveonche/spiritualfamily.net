@@ -120,12 +120,8 @@ foreach ($tools as $tool) {
 	}
 }
 
-// Group membership - should these be treated with same constants as access permissions?
-$value = get_input('membership');
-if ($group->membership === null || $value !== null) {
-	$is_public_membership = ($value == ACCESS_PUBLIC);
-	$group->membership = $is_public_membership ? ACCESS_PUBLIC : ACCESS_PRIVATE;
-}
+// Group membership
+$group->membership = (int) get_input('membership');
 
 $group->setContentAccessMode((string) get_input('content_access_mode'));
 
@@ -142,7 +138,7 @@ if ($is_new_group) {
 // @todo this requires save to be called to create the acl for the group. This
 // is an odd requirement and should be removed. Either the acl creation happens
 // in the action or the visibility moves to an event handler
-$admin_approve = (bool) (elgg_get_plugin_setting('admin_approve', 'group_tools') == 'yes');
+$admin_approve = (bool) elgg_get_plugin_setting('admin_approve', 'group_tools');
 $admin_approve = ($admin_approve && !elgg_is_admin_logged_in()); // admins don't need to wait
 
 $concept_group = (bool) elgg_get_plugin_setting('concept_groups', 'group_tools');

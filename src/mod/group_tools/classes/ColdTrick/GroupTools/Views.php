@@ -101,31 +101,6 @@ class Views {
 	}
 	
 	/**
-	 * Show a simplified version of the group access tab (only during creation)
-	 *
-	 * @param \Elgg\Event $event 'view_vars', 'groups/edit/access'
-	 *
-	 * @return null|array
-	 */
-	public static function showSimplefiedAccess(\Elgg\Event $event): ?array {
-		$vars = $event->getValue();
-		
-		$group = elgg_extract('entity', $vars);
-		if ($group instanceof \ElggGroup || elgg_get_plugin_setting('simple_access_tab', 'group_tools') !== 'yes') {
-			// edit existing group, or not enabled in the settings
-			return null;
-		}
-		
-		if ((bool) elgg_extract('_group_tools_simplified_deadloop', $vars, false)) {
-			return null;
-		}
-		
-		$vars[ViewsService::OUTPUT_KEY] = elgg_view('groups/edit/access_simplified', $vars);
-		
-		return $vars;
-	}
-	
-	/**
 	 * Show the join motivation on a membership request
 	 *
 	 * @param \Elgg\Event $event 'view_vars', 'relationship/membership_request'
@@ -200,7 +175,7 @@ class Views {
 		
 		$entity = elgg_extract('entity', $vars);
 		
-		$admin_approve = elgg_get_plugin_setting('admin_approve', 'group_tools') === 'yes';
+		$admin_approve = (bool) elgg_get_plugin_setting('admin_approve', 'group_tools');
 		$admin_approve = $admin_approve && !elgg_is_admin_logged_in();
 		$ask_reason = (bool) elgg_get_plugin_setting('creation_reason', 'group_tools');
 		if (empty($entity) && $admin_approve && $ask_reason) {

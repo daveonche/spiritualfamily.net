@@ -528,23 +528,23 @@
                 },
                 {
                         "name": "coldtrick/blog_tools",
-                        "version": "v17.0",
-                        "version_normalized": "17.0.0.0",
+                        "version": "v18.0",
+                        "version_normalized": "18.0.0.0",
                         "source": {
                                 "type": "git",
                                 "url": "https://github.com/ColdTrick/blog_tools.git",
-                                "reference": "55efd66486ea5c76bf9959917649f7d2c750ac4c"
+                                "reference": "904b1cfd3c1ed83cadcde4e54104ed5a3e0367ec"
                         },
                         "dist": {
                                 "type": "zip",
-                                "url": "https://api.github.com/repos/ColdTrick/blog_tools/zipball/55efd66486ea5c76bf9959917649f7d2c750ac4c",
-                                "reference": "55efd66486ea5c76bf9959917649f7d2c750ac4c",
+                                "url": "https://api.github.com/repos/ColdTrick/blog_tools/zipball/904b1cfd3c1ed83cadcde4e54104ed5a3e0367ec",
+                                "reference": "904b1cfd3c1ed83cadcde4e54104ed5a3e0367ec",
                                 "shasum": ""
                         },
                         "conflict": {
-                                "elgg/elgg": "<7.0"
+                                "elgg/elgg": "<7.1"
                         },
-                        "time": "2026-05-29T09:34:16+00:00",
+                        "time": "2026-11-12T08:00:34+00:00",
                         "type": "elgg-plugin",
                         "installation-source": "dist",
                         "notification-url": "https://packagist.org/downloads/",
@@ -576,17 +576,17 @@
                 },
                 {
                         "name": "coldtrick/event_manager",
-                        "version": "v21.2",
-                        "version_normalized": "21.2.0.0",
+                        "version": "v22.0.1",
+                        "version_normalized": "22.0.1.0",
                         "source": {
                                 "type": "git",
                                 "url": "https://github.com/ColdTrick/event_manager.git",
-                                "reference": "4cf750408df5f59c8ab120e449ac22f449388967"
+                                "reference": "2875e892ce1ced42f2ae1ab43e492e08b90b3cc4"
                         },
                         "dist": {
                                 "type": "zip",
-                                "url": "https://api.github.com/repos/ColdTrick/event_manager/zipball/4cf750408df5f59c8ab120e449ac22f449388967",
-                                "reference": "4cf750408df5f59c8ab120e449ac22f449388967",
+                                "url": "https://api.github.com/repos/ColdTrick/event_manager/zipball/2875e892ce1ced42f2ae1ab43e492e08b90b3cc4",
+                                "reference": "2875e892ce1ced42f2ae1ab43e492e08b90b3cc4",
                                 "shasum": ""
                         },
                         "require": {
@@ -595,9 +595,9 @@
                                 "npm-asset/fullcalendar": "~6.1.0"
                         },
                         "conflict": {
-                                "elgg/elgg": "<7.0"
+                                "elgg/elgg": "<7.1"
                         },
-                        "time": "2026-09-09T13:00:52+00:00",
+                        "time": "2026-12-03T08:20:49+00:00",
                         "type": "elgg-plugin",
                         "installation-source": "dist",
                         "notification-url": "https://packagist.org/downloads/",
@@ -629,23 +629,23 @@
                 },
                 {
                         "name": "coldtrick/group_tools",
-                        "version": "v23.2",
-                        "version_normalized": "23.2.0.0",
+                        "version": "v24.1",
+                        "version_normalized": "24.1.0.0",
                         "source": {
                                 "type": "git",
                                 "url": "https://github.com/ColdTrick/group_tools.git",
-                                "reference": "356de5391d352a58fe3e8d4aadb5f94f80a021e1"
+                                "reference": "136882a01e054d72984ec801417809d79a3b37a8"
                         },
                         "dist": {
                                 "type": "zip",
-                                "url": "https://api.github.com/repos/ColdTrick/group_tools/zipball/356de5391d352a58fe3e8d4aadb5f94f80a021e1",
-                                "reference": "356de5391d352a58fe3e8d4aadb5f94f80a021e1",
+                                "url": "https://api.github.com/repos/ColdTrick/group_tools/zipball/136882a01e054d72984ec801417809d79a3b37a8",
+                                "reference": "136882a01e054d72984ec801417809d79a3b37a8",
                                 "shasum": ""
                         },
                         "conflict": {
-                                "elgg/elgg": "<7.0"
+                                "elgg/elgg": "<7.1"
                         },
-                        "time": "2026-08-19T14:55:22+00:00",
+                        "time": "2026-12-03T08:23:25+00:00",
                         "type": "elgg-plugin",
                         "installation-source": "dist",
                         "notification-url": "https://packagist.org/downloads/",
@@ -677,23 +677,23 @@
                 },
                 {
                         "name": "coldtrick/newsletter",
-                        "version": "v13.0",
-                        "version_normalized": "13.0.0.0",
+                        "version": "v13.1.2",
+                        "version_normalized": "13.1.2.0",
                         "source": {
                                 "type": "git",
                                 "url": "https://github.com/ColdTrick/newsletter.git",
-                                "reference": "e47efefbc8f9b8d9540f364f1a2f200dddd21781"
+                                "reference": "78f88f25cdc510e3d9b4fe04dbdeef2bb712020f"
                         },
                         "dist": {
                                 "type": "zip",
-                                "url": "https://api.github.com/repos/ColdTrick/newsletter/zipball/e47efefbc8f9b8d9540f364f1a2f200dddd21781",
-                                "reference": "e47efefbc8f9b8d9540f364f1a2f200dddd21781",
+                                "url": "https://api.github.com/repos/ColdTrick/newsletter/zipball/78f88f25cdc510e3d9b4fe04dbdeef2bb712020f",
+                                "reference": "78f88f25cdc510e3d9b4fe04dbdeef2bb712020f",
                                 "shasum": ""
                         },
                         "conflict": {
                                 "elgg/elgg": "<7.0"
                         },
-                        "time": "2026-05-29T09:44:04+00:00",
+                        "time": "2026-12-03T08:25:01+00:00",
                         "type": "elgg-plugin",
                         "installation-source": "dist",
                         "notification-url": "https://packagist.org/downloads/",
@@ -726,17 +726,17 @@
                 },
                 {
                         "name": "coldtrick/profile_manager",
-                        "version": "v23.0",
-                        "version_normalized": "23.0.0.0",
+                        "version": "v23.0.2",
+                        "version_normalized": "23.0.2.0",
                         "source": {
                                 "type": "git",
                                 "url": "https://github.com/ColdTrick/profile_manager.git",
-                                "reference": "fa81e9bf73028ae7769601fee0c85e2a5e96c9b6"
+                                "reference": "f0df02cb6d8ff2239efabe83cda334939953a485"
                         },
                         "dist": {
                                 "type": "zip",
-                                "url": "https://api.github.com/repos/ColdTrick/profile_manager/zipball/fa81e9bf73028ae7769601fee0c85e2a5e96c9b6",
-                                "reference": "fa81e9bf73028ae7769601fee0c85e2a5e96c9b6",
+                                "url": "https://api.github.com/repos/ColdTrick/profile_manager/zipball/f0df02cb6d8ff2239efabe83cda334939953a485",
+                                "reference": "f0df02cb6d8ff2239efabe83cda334939953a485",
                                 "shasum": ""
                         },
                         "require": {
@@ -745,7 +745,7 @@
                         "conflict": {
                                 "elgg/elgg": "<7.0"
                         },
-                        "time": "2026-05-29T09:47:54+00:00",
+                        "time": "2026-12-03T08:26:36+00:00",
                         "type": "elgg-plugin",
                         "installation-source": "dist",
                         "notification-url": "https://packagist.org/downloads/",
@@ -778,23 +778,23 @@
                 },
                 {
                         "name": "coldtrick/questions",
-                        "version": "v15.0",
-                        "version_normalized": "15.0.0.0",
+                        "version": "v16.0.1",
+                        "version_normalized": "16.0.1.0",
                         "source": {
                                 "type": "git",
                                 "url": "https://github.com/ColdTrick/questions.git",
-                                "reference": "83e1197011d72f4c5ec5a402886557d5b8311e23"
+                                "reference": "055e6d3a67063e67df9438d677127a03688910b2"
                         },
                         "dist": {
                                 "type": "zip",
-                                "url": "https://api.github.com/repos/ColdTrick/questions/zipball/83e1197011d72f4c5ec5a402886557d5b8311e23",
-                                "reference": "83e1197011d72f4c5ec5a402886557d5b8311e23",
+                                "url": "https://api.github.com/repos/ColdTrick/questions/zipball/055e6d3a67063e67df9438d677127a03688910b2",
+                                "reference": "055e6d3a67063e67df9438d677127a03688910b2",
                                 "shasum": ""
                         },
                         "conflict": {
-                                "elgg/elgg": "<7.0"
+                                "elgg/elgg": "<7.1"
                         },
-                        "time": "2026-05-29T09:49:07+00:00",
+                        "time": "2026-12-03T08:27:29+00:00",
                         "type": "elgg-plugin",
                         "installation-source": "dist",
                         "notification-url": "https://packagist.org/downloads/",
@@ -837,23 +837,23 @@
                 },
                 {
                         "name": "coldtrick/site_announcements",
-                        "version": "v13.0",
-                        "version_normalized": "13.0.0.0",
+                        "version": "v13.0.1",
+                        "version_normalized": "13.0.1.0",
                         "source": {
                                 "type": "git",
                                 "url": "https://github.com/ColdTrick/site_announcements.git",
-                                "reference": "876b5515a87fb3e94534a3f791e8c11a2ee61a62"
+                                "reference": "05ada6aa1b56a30c5d5b561398778360ebd70ca4"
                         },
                         "dist": {
                                 "type": "zip",
-                                "url": "https://api.github.com/repos/ColdTrick/site_announcements/zipball/876b5515a87fb3e94534a3f791e8c11a2ee61a62",
-                                "reference": "876b5515a87fb3e94534a3f791e8c11a2ee61a62",
+                                "url": "https://api.github.com/repos/ColdTrick/site_announcements/zipball/05ada6aa1b56a30c5d5b561398778360ebd70ca4",
+                                "reference": "05ada6aa1b56a30c5d5b561398778360ebd70ca4",
                                 "shasum": ""
                         },
                         "conflict": {
                                 "elgg/elgg": "<7.0"
                         },
-                        "time": "2026-05-29T09:52:16+00:00",
+                        "time": "2026-11-12T08:56:40+00:00",
                         "type": "elgg-plugin",
                         "installation-source": "dist",
                         "notification-url": "https://packagist.org/downloads/",
@@ -884,27 +884,26 @@
                 },
                 {
                         "name": "coldtrick/widget_manager",
-                        "version": "v18.0.1",
-                        "version_normalized": "18.0.1.0",
+                        "version": "v19.0.1",
+                        "version_normalized": "19.0.1.0",
                         "source": {
                                 "type": "git",
                                 "url": "https://github.com/ColdTrick/widget_manager.git",
-                                "reference": "35cf2cb52b2fcf7d82267f5dbf7f6e1dd64ab8d2"
+                                "reference": "4565e6942721a9f1d88cf3c6abde394bd67476ac"
                         },
                         "dist": {
                                 "type": "zip",
-                                "url": "https://api.github.com/repos/ColdTrick/widget_manager/zipball/35cf2cb52b2fcf7d82267f5dbf7f6e1dd64ab8d2",
-                                "reference": "35cf2cb52b2fcf7d82267f5dbf7f6e1dd64ab8d2",
+                                "url": "https://api.github.com/repos/ColdTrick/widget_manager/zipball/4565e6942721a9f1d88cf3c6abde394bd67476ac",
+                                "reference": "4565e6942721a9f1d88cf3c6abde394bd67476ac",
                                 "shasum": ""
                         },
                         "require": {
-                                "mobiledetect/mobiledetectlib": "~4.8.0",
-                                "npm-asset/muuri": "~0.9.5"
+                                "mobiledetect/mobiledetectlib": "~4.8.0"
                         },
                         "conflict": {
-                                "elgg/elgg": "<7.0"
+                                "elgg/elgg": "<7.1"
                         },
-                        "time": "2026-07-30T09:18:13+00:00",
+                        "time": "2026-12-03T08:31:52+00:00",
                         "type": "elgg-plugin",
                         "installation-source": "dist",
                         "notification-url": "https://packagist.org/downloads/",
@@ -2422,17 +2421,17 @@
                 },
                 {
                         "name": "guzzlehttp/psr7",
-                        "version": "2.13.6",
-                        "version_normalized": "2.13.6.0",
+                        "version": "2.13.7",
+                        "version_normalized": "2.13.7.0",
                         "source": {
                                 "type": "git",
                                 "url": "https://github.com/guzzle/psr7.git",
-                                "reference": "2bd3dccf56e99cdacf74b1ad5e06a08a5a7739f2"
+                                "reference": "efbd6638fa19e42cefbe89ed4f3467ed473991bb"
                         },
                         "dist": {
                                 "type": "zip",
-                                "url": "https://api.github.com/repos/guzzle/psr7/zipball/2bd3dccf56e99cdacf74b1ad5e06a08a5a7739f2",
-                                "reference": "2bd3dccf56e99cdacf74b1ad5e06a08a5a7739f2",
+                                "url": "https://api.github.com/repos/guzzle/psr7/zipball/efbd6638fa19e42cefbe89ed4f3467ed473991bb",
+                                "reference": "efbd6638fa19e42cefbe89ed4f3467ed473991bb",
                                 "shasum": ""
                         },
                         "require": {
@@ -2456,7 +2455,7 @@
                         "suggest": {
                                 "laminas/laminas-httphandlerrunner": "Emit PSR-7 responses"
                         },
-                        "time": "2026-11-21T23:48:40+00:00",
+                        "time": "2026-12-06T00:13:21+00:00",
                         "type": "library",
                         "extra": {
                                 "bamarni-bin": {
@@ -2524,7 +2523,7 @@
                         ],
                         "support": {
                                 "issues": "https://github.com/guzzle/psr7/issues",
-                                "source": "https://github.com/guzzle/psr7/tree/2.13.6"
+                                "source": "https://github.com/guzzle/psr7/tree/2.13.7"
                         },
                         "funding": [
                                 {
@@ -2544,17 +2543,17 @@
                 },
                 {
                         "name": "hackzilla/password-generator",
-                        "version": "1.7.1",
-                        "version_normalized": "1.7.1.0",
+                        "version": "1.7.2",
+                        "version_normalized": "1.7.2.0",
                         "source": {
                                 "type": "git",
                                 "url": "https://github.com/hackzilla/password-generator.git",
-                                "reference": "1fdf4436229a34d598564d41e21c180190cca71c"
+                                "reference": "c422ff9f4a6d306fa8ad037ee6f7d3359167e7d8"
                         },
                         "dist": {
                                 "type": "zip",
-                                "url": "https://api.github.com/repos/hackzilla/password-generator/zipball/1fdf4436229a34d598564d41e21c180190cca71c",
-                                "reference": "1fdf4436229a34d598564d41e21c180190cca71c",
+                                "url": "https://api.github.com/repos/hackzilla/password-generator/zipball/c422ff9f4a6d306fa8ad037ee6f7d3359167e7d8",
+                                "reference": "c422ff9f4a6d306fa8ad037ee6f7d3359167e7d8",
                                 "shasum": ""
                         },
                         "require": {
@@ -2566,7 +2565,7 @@
                                 "phpstan/phpstan-deprecation-rules": "^2.0",
                                 "phpunit/phpunit": "^9.0|^10.0|^11.0|^12.0|^13.0"
                         },
-                        "time": "2026-11-29T10:29:41+00:00",
+                        "time": "2026-11-30T16:40:26+00:00",
                         "type": "library",
                         "installation-source": "dist",
                         "autoload": {
@@ -2588,7 +2587,7 @@
                         "description": "Password Generator Library",
                         "support": {
                                 "issues": "https://github.com/hackzilla/password-generator/issues",
-                                "source": "https://github.com/hackzilla/password-generator/tree/1.7.1"
+                                "source": "https://github.com/hackzilla/password-generator/tree/1.7.2"
                         },
                         "install-path": "../hackzilla/password-generator"
                 },
@@ -3053,17 +3052,17 @@
                 },
                 {
                         "name": "masterminds/html5",
-                        "version": "2.12.0",
-                        "version_normalized": "2.12.0.0",
+                        "version": "2.13.0",
+                        "version_normalized": "2.13.0.0",
                         "source": {
                                 "type": "git",
                                 "url": "https://github.com/Masterminds/html5-php.git",
-                                "reference": "15e16663bd6f512352209d0e3a789c0a691c0d9b"
+                                "reference": "a0d4fa584963d60c6abef6606e1f11ad91df07fd"
                         },
                         "dist": {
                                 "type": "zip",
-                                "url": "https://api.github.com/repos/Masterminds/html5-php/zipball/15e16663bd6f512352209d0e3a789c0a691c0d9b",
-                                "reference": "15e16663bd6f512352209d0e3a789c0a691c0d9b",
+                                "url": "https://api.github.com/repos/Masterminds/html5-php/zipball/a0d4fa584963d60c6abef6606e1f11ad91df07fd",
+                                "reference": "a0d4fa584963d60c6abef6606e1f11ad91df07fd",
                                 "shasum": ""
                         },
                         "require": {
@@ -3074,7 +3073,7 @@
                         "require-dev": {
                                 "phpunit/phpunit": "^6 || ^7 || ^8 || ^9 || ^10"
                         },
-                        "time": "2026-10-25T08:57:58+00:00",
+                        "time": "2026-12-08T21:56:46+00:00",
                         "type": "library",
                         "extra": {
                                 "branch-alias": {
@@ -3118,7 +3117,7 @@
                         ],
                         "support": {
                                 "issues": "https://github.com/Masterminds/html5-php/issues",
-                                "source": "https://github.com/Masterminds/html5-php/tree/2.12.0"
+                                "source": "https://github.com/Masterminds/html5-php/tree/2.13.0"
                         },
                         "install-path": "../masterminds/html5"
                 },
@@ -6397,12 +6396,12 @@
                 },
                 {
                         "name": "npm-asset/mdast-util-to-markdown",
-                        "version": "2.2.4",
-                        "version_normalized": "2.2.4.0",
+                        "version": "2.2.5",
+                        "version_normalized": "2.2.5.0",
                         "dist": {
                                 "type": "tar",
-                                "url": "https://registry.npmjs.org/mdast-util-to-markdown/-/mdast-util-to-markdown-2.2.4.tgz",
-                                "shasum": "6c18bc2a0297ab88249c480a4f1494f1da4caa44"
+                                "url": "https://registry.npmjs.org/mdast-util-to-markdown/-/mdast-util-to-markdown-2.2.5.tgz",
+                                "shasum": "2528ba958cfa3e6b0b83ac7adb97e7b045b4f97b"
                         },
                         "require": {
                                 "npm-asset/longest-streak": ">=3.0.0,<4.0.0",
@@ -7084,22 +7083,6 @@
                                 "MIT"
                         ],
                         "install-path": "../npm-asset/ms"
-                },
-                {
-                        "name": "npm-asset/muuri",
-                        "version": "0.9.5",
-                        "version_normalized": "0.9.5.0",
-                        "dist": {
-                                "type": "tar",
-                                "url": "https://registry.npmjs.org/muuri/-/muuri-0.9.5.tgz",
-                                "shasum": "ce5ccf28a596f67a4d9370cac6d3e661db43a380"
-                        },
-                        "type": "npm-asset",
-                        "installation-source": "dist",
-                        "license": [
-                                "MIT"
-                        ],
-                        "install-path": "../npm-asset/muuri"
                 },
                 {
                         "name": "npm-asset/normalize.css",
@@ -11513,17 +11496,17 @@
                 },
                 {
                         "name": "symfony/polyfill-intl-grapheme",
-                        "version": "v1.43.3",
-                        "version_normalized": "1.43.3.0",
+                        "version": "v1.44.1",
+                        "version_normalized": "1.44.1.0",
                         "source": {
                                 "type": "git",
                                 "url": "https://github.com/symfony/polyfill-intl-grapheme.git",
-                                "reference": "5a8f33c87aeecffce24e721b5064fab05f4becf8"
+                                "reference": "68f4e4ee12c3f5195dc32ba01e9a2fb56c998ea9"
                         },
                         "dist": {
                                 "type": "zip",
-                                "url": "https://api.github.com/repos/symfony/polyfill-intl-grapheme/zipball/5a8f33c87aeecffce24e721b5064fab05f4becf8",
-                                "reference": "5a8f33c87aeecffce24e721b5064fab05f4becf8",
+                                "url": "https://api.github.com/repos/symfony/polyfill-intl-grapheme/zipball/68f4e4ee12c3f5195dc32ba01e9a2fb56c998ea9",
+                                "reference": "68f4e4ee12c3f5195dc32ba01e9a2fb56c998ea9",
                                 "shasum": ""
                         },
                         "require": {
@@ -11532,7 +11515,7 @@
                         "suggest": {
                                 "ext-intl": "For best performance"
                         },
-                        "time": "2026-10-15T09:18:53+00:00",
+                        "time": "2026-12-05T12:29:26+00:00",
                         "type": "library",
                         "extra": {
                                 "thanks": {
@@ -11574,7 +11557,7 @@
                                 "shim"
                         ],
                         "support": {
-                                "source": "https://github.com/symfony/polyfill-intl-grapheme/tree/v1.43.3"
+                                "source": "https://github.com/symfony/polyfill-intl-grapheme/tree/v1.44.1"
                         },
                         "funding": [
                                 {
@@ -11776,17 +11759,17 @@
                 },
                 {
                         "name": "symfony/polyfill-mbstring",
-                        "version": "v1.43.3",
-                        "version_normalized": "1.43.3.0",
+                        "version": "v1.44.1",
+                        "version_normalized": "1.44.1.0",
                         "source": {
                                 "type": "git",
                                 "url": "https://github.com/symfony/polyfill-mbstring.git",
-                                "reference": "122889ed24dc000165bcbfd77ec412f15cbdfc6a"
+                                "reference": "405fab322b57b5de45db8af1b1ef00d2190c8637"
                         },
                         "dist": {
                                 "type": "zip",
-                                "url": "https://api.github.com/repos/symfony/polyfill-mbstring/zipball/122889ed24dc000165bcbfd77ec412f15cbdfc6a",
-                                "reference": "122889ed24dc000165bcbfd77ec412f15cbdfc6a",
+                                "url": "https://api.github.com/repos/symfony/polyfill-mbstring/zipball/405fab322b57b5de45db8af1b1ef00d2190c8637",
+                                "reference": "405fab322b57b5de45db8af1b1ef00d2190c8637",
                                 "shasum": ""
                         },
                         "require": {
@@ -11799,7 +11782,7 @@
                         "suggest": {
                                 "ext-mbstring": "For best performance"
                         },
-                        "time": "2026-10-28T09:35:49+00:00",
+                        "time": "2026-12-05T12:29:41+00:00",
                         "type": "library",
                         "extra": {
                                 "thanks": {
@@ -11840,7 +11823,7 @@
                                 "shim"
                         ],
                         "support": {
-                                "source": "https://github.com/symfony/polyfill-mbstring/tree/v1.43.3"
+                                "source": "https://github.com/symfony/polyfill-mbstring/tree/v1.44.1"
                         },
                         "funding": [
                                 {

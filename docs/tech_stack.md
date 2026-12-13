@@ -10,52 +10,52 @@
 
 ### Events (REQ-FR-CMF-9)
 
-- coldtrick/event_manager v21.2
+- coldtrick/event_manager v22.0.1
   - Purpose: Event management with registrations and day programs
-  - Chosen because: verified Elgg 7 compatible (`conflict: elgg/elgg <7.0`); replaces `src/mod/event_manager`
-  - Transitive (resolved by Composer): dompdf/dompdf ~3.1.0, npm-asset/fullcalendar ~6.1.0, kigkonsult/icalcreator ^2.41
+  - Chosen because: verified Elgg 7.1 compatible (`conflict: elgg/elgg <7.1`); no PHP constraint declared; replaces `src/mod/event_manager`
+  - Transitive dependencies resolved by Composer; see `src/composer.lock`
 
 ### Newsletters (REQ-FR-CMF-6)
 
-- coldtrick/newsletter v13.0
+- coldtrick/newsletter v13.1.2
   - Purpose: Newsletter creation and management for site/group members
-  - Chosen because: Elgg 7 compatible (vendor record: no elgg constraint at v13.0; conflict `elgg/elgg <7.0` from v13.0.1); replaces `src/mod/newsletter`
+  - Chosen because: Elgg 7 compatible (`conflict: elgg/elgg <7.0`); no PHP constraint declared; replaces `src/mod/newsletter`
 
 ### Questions (REQ-FR-CMF-7)
 
-- coldtrick/questions v15.0
+- coldtrick/questions v16.0.1
   - Purpose: Q&A functionality
-  - Chosen because: verified Elgg 7 compatible; replaces `src/mod/questions`
+  - Chosen because: verified Elgg 7.1 compatible (`conflict: elgg/elgg <7.1`); no PHP constraint declared; replaces `src/mod/questions`
 
 ### Announcements (REQ-FR-CMF-5)
 
-- coldtrick/site_announcements v13.0
+- coldtrick/site_announcements v13.0.1
   - Purpose: Admin announcements displayed to users
-  - Chosen because: Elgg 7 compatible (vendor record: no elgg constraint at v13.0; conflict `elgg/elgg <7.0` from v13.0.1); replaces `src/mod/site_announcements`
+  - Chosen because: Elgg 7 compatible (`conflict: elgg/elgg <7.0`); no PHP constraint declared; replaces `src/mod/site_announcements`
 
 ### Group Tools
 
-- coldtrick/group_tools v23.2
+- coldtrick/group_tools v24.1
   - Purpose: Group enhancements
-  - Chosen because: verified Elgg 7 compatible; replaces `src/mod/group_tools`
+  - Chosen because: verified Elgg 7.1 compatible (`conflict: elgg/elgg <7.1`); no PHP constraint declared; replaces `src/mod/group_tools`
 
 ### Blog Tools
 
-- coldtrick/blog_tools v17.0
+- coldtrick/blog_tools v18.0
   - Purpose: Blog enhancements
-  - Chosen because: verified Elgg 7 compatible; replaces `src/mod/blog_tools`
+  - Chosen because: verified Elgg 7.1 compatible (`conflict: elgg/elgg <7.1`); no PHP constraint declared; replaces `src/mod/blog_tools`
 
 ### Profile Manager
 
-- coldtrick/profile_manager v23.0
+- coldtrick/profile_manager v23.0.2
   - Purpose: Custom profile fields and categories
-  - Chosen because: Elgg 7 compatible (vendor record: no elgg constraint at v23.0; conflict `elgg/elgg <7.0` from v23.0.1); replaces `src/mod/profile_manager`
+  - Chosen because: Elgg 7 compatible (`conflict: elgg/elgg <7.0`); no PHP constraint declared; replaces `src/mod/profile_manager`
 
 ### Widget Manager
 
-- coldtrick/widget_manager v18.0.1
+- coldtrick/widget_manager v19.0.1
   - Purpose: Widget layout management
-  - Chosen because: verified Elgg 7 compatible; replaces `src/mod/widget_manager`
+  - Chosen because: verified Elgg 7.1 compatible (`conflict: elgg/elgg <7.1`); no PHP constraint declared; replaces `src/mod/widget_manager`
 
 ### Analytics
 
@@ -107,14 +107,14 @@ Elgg 2.3 core per REQ-FR-PU-7: embed, legacy_urls, diagnostics, logbrowser, logr
 
 | Dependency | elgg/elgg 7.1.4 | PHP 8.5.13 | Evidence |
 | --- | :---: | :---: | --- |
-| coldtrick/event_manager v21.2 | ✓ | ✓ | conflict `elgg/elgg <7.0`; dompdf ~3.1.0 supports PHP 8.5 (`php ^7.1 \|\| ^8.0` at v3.1.6) |
-| coldtrick/newsletter v13.0 | ✓ | ✓ | no elgg constraint declared at v13.0 (conflict `elgg/elgg <7.0` from v13.0.1) |
-| coldtrick/questions v15.0 | ✓ | ✓ | conflict `elgg/elgg <7.0` |
-| coldtrick/site_announcements v13.0 | ✓ | ✓ | no elgg constraint declared at v13.0 (conflict `elgg/elgg <7.0` from v13.0.1) |
-| coldtrick/group_tools v23.2 | ✓ | ✓ | conflict `elgg/elgg <7.0` |
-| coldtrick/blog_tools v17.0 | ✓ | ✓ | conflict `elgg/elgg <7.0` |
-| coldtrick/profile_manager v23.0 | ✓ | ✓ | no elgg constraint declared at v23.0 (conflict `elgg/elgg <7.0` from v23.0.1) |
-| coldtrick/widget_manager v18.0.1 | ✓ | ✓ | conflict `elgg/elgg <7.0` |
+| coldtrick/event_manager v22.0.1 | ✓ | ✓ | conflict `elgg/elgg <7.1`; no PHP constraint declared |
+| coldtrick/newsletter v13.1.2 | ✓ | ✓ | conflict `elgg/elgg <7.0`; no PHP constraint declared |
+| coldtrick/questions v16.0.1 | ✓ | ✓ | conflict `elgg/elgg <7.1`; no PHP constraint declared |
+| coldtrick/site_announcements v13.0.1 | ✓ | ✓ | conflict `elgg/elgg <7.0`; no PHP constraint declared |
+| coldtrick/group_tools v24.1 | ✓ | ✓ | conflict `elgg/elgg <7.1`; no PHP constraint declared |
+| coldtrick/blog_tools v18.0 | ✓ | ✓ | conflict `elgg/elgg <7.1`; no PHP constraint declared |
+| coldtrick/profile_manager v23.0.2 | ✓ | ✓ | conflict `elgg/elgg <7.0`; no PHP constraint declared |
+| coldtrick/widget_manager v19.0.1 | ✓ | ✓ | conflict `elgg/elgg <7.1`; no PHP constraint declared |
 | coldtrick/analytics v5.0 | ✓ | ✓ | requires `elgg/elgg >= 5.1` |
 | elgg/data_views 1.0.0 | ✓ | ✓ | no Elgg constraint; already in production lock file |
 | elgg/elgg 7.1.4 | — | ✓ | requires `php >= 8.3` |

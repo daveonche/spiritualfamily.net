@@ -77,8 +77,6 @@ if ($widgets) {
 }
 
 if ($show_add_widgets && $can_edit_layout) {
-	$vars['show_collapse_content'] = !in_array('widgets-fluid-columns', $classes);
-	
 	$result .= elgg_view('page/layouts/widgets/add_button', $vars);
 }
 
@@ -124,7 +122,6 @@ foreach ($widgets as $column_index => $column_widgets) {
 	}
 }
 
-$grid_id = uniqid('elgg-widgets-grid-');
 $grid = '';
 for ($column_index = 1; $column_index <= $num_columns; $column_index++) {
 	$column_widgets = (array) elgg_extract($column_index, $widgets, []);
@@ -143,16 +140,12 @@ for ($column_index = 1; $column_index <= $num_columns; $column_index++) {
 	
 	$grid .= elgg_format_element('div', [
 		'class' => elgg_extract_class(elgg_extract('column_classes', $vars, []), ['elgg-widgets', "elgg-widget-col-{$column_index}"], $column_index),
-		'data-sortable-options' => json_encode([
-			'connectWith' => '#' . $grid_id . ' .elgg-widgets',
-		]),
 		'data-widget-column' => $column_index,
 	], $widgets_content);
 }
 
 $result .= elgg_format_element('div', [
 	'class' => 'elgg-widgets-grid',
-	'id' => $grid_id,
 ], $grid);
 
 elgg_pop_context();

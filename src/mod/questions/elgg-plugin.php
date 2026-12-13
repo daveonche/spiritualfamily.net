@@ -19,7 +19,7 @@ require_once(__DIR__ . '/lib/functions.php');
 
 return [
 	'plugin' => [
-		'version' => '15.0',
+		'version' => '16.0.1',
 	],
 	'entities' => [
 		[
@@ -93,7 +93,14 @@ return [
 			],
 		],
 		'collection:object:question:todo' => [
-			'path' => '/questions/todo/{guid?}',
+			'path' => '/questions/todo',
+			'controller' => QuestionsListing::class,
+			'middleware' => [
+				Gatekeeper::class,
+			],
+		],
+		'collection:object:question:todo:group' => [
+			'path' => '/questions/todo/{guid}',
 			'controller' => QuestionsListing::class,
 			'middleware' => [
 				Gatekeeper::class,
@@ -101,18 +108,16 @@ return [
 			'options' => [
 				'group_tool' => 'questions',
 			],
-			'requirements' => [
-				'guid' => '\d+'
-			],
 		],
 		'collection:object:question:experts' => [
+			'path' => '/questions/experts',
+			'controller' => QuestionsListing::class,
+		],
+		'collection:object:question:experts:group' => [
 			'path' => '/questions/experts/{guid?}',
 			'controller' => QuestionsListing::class,
 			'options' => [
 				'group_tool' => 'questions',
-			],
-			'requirements' => [
-				'guid' => '\d+'
 			],
 		],
 		'collection:object:question:group' => [
@@ -147,6 +152,9 @@ return [
 	'events' => [
 		'container_logic_check' => [
 			'object' => [
+				\ColdTrick\Questions\GroupToolContainerLogicCheck::class => [],
+				'\ColdTrick\Questions\Permissions::answerContainerLogic' => [],
+				'\ColdTrick\Questions\Permissions::questionContainerLogic' => [],
 				'\ColdTrick\Questions\Permissions::preventAnswerCommentsWhenDisabled' => [],
 				'\ColdTrick\Questions\Permissions::preventQuestionCommentsWhenDisabled' => [],
 			],
@@ -154,7 +162,7 @@ return [
 		'container_permissions_check' => [
 			'object' => [
 				'\ColdTrick\Questions\Permissions::answerContainer' => [],
-				'\ColdTrick\Questions\Permissions::questionsContainer' => [],
+				'\ColdTrick\Questions\Permissions::questionGroupContainer' => [],
 			],
 		],
 		'create' => [
@@ -208,7 +216,8 @@ return [
 				'\ColdTrick\Questions\Menus\Entity::registerAnswer' => [],
 			],
 			'menu:filter:questions' => [
-				'\Elgg\Menus\Filter::registerFilterTabs' => [],
+				'\Elgg\Menus\Filter::registerAllFilterTab' => [],
+				'\Elgg\Menus\Filter::registerMineFilterTab' => [],
 				'\ColdTrick\Questions\Menus\Filter::registerQuestions' => [],
 			],
 			'menu:filter:questions/groups' => [

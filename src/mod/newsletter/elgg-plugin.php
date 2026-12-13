@@ -3,6 +3,7 @@
 use ColdTrick\Newsletter\Controllers\EditAction;
 use ColdTrick\Newsletter\Controllers\ListNewsletters;
 use ColdTrick\Newsletter\Forms\PrepareNewsletterEdit;
+use ColdTrick\Newsletter\Upgrades\CorrectOwnerGUID;
 use Elgg\Router\Middleware\Gatekeeper;
 use Elgg\Router\Middleware\GroupPageOwnerGatekeeper;
 use Elgg\Router\Middleware\UserPageOwnerCanEditGatekeeper;
@@ -11,7 +12,7 @@ require_once(__DIR__ . '/lib/functions.php');
 
 return [
 	'plugin' => [
-		'version' => '13.0',
+		'version' => '13.1.2',
 		'dependencies' => [
 			'ckeditor' => [],
 		],
@@ -296,6 +297,9 @@ return [
 				'ColdTrick\Newsletter\User::convertEmailSubscriptionToUserSetting' => [],
 			],
 		],
+	],
+	'upgrades' => [
+		CorrectOwnerGUID::class,
 	],
 	'view_extensions' => [
 		'register/extend' => [

@@ -50,10 +50,10 @@ Plain `docker compose ...` runs the production-shaped stack (bakes `src/` only, 
 ## Container Logs & Dataroot Permissions
 
 - **Log reading:** Never read `/dev/stdout` or `/dev/stderr` symlinks (e.g., `/var/log/apache2/error.log`) via `docker compose exec`—those pipes never close and hang indefinitely. Use `docker compose logs <service>` for stdout/stderr, and `exec` only for regular files on disk.
-- **Dataroot writes:** `docker compose exec` defaults to `root`, whereas the app writes the dataroot as `www-data` (`33:33`). Always run commands that create or write active app files (such as `ELGG_LOG_FILE`) as `33:33` (root-owned cron gzip rotations are expected):
+- **Dataroot writes:** `docker compose exec` defaults to `root`, whereas the app writes the dataroot as `www-data` (`33:33`). Always run commands that create or write active app files (such as `ELGG_LOG_FILE`) as `www-data:www-data` (root-owned cron gzip rotations are expected). The named form resolves inside the container to `33:33`; the numeric form is equivalent and remains valid if the name is ever absent:
 
   ```bash
-  docker compose -f compose.yml -f compose.dev.yml exec -T --user 33:33 app php -r 'error_log("exec-session probe", 3, getenv("ELGG_LOG_FILE"));'
+  docker compose -f compose.yml -f compose.dev.yml exec -T --user www-data:www-data app php -r 'error_log("exec-session probe", 3, getenv("ELGG_LOG_FILE"));'
   ```
 
 - **Repair root-owned active logs:**
@@ -117,6 +117,10 @@ To temporarily check out an older core pin (`src/composer.json`, `src/composer.l
    ```bash
    docker compose -f compose.yml -f compose.dev.yml exec -T app sh -c 'test -f /var/www/html/vendor/autoload.php && echo CONTAINER_OK || echo CONTAINER_MISSING'
    ```
+
+## Third-Party Plugin Fixes
+
+Before patching, overriding, or forking a third-party plugin, check for a newer upstream release compatible with the current Elgg version. For Composer-installed plugins, check Packagist and read the `elgg/elgg` require/conflict constraints. For manually installed plugins, check the upstream repository or release page and record the exact version. Prefer a compatible upstream release over a local fix. Record the checked version and constraint in the step's commit body. If no compatible release exists, use a companion compat plugin or a patch series under `patches/`; never edit the vendored plugin in place.
 
 ## Production Deployment
 

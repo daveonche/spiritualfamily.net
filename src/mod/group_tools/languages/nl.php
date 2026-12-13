@@ -5,6 +5,8 @@
  */
 
 return array (
+  'group_tools:upgrade:2026100601:title' => "Migreer plugin switch instellingen",
+  'group_tools:upgrade:2026100601:description' => "Plugin instellen die waren opgeslagen als yes/no worden vervangen door 1/0 voor eenvoudiger gebruik",
   'group_tools:group:edit:tools:default:description' => 'Hieronder vind je een lijst van verschillende tools die je kunt aanbieden aan de leden van je groep.
 Als je een bepaalde tool niet nuttig vindt of het wordt niet gebruikt kun je dit eenvoudig uitschakelen. Je kunt dit op een later moment altijd nog weer aanpassen.',
   'group_tools:group:invite:offloaded' => 'Er worden op dit moment uitnodigingen verzonden op de achtergrond',
@@ -172,10 +174,6 @@ Bekijk de groep hier:
   'group_tools:settings:allow_hidden_groups:help' => 'Wie mag er verborgen groepen aanmaken. Deze instelling overschrijft de instelling van de Groepen plugin.',
   'group_tools:settings:content:title' => 'Groep content instellingen',
   'group_tools:settings:stale_timeout' => 'Groepen worden inactief als er geen inhoud is gemaakt binnen een aantal dagen',
-  'group_tools:edit:access_simplified:open' => 'Open groep',
-  'group_tools:edit:access_simplified:open:description' => '<ul><li>Iedere gebruiker mag lid worden</li><li>Content kan gedeeld worden met iedereen</li></ul>',
-  'group_tools:edit:access_simplified:closed' => 'Besloten groep',
-  'group_tools:edit:access_simplified:closed:description' => '<ul><li>Lidmaatschap moet worden aangevraagd</li><li>Content kan alleen gedeeld worden met groepsleden</li></ul>',
   'group_tools:stale_info:description' => 'Deze groep is al een tijd inactief. De content kan niet langer relevant zijn.',
   'group_tools:stale_info:link' => 'Deze groep is nog steeds relevant',
   'group_tools:csv_exporter:stale_info:is_stale' => 'Inactieve groep',

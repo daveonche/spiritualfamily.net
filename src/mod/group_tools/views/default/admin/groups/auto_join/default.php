@@ -27,10 +27,7 @@ if (!empty($auto_joins)) {
 		$row = [];
 		
 		$row[] = elgg_format_element('td', ['style' => 'width: 40px;', 'class' => 'center'], elgg_view_entity_icon($group, 'tiny'));
-		$row[] = elgg_format_element('td', [], elgg_view('output/url', [
-			'href' => $group->getURL(),
-			'text' => $group->getDisplayName(),
-		]));
+		$row[] = elgg_format_element('td', [], elgg_view_entity_url($group));
 		
 		$rows[] = elgg_format_element('tr', [], implode('', $row));
 	}
@@ -41,12 +38,13 @@ if (!empty($auto_joins)) {
 }
 
 $menu = elgg_view('output/url', [
-	'text' => elgg_echo('edit'),
 	'icon' => 'edit',
-	'href' => 'ajax/form/group_tools/admin/auto_join/default',
-	'class' => [
-		'elgg-lightbox',
-	],
+	'text' => elgg_echo('edit'),
+	'href' => elgg_generate_url('ajax', [
+		'type' => 'form',
+		'segments' => 'group_tools/admin/auto_join/default',
+	]),
+	'class' => ['elgg-lightbox'],
 	'data-colorbox-opts' => json_encode([
 		'maxWidth' => '650px',
 	]),

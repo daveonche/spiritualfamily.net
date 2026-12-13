@@ -9,7 +9,7 @@ if (empty($entity->guid) && elgg_is_admin_logged_in()) {
 	return;
 }
 
-if (elgg_get_plugin_setting('admin_approve', 'group_tools') !== 'yes') {
+if (!(bool) elgg_get_plugin_setting('admin_approve', 'group_tools')) {
 	return;
 }
 
@@ -35,7 +35,9 @@ if (empty($entity->guid)) {
 			if (!empty($count)) {
 				$link = elgg_view('output/url', [
 					'text' => elgg_echo('group_tools:group:admin_approve:reasons'),
-					'href' => elgg_http_add_url_query_elements('ajax/view/group_tools/group/reasons', [
+					'href' => elgg_generate_url('ajax', [
+						'type' => 'view',
+						'segments' => 'group_tools/group/reasons',
 						'guid' => $entity->guid,
 					]),
 					'class' => 'elgg-lightbox',

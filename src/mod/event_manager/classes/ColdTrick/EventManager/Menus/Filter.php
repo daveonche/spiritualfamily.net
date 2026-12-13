@@ -14,21 +14,24 @@ class Filter {
 	 *
 	 * @param \Elgg\Event $event 'register', 'menu:filter:events'
 	 *
-	 * @return MenuItems
+	 * @return MenuItems|null
 	 */
-	public static function registerEventsList(\Elgg\Event $event): MenuItems {
+	public static function registerEventsList(\Elgg\Event $event): ?MenuItems {
+		$page_owner = elgg_get_page_owner_entity();
+		$user = elgg_get_logged_in_user_entity();
+		if ($page_owner instanceof \ElggUser && ($page_owner->guid !== $user?->guid)) {
+			return null;
+		}
+
 		$route_params = [
 			'list_type' => get_input('list_type'),
 			'tag' => get_input('tag'),
 		];
-		
-		$page_owner = elgg_get_page_owner_entity();
+
 		if ($page_owner instanceof \ElggGroup) {
 			$route_params['guid'] = $page_owner->guid;
 		}
-		
-		$selected = $event->getParam('filter_value');
-		
+				
 		$result = $event->getValue();
 		
 		$result[] = \ElggMenuItem::factory([
@@ -36,7 +39,6 @@ class Filter {
 			'text' => elgg_echo('event_manager:list:navigation:live'),
 			'href' => elgg_generate_url('collection:object:event:live', $route_params),
 			'rel' => 'list',
-			'selected' => $selected === 'live',
 			'priority' => 100,
 		]);
 		
@@ -45,21 +47,19 @@ class Filter {
 			'text' => elgg_echo('event_manager:list:navigation:upcoming'),
 			'href' => elgg_generate_url('collection:object:event:upcoming', $route_params),
 			'rel' => 'list',
-			'selected' => $selected === 'upcoming',
 			'priority' => 200,
 		]);
 		
 		// user links (not in group context)
-		if (!$page_owner instanceof \ElggGroup && elgg_is_logged_in()) {
+		if (!$page_owner instanceof \ElggGroup && $user instanceof \ElggUser) {
 			$result[] = \ElggMenuItem::factory([
 				'name' => 'attending',
 				'text' => elgg_echo('event_manager:menu:attending'),
 				'href' => elgg_generate_url('collection:object:event:attending', [
-					'username' => elgg_get_logged_in_user_entity()->username,
+					'username' => $user->username,
 					'list_type' => get_input('list_type'),
 					'tag' => get_input('tag'),
 				]),
-				'selected' => $selected === 'attending',
 				'priority' => 300,
 			]);
 			
@@ -67,11 +67,10 @@ class Filter {
 				'name' => 'mine',
 				'text' => elgg_echo('mine'),
 				'href' => elgg_generate_url('collection:object:event:owner', [
-					'username' => elgg_get_logged_in_user_entity()->username,
+					'username' => $user->username,
 					'list_type' => get_input('list_type'),
 					'tag' => get_input('tag'),
 				]),
-				'selected' => $selected === 'mine',
 				'priority' => 400,
 			]);
 		}
@@ -88,7 +87,7 @@ class Filter {
 	 */
 	public static function registerViewTypes(\Elgg\Event $event): MenuItems {
 		
-		/* @var $items MenuItems */
+		/** @var MenuItems $items */
 		$items = $event->getValue();
 		
 		$list_type = get_input('list_type', 'list');
@@ -123,7 +122,7 @@ class Filter {
 			'selected' => false,
 		]);
 		
-		if (event_manager_get_maps_provider() !== 'none') {
+		if (event_manager_maps_enabled()) {
 			$items[] = \ElggMenuItem::factory([
 				'name' => 'event-manager-map',
 				'icon' => 'map-marked-alt',
@@ -139,7 +138,7 @@ class Filter {
 			]);
 		}
 		
-		/** @var $parent_item \ElggMenuItem */
+		/** @var \ElggMenuItem $parent_item */
 		$parent_item = $items->get($parent_name);
 		$parent_item->setHref(false);
 		$parent_item->setParentName(false);

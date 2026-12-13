@@ -2,7 +2,7 @@
 
 $guid = (int) elgg_extract('guid', $vars);
 
-/* @var $event \Event */
+/** @var \Event $event */
 $event = elgg_entity_gatekeeper($guid, 'object', \Event::SUBTYPE, true);
 
 elgg_push_entity_breadcrumbs($event);
@@ -10,7 +10,7 @@ elgg_push_entity_breadcrumbs($event);
 $form_vars = [
 	'id' => 'event_manager_event_upload',
 	'name' => 'event_manager_event_upload',
-	'action' => 'action/event_manager/event/upload',
+	'action' => elgg_generate_action_url('event_manager/event/upload', [], false),
 	'enctype' => 'multipart/form-data',
 ];
 

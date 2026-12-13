@@ -25,47 +25,12 @@
 	}
 }
 
-.elgg-widgets-grid {
-	flex-wrap: wrap;
-}
-
 .elgg-widgets-hide-content .elgg-module-widget {
 	overflow: hidden;
 	
 	> .elgg-body {
 		visibility: hidden;
 		height: 0;
-	}
-}
-
-.widgets-fluid-columns {
-	.elgg-widgets-grid {
-		display: block;
-		visibility: hidden;
-	}
-
-	.elgg-widgets {
-		padding: 0;
-		position: relative;
-	}
-	
-	.elgg-module-widget {
-		position: absolute;
-		margin: 14px;
-		
-		&.muuri-item-dragging {
-			z-index: 3;
-		}
-		&.muuri-item-releasing {
-			z-index: 2;
-		}
-		&.muuri-item-hidden {
-			z-index: 0;
-		}
-	}
-	
-	.fluid-placeholder {
-		border: 3px dashed var(--elgg-border-color-mild);
 	}
 }
 

@@ -14,7 +14,7 @@ if (is_dir(__DIR__ . '/vendor')) {
 
 return [
 	'plugin' => [
-		'version' => '18.0.1',
+		'version' => '19.0.1',
 		'dependencies' => [
 			'profile' => [
 				'must_be_active' => false,
@@ -65,12 +65,6 @@ return [
 		'widget_manager/cleanup' => [
 			'access' => 'admin',
 		],
-		'widget_manager/fluid_order' => [],
-	],
-	'views' => [
-		'default' => [
-			'muuri.mjs' => $composer_path . 'vendor/npm-asset/muuri/dist/muuri.js',
-		],
 	],
 	'view_extensions' => [
 		'admin.css' => [
@@ -78,6 +72,9 @@ return [
 		],
 		'elements/widgets.css' => [
 			'widget_manager/site.css' => [],
+		],
+		'elgg/widgets.mjs' => [
+			'widget_manager/toggle_widgets.js' => [],
 		],
 		'groups/edit/settings' => [
 			'widget_manager/forms/groups_widget_access' => [],
