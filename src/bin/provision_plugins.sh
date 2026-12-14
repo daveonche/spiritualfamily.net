@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Activate the required bundled Elgg plugins in list order, reporting
 # already-active plugins separately from newly activated ones, then
-# deactivate the bundled front page plugin.
+# deactivate the bundled front page plugin and confirm the core
+# notifications service is available and enabled.
 
 set -euo pipefail
 
@@ -24,8 +25,9 @@ usage() {
 Usage: provision_plugins.sh [-v|--verbose] [-d|--debug] [-h|--help]
 
 Activate the required bundled Elgg plugins in list order, report the
-result, and deactivate the bundled front page plugin. Run inside the
-app container as the web server user:
+result, deactivate the bundled front page plugin, and confirm the core
+notifications service is available and enabled. Run inside the app
+container as the web server user:
 
   docker compose -f compose.yml -f compose.dev.yml exec -T --user www-data:www-data app bash /var/www/html/bin/provision_plugins.sh
 
@@ -164,6 +166,46 @@ list_contains() {
   return 1
 }
 
+# Verify the core notifications service is available and enabled by
+# booting the Elgg application and checking the service instance and
+# its registered delivery methods.
+# Globals: SCRIPT_DIR
+# Arguments: none
+# Outputs: result line to STDOUT; failure reason to STDERR
+# Returns: 0 when the service is available and enabled, 1 otherwise
+check_notifications_service() {
+  local output
+
+  if ! output="$(cd "${SCRIPT_DIR}/.." && php <<'PHP' 2>&1
+<?php
+require_once 'vendor/autoload.php';
+
+$app = \Elgg\Application::getInstance();
+$app->start();
+
+$service = $app->internal_services->notifications;
+if (!($service instanceof \Elgg\Notifications\NotificationsService)) {
+    fwrite(STDERR, "notifications service is not available\n");
+    exit(1);
+}
+
+$methods = elgg_get_notification_methods();
+if (empty($methods)) {
+    fwrite(STDERR, "no notification delivery methods are registered\n");
+    exit(1);
+}
+
+printf("delivery methods: %s\n", implode(', ', $methods));
+PHP
+)"; then
+    printf 'notifications: FAIL: %s\n' "${output}" >&2
+    return 1
+  fi
+
+  printf 'notifications: PASS\n'
+  log_verbose "${output}"
+}
+
 # Parse options, verify the plugin set, activate missing plugins,
 # deactivate the front page plugin, and report the result.
 # Globals: VERBOSE, DEBUG, ELGG_MOD_DIR, DEACTIVATE_PLUGINS
@@ -288,6 +330,10 @@ main() {
   done
 
   if (( still_active )); then
+    return 1
+  fi
+
+  if ! check_notifications_service; then
     return 1
   fi
 
