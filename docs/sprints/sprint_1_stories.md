@@ -368,6 +368,8 @@ Definition of Done:
 Story S1.14: Plugin Provisioning at Elgg 7 (Composer, Bundled, Manual)
 As a developer, I want the required Elgg 7 plugin set provisioned with exact, recorded versions so that dropped functionality is restored on the target platform.
 
+- Status: Completed 2026-12-14
+
 Acceptance Criteria:
 
 - Composer plugins added with exact versions per `docs/tech_stack.md`: coldtrick/event_manager v21.2, coldtrick/newsletter v13.0, coldtrick/questions v15.0, coldtrick/site_announcements v13.0, coldtrick/group_tools v23.2, coldtrick/blog_tools v17.0, coldtrick/profile_manager v23.0, coldtrick/widget_manager v18.0.1, coldtrick/analytics v5.0, elgg/data_views 1.0.0

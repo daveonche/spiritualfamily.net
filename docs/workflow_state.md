@@ -2,8 +2,8 @@
 Last updated: 2026-12-14
 
 ## Active Workflow
-- Workflow: $workflows-post-scaffolding-chain (S1.14 step 5 unit tests complete; next: step 6 unit tests)
-- Command: $testing-unit-test S1.14 6
-- Last completed: S1.14 step 5 unit tests complete (PluginProvisioningDroppedSafeguardTest: 5 tests, 26 assertions; provisioned set cross-checked against dropped list with zero matches)
-- Next action: run $testing-unit-test S1.14 6
-- Reload to resume: .agent/AGENTS.md AGENTS.md .agent/workflows/testing/unit-test/SKILL.md docs/analysis/S1.14-story-steps.md docs/tech_stack.md src/composer.json
+- Workflow: $workflows-post-scaffolding-chain (S1.14 complete; next: S1.15 plugin activation and site baseline)
+- Command: $workflows-post-scaffolding-chain
+- Last completed: S1.14 step 6 unit tests complete (coverage already existed in PluginProvisioningRecognitionTest; guard suite OK, 170 tests, 1659 assertions); S1.14 marked Completed 2026-12-14
+- Next action: run $workflows-post-scaffolding-chain to route to S1.15
+- Reload to resume: .agent/AGENTS.md AGENTS.md docs/sprints/sprint_1_stories.md docs/tech_stack.md
