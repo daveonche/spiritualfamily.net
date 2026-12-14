@@ -2,8 +2,8 @@
 Last updated: 2026-12-14
 
 ## Active Workflow
-- Workflow: $workflows-post-scaffolding-chain (S1.15 step 1 complete; next: step 2)
+- Workflow: $workflows-post-scaffolding-chain (S1.15 step 2 complete; next: step 3)
 - Command: $workflows-post-scaffolding-chain
-- Last completed: S1.15 step 1: required plugin list (src/bin/required_plugins.txt) and provisioning script (src/bin/provision_plugins.sh) created
-- Next action: run $code-implementation S1.15 2 to implement step 2
-- Reload to resume: .agent/AGENTS.md AGENTS.md docs/sprints/sprint_1_stories.md docs/tech_stack.md docs/analysis/S1.15-story-steps.md src/bin/required_plugins.txt src/bin/provision_plugins.sh
+- Last completed: S1.15 step 2: required plugin set activated via src/bin/provision_plugins.sh; 28 already active, 0 newly activated; negative test failed loudly as expected; guard suite OK (170 tests, 1659 assertions)
+- Next action: implement S1.15 step 3 (deactivate bundled custom_index plugin) per docs/analysis/S1.15-story-steps.md
+- Reload to resume: .agent/workflows/code/implementation/SKILL.md docs/analysis/S1.15-story-steps.md docs/sprints/sprint_1_stories.md src/bin/required_plugins.txt src/bin/provision_plugins.sh

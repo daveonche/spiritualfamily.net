@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
-# Read the required bundled Elgg plugin list and report its contents.
-# The list file is the single source of plugin identifiers.
+# Activate the required bundled Elgg plugins in list order, reporting
+# already-active plugins separately from newly activated ones.
 
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly SCRIPT_DIR
 readonly PLUGIN_LIST="${SCRIPT_DIR}/required_plugins.txt"
+readonly ELGG_CLI="${ELGG_CLI:-${SCRIPT_DIR}/../vendor/bin/elgg-cli}"
+readonly ELGG_MOD_DIR="${SCRIPT_DIR}/../vendor/elgg/elgg/mod"
 
 VERBOSE=0
 DEBUG=0
@@ -19,7 +21,10 @@ usage() {
   cat <<'EOF'
 Usage: provision_plugins.sh [-v|--verbose] [-d|--debug] [-h|--help]
 
-Read the required bundled Elgg plugin list and report its contents.
+Activate the required bundled Elgg plugins in list order and report the
+result. Run inside the app container as the web server user:
+
+  docker compose -f compose.yml -f compose.dev.yml exec -T --user www-data:www-data app bash /var/www/html/bin/provision_plugins.sh
 
 Options:
   -v, --verbose  Print detailed progress information
@@ -44,6 +49,17 @@ log_verbose() {
   fi
 }
 
+# Strip leading and trailing whitespace from a string.
+# Arguments: string
+# Outputs: trimmed string to STDOUT
+# Returns: 0
+trim() {
+  local value="${1}"
+  value="${value#"${value%%[![:space:]]*}"}"
+  value="${value%"${value##*[![:space:]]}"}"
+  printf '%s' "${value}"
+}
+
 # Read plugin identifiers from the list file, skipping blank lines and
 # comments. Prints one identifier per line to STDOUT.
 # Globals: PLUGIN_LIST
@@ -61,8 +77,7 @@ read_plugin_list() {
 
   while IFS= read -r line || [[ -n "${line}" ]]; do
     line="${line%%#*}"
-    line="${line#"${line%%[![:space:]]*}"}"
-    line="${line%"${line##*[![:space:]]}"}"
+    line="$(trim "${line}")"
     if [[ -z "${line}" ]]; then
       continue
     fi
@@ -78,10 +93,65 @@ read_plugin_list() {
   log_verbose "Read ${count} plugin identifiers from ${PLUGIN_LIST}"
 }
 
-# Parse options, read the plugin list, and report it.
-# Globals: VERBOSE, DEBUG
+# List the IDs of currently active plugins, one per line.
+# Globals: ELGG_CLI
+# Arguments: none
+# Outputs: active plugin IDs to STDOUT; errors to STDERR
+# Returns: 0 on success, 1 when the CLI call fails
+list_active_plugins() {
+  local output
+
+  if ! output="$("${ELGG_CLI}" plugins:list --status active)"; then
+    printf 'ERROR: failed to list active plugins\n' >&2
+    return 1
+  fi
+
+  printf '%s\n' "${output}" | awk -F'|' '
+    NR > 2 && /^[|]/ {
+      id = $3
+      sub(/^[[:space:]]+/, "", id)
+      sub(/[[:space:]]+$/, "", id)
+      if (id != "") {
+        print id
+      }
+    }
+  '
+}
+
+# Activate a single plugin through the Elgg CLI.
+# Globals: ELGG_CLI
+# Arguments: plugin ID
+# Outputs: CLI progress to STDERR; errors to STDERR
+# Returns: 0 on success, 1 when activation fails
+activate_plugin() {
+  local id="${1}"
+
+  if ! "${ELGG_CLI}" plugins:activate "${id}" >&2; then
+    printf 'ERROR: failed to activate plugin: %s\n' "${id}" >&2
+    return 1
+  fi
+}
+
+# Check whether a plugin ID appears in a newline-separated list.
+# Arguments: plugin ID, newline-separated list
+# Returns: 0 when present, 1 when absent
+list_contains() {
+  local needle="${1}"
+  local haystack="${2}"
+  local item
+  while IFS= read -r item; do
+    if [[ "${item}" == "${needle}" ]]; then
+      return 0
+    fi
+  done <<< "${haystack}"
+  return 1
+}
+
+# Parse options, verify the plugin set, activate missing plugins, and
+# report the result.
+# Globals: VERBOSE, DEBUG, ELGG_MOD_DIR
 # Arguments: command-line options
-# Outputs: plugin identifiers to STDOUT; errors to STDERR
+# Outputs: report to STDOUT; errors to STDERR
 # Returns: 0 on success, 1 on failure
 main() {
   while [[ $# -gt 0 ]]; do
@@ -105,7 +175,73 @@ main() {
     set -x
   fi
 
-  read_plugin_list
+  local list
+  if ! list="$(read_plugin_list)"; then
+    return 1
+  fi
+
+  local -a plugins=()
+  local id
+  while IFS= read -r id; do
+    plugins+=("${id}")
+  done <<< "${list}"
+
+  local missing=0
+  for id in "${plugins[@]}"; do
+    if [[ ! -f "${ELGG_MOD_DIR}/${id}/elgg-plugin.php" ]]; then
+      printf 'ERROR: required plugin not present: %s\n' "${id}" >&2
+      missing=1
+    fi
+  done
+
+  if (( missing )); then
+    printf 'ERROR: aborting; required plugins are missing\n' >&2
+    return 1
+  fi
+
+  log_verbose "Verified ${#plugins[@]} required plugins are present"
+
+  local active_list
+  if ! active_list="$(list_active_plugins)"; then
+    return 1
+  fi
+
+  local -a activated=()
+  local -a already=()
+  for id in "${plugins[@]}"; do
+    if list_contains "${id}" "${active_list}"; then
+      already+=("${id}")
+      printf 'already active: %s\n' "${id}"
+      continue
+    fi
+
+    log_verbose "Activating plugin: ${id}"
+    if ! activate_plugin "${id}"; then
+      return 1
+    fi
+    activated+=("${id}")
+    printf 'activated: %s\n' "${id}"
+  done
+
+  local final_list
+  if ! final_list="$(list_active_plugins)"; then
+    return 1
+  fi
+
+  local failed=0
+  for id in "${plugins[@]}"; do
+    if ! list_contains "${id}" "${final_list}"; then
+      printf 'ERROR: plugin is not active after provisioning: %s\n' "${id}" >&2
+      failed=1
+    fi
+  done
+
+  if (( failed )); then
+    return 1
+  fi
+
+  printf '\nSummary: %d already active, %d newly activated, %d total\n' \
+    "${#already[@]}" "${#activated[@]}" "${#plugins[@]}"
 }
 
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then

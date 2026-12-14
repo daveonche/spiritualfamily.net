@@ -3,7 +3,7 @@ blog
 bookmarks
 ckeditor
 discussions
-externapages
+externalpages
 thewire
 tagcloud
 search
@@ -27,4 +27,3 @@ messageboard
 pages
 profile
 system_log
-theme_sandbox
