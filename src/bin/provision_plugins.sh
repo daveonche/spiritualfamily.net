@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Activate the required bundled Elgg plugins in list order, reporting
-# already-active plugins separately from newly activated ones.
+# already-active plugins separately from newly activated ones, then
+# deactivate the bundled front page plugin.
 
 set -euo pipefail
 
@@ -9,6 +10,7 @@ readonly SCRIPT_DIR
 readonly PLUGIN_LIST="${SCRIPT_DIR}/required_plugins.txt"
 readonly ELGG_CLI="${ELGG_CLI:-${SCRIPT_DIR}/../vendor/bin/elgg-cli}"
 readonly ELGG_MOD_DIR="${SCRIPT_DIR}/../vendor/elgg/elgg/mod"
+readonly -a DEACTIVATE_PLUGINS=(custom_index)
 
 VERBOSE=0
 DEBUG=0
@@ -21,8 +23,9 @@ usage() {
   cat <<'EOF'
 Usage: provision_plugins.sh [-v|--verbose] [-d|--debug] [-h|--help]
 
-Activate the required bundled Elgg plugins in list order and report the
-result. Run inside the app container as the web server user:
+Activate the required bundled Elgg plugins in list order, report the
+result, and deactivate the bundled front page plugin. Run inside the
+app container as the web server user:
 
   docker compose -f compose.yml -f compose.dev.yml exec -T --user www-data:www-data app bash /var/www/html/bin/provision_plugins.sh
 
@@ -132,6 +135,20 @@ activate_plugin() {
   fi
 }
 
+# Deactivate a single plugin through the Elgg CLI.
+# Globals: ELGG_CLI
+# Arguments: plugin ID
+# Outputs: CLI progress to STDERR; errors to STDERR
+# Returns: 0 on success, 1 when deactivation fails
+deactivate_plugin() {
+  local id="${1}"
+
+  if ! "${ELGG_CLI}" plugins:deactivate "${id}" >&2; then
+    printf 'ERROR: failed to deactivate plugin: %s\n' "${id}" >&2
+    return 1
+  fi
+}
+
 # Check whether a plugin ID appears in a newline-separated list.
 # Arguments: plugin ID, newline-separated list
 # Returns: 0 when present, 1 when absent
@@ -147,9 +164,9 @@ list_contains() {
   return 1
 }
 
-# Parse options, verify the plugin set, activate missing plugins, and
-# report the result.
-# Globals: VERBOSE, DEBUG, ELGG_MOD_DIR
+# Parse options, verify the plugin set, activate missing plugins,
+# deactivate the front page plugin, and report the result.
+# Globals: VERBOSE, DEBUG, ELGG_MOD_DIR, DEACTIVATE_PLUGINS
 # Arguments: command-line options
 # Outputs: report to STDOUT; errors to STDERR
 # Returns: 0 on success, 1 on failure
@@ -240,8 +257,44 @@ main() {
     return 1
   fi
 
+  local -a deactivated=()
+  local -a inactive=()
+  for id in "${DEACTIVATE_PLUGINS[@]}"; do
+    if ! list_contains "${id}" "${final_list}"; then
+      inactive+=("${id}")
+      printf 'already inactive: %s\n' "${id}"
+      continue
+    fi
+
+    log_verbose "Deactivating plugin: ${id}"
+    if ! deactivate_plugin "${id}"; then
+      return 1
+    fi
+    deactivated+=("${id}")
+    printf 'deactivated: %s\n' "${id}"
+  done
+
+  local post_list
+  if ! post_list="$(list_active_plugins)"; then
+    return 1
+  fi
+
+  local still_active=0
+  for id in "${DEACTIVATE_PLUGINS[@]}"; do
+    if list_contains "${id}" "${post_list}"; then
+      printf 'ERROR: plugin is still active after deactivation: %s\n' "${id}" >&2
+      still_active=1
+    fi
+  done
+
+  if (( still_active )); then
+    return 1
+  fi
+
   printf '\nSummary: %d already active, %d newly activated, %d total\n' \
     "${#already[@]}" "${#activated[@]}" "${#plugins[@]}"
+  printf 'Deactivations: %d deactivated, %d already inactive\n' \
+    "${#deactivated[@]}" "${#inactive[@]}"
 }
 
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
