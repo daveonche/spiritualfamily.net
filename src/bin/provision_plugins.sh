@@ -2,7 +2,8 @@
 # Activate the required bundled Elgg plugins in list order, reporting
 # already-active plugins separately from newly activated ones, then
 # deactivate the bundled front page plugin and confirm the core
-# notifications service is available and enabled.
+# notifications service is available and enabled. The final report
+# counts changes so consecutive runs can be compared.
 
 set -euo pipefail
 
@@ -337,10 +338,19 @@ main() {
     return 1
   fi
 
+  local changes
+  changes=$(( ${#activated[@]} + ${#deactivated[@]} ))
+
   printf '\nSummary: %d already active, %d newly activated, %d total\n' \
     "${#already[@]}" "${#activated[@]}" "${#plugins[@]}"
   printf 'Deactivations: %d deactivated, %d already inactive\n' \
     "${#deactivated[@]}" "${#inactive[@]}"
+  printf 'changes: %d\n' "${changes}"
+  if (( changes == 0 )); then
+    printf 'result: no changes\n'
+  else
+    printf 'result: changes applied\n'
+  fi
 }
 
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
