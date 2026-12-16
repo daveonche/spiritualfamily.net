@@ -315,7 +315,10 @@ When a required value, file, or decision is missing and not derivable from a sta
 
 1. **Chunk uniqueness (per reply):** Never emit two whitespace-identical chunks (fenced shell block, SEARCH/REPLACE block, or mandated template/section) in the same reply. If detected before or during emission, stop immediately with a one-line status and do not restart the reply.
 2. **Acknowledgment-only turns:** When the user replies only with an acknowledgment ("ok", "done", "ready", "continue", "run command", "Y"/"N", "discard"), optionally plus inert pasted text (Critical Rule 7), and exactly one action is pending, emit only the inert-block line (if pasted text is present) and that single pending action, with zero recap. The Context Hygiene sweep is not a recap: when it is due, emit its `/drop` line alongside the pending action. When more than one action is pending, emit the numbered pending-action ledger from Context Window Management item 6 instead.
-3. **Scope (per reply, not per session):** Re-emitting a corrected command or redrafted SEARCH/REPLACE block in a new reply after a failure is allowed.
+3. **Scope (per reply, not per session):** Re-emitting a corrected command or redrafted SEARCH/REPLACE block in a new reply after a failure is allowed. This per-reply scope does not exempt consecutive replies from the cross-reply loop detection in rule 4.
+4. **Cross-reply loop detection:** If the repetition guard fires on two consecutive replies, stop and report the loop to the user with a one-line diagnosis instead of re-emitting the same fallback. Do not restart the same reasoning.
+5. **No repeated fallback:** Never emit the same one-line status on consecutive replies. After the guard fires, the next reply must change approach: ask the user how to proceed, or emit a different, shorter response.
+6. **Recovery procedure:** After the guard fires, the next reply must not re-derive the same content. State the loop in one line and ask the user how to proceed.
 
 ## Emission Budget (hard rule)
 
