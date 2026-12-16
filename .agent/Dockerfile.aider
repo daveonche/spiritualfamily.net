@@ -424,6 +424,12 @@ RUN python3 /tmp/aider-patch-edit-format-rules.py && \
 # aider's base_coder.py, closes the upstream LiteLLM stream, and returns to
 # the prompt without applying partial edits. Disable with
 # AIDER_REPETITION_GUARD=0. Fail closed if any anchor changes upstream.
+#
+# The same guard enforces a per-response character budget per channel:
+# AIDER_REASONING_BUDGET_CHARS (default 60000) caps hidden reasoning and
+# AIDER_REPLY_BUDGET_CHARS (default 120000) caps the visible reply; 0 turns
+# one budget off. Set them under set-env in .agent/.aider.conf.yml. Takes
+# effect on the next image rebuild (./.agent/start.sh).
 COPY patch/install_repetition_guard.py patch/repetition_guard.py /tmp/aider-patch/
 RUN python3 /tmp/aider-patch/install_repetition_guard.py && \
     rm -rf /tmp/aider-patch

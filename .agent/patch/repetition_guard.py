@@ -6,6 +6,10 @@ import os
 MAX_WINDOW = 24000
 ANCHOR_LEN = 16
 MAX_PROBES = 128
+BUDGET_DEFAULTS = {
+    "reasoning": ("AIDER_REASONING_BUDGET_CHARS", 60000),
+    "content": ("AIDER_REPLY_BUDGET_CHARS", 120000),
+}
 
 
 @dataclass(frozen=True)
@@ -14,14 +18,18 @@ class RepetitionHit:
     period: int
     repeats: int
     trim_chars: int
+    budget: int = 0
 
 
 class RepetitionLoopDetected(Exception):
     def __init__(self, hit: RepetitionHit):
         self.hit = hit
+        if hit.budget:
+            detail = f"exceeded its {hit.budget}-char budget"
+        else:
+            detail = f"{hit.period}-char block repeated {hit.repeats}x"
         super().__init__(
-            f"Repetition guard stopped the stream ({hit.channel} channel: "
-            f"{hit.period}-char block repeated {hit.repeats}x)."
+            f"Repetition guard stopped the stream ({hit.channel} channel: {detail})."
         )
 
 
@@ -50,18 +58,34 @@ def close_completion_stream(completion) -> None:
                 pass
 
 
+def channel_budget(channel: str) -> int:
+    """Return the per-stream character budget for a channel (0 disables it)."""
+    env_name, default = BUDGET_DEFAULTS.get(channel, ("", 0))
+    raw = os.environ.get(env_name, "").strip()
+    try:
+        return max(0, int(raw)) if raw else default
+    except ValueError:
+        return default
+
+
 class StreamRepetitionGuard:
     def __init__(self, channel: str):
         self.channel = channel
         self._buf = ""
+        self._total = 0
+        self._budget = channel_budget(channel)
 
     def feed(self, text: str):
         if not text:
             return None
+        self._total += len(text)
         self._buf += text
         if len(self._buf) > MAX_WINDOW:
             self._buf = self._buf[-MAX_WINDOW:]
-        return self._detect()
+        hit = self._detect()
+        if hit is None and self._budget and self._total > self._budget:
+            return RepetitionHit(self.channel, 0, 0, 0, self._budget)
+        return hit
 
     def _detect(self):
         buf = self._buf

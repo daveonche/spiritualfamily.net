@@ -25,14 +25,14 @@
         data_collection: "deny"
 
 # Switch with /model Architect
-- name: openrouter/deepseek/deepseek-v4.1-flash-1214
+- name: openrouter/deepseek/deepseek-v4.1-flash-1017
   edit_format: diff
   extra_params:
     extra_body:
       reasoning_effort: "max"
       provider:
         sort: "price"
-        # Check providers with https://openrouter.ai/api/v1/models/deepseek/deepseek-v4.1-flash-1214/endpoints
+        # Check providers with https://openrouter.ai/api/v1/models/deepseek/deepseek-v4.1-flash-1017/endpoints
         only: ["Together", "DeepInfra", "Baseten", "Novita", "Relace", "Sail Research", "Wafer", "Reka", "Inferact vLLM"]
         allow_fallbacks: true
         data_collection: "deny"

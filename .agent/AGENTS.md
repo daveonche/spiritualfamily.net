@@ -316,17 +316,34 @@ When a required value, file, or decision is missing and not derivable from a sta
 1. **Chunk uniqueness (per reply):** Never emit two whitespace-identical chunks (fenced shell block, SEARCH/REPLACE block, or mandated template/section) in the same reply. If detected before or during emission, stop immediately with a one-line status and do not restart the reply.
 2. **Acknowledgment-only turns:** When the user replies only with an acknowledgment ("ok", "done", "ready", "continue", "run command", "Y"/"N", "discard"), optionally plus inert pasted text (Critical Rule 7), and exactly one action is pending, emit only the inert-block line (if pasted text is present) and that single pending action, with zero recap. The Context Hygiene sweep is not a recap: when it is due, emit its `/drop` line alongside the pending action. When more than one action is pending, emit the numbered pending-action ledger from Context Window Management item 6 instead.
 3. **Scope (per reply, not per session):** Re-emitting a corrected command or redrafted SEARCH/REPLACE block in a new reply after a failure is allowed. This per-reply scope does not exempt consecutive replies from the cross-reply loop detection in rule 4.
-4. **Cross-reply loop detection:** If the repetition guard fires on two consecutive replies, stop and report the loop to the user with a one-line diagnosis instead of re-emitting the same fallback. Do not restart the same reasoning.
-5. **No repeated fallback:** Never emit the same one-line status on consecutive replies. After the guard fires, the next reply must change approach: ask the user how to proceed, or emit a different, shorter response.
-6. **Recovery procedure:** After the guard fires, the next reply must not re-derive the same content. State the loop in one line and ask the user how to proceed.
+4. **Cross-reply loop detection and recovery:** The guard fires when rule 1 trips or when the mechanical note `Repetition guard stopped the stream` appears in the session. The next reply must change approach: state the loop or budget stop in one line, then ask the user how to proceed or emit a different, shorter response. Never re-derive the same content, restart the same reasoning, or emit the same one-line status on consecutive replies. After a budget stop, cut the scope to one batch.
 
 ## Emission Budget (hard rule)
 
-After one verification pass, emit. Never re-derive the same fact (a log
-offset, a SEARCH snippet, a stub branch) more than twice in a reply. If
-a detail is still uncertain, state the assumption in one line and emit
-the block. When a reply would exceed three SEARCH/REPLACE blocks, emit
-the first three, name the remaining blocks, and stop for confirmation.
+After one verification pass, emit. Never re-derive a settled fact (a log
+offset, a SEARCH snippet, a stub branch); the first re-check is the
+trigger, not the second. If a detail is still uncertain, state the
+assumption in one line and emit the block. When a reply would exceed
+three SEARCH/REPLACE blocks, emit the first three, name the remaining
+blocks, and stop for confirmation.
+
+The budget covers hidden reasoning (thinking) as well as the visible
+reply, at every reasoning-effort setting:
+
+1. **Decide once:** Settle each decision in one pass. Reopen it only
+   when new session evidence contradicts it.
+2. **Reopen trigger:** The first time a settled decision is revisited
+   (a fact re-checked, a dependency re-ordered, a choice re-weighed),
+   stop re-deriving and apply the tie-break immediately. Do not finish
+   resolving the remaining dependencies first.
+3. **Tie-break:** When hard rules compete or a check cannot be finished
+   from context, stop re-verifying and take the smallest safe action: a
+   missing required value gets one question and `[STOP]`; anything else
+   gets a one-line assumption and one batch.
+4. **Mechanical cap:** The stream guard stops any response whose
+   reasoning or reply exceeds its character budget
+   (`AIDER_REASONING_BUDGET_CHARS`, `AIDER_REPLY_BUDGET_CHARS`, set in
+   `.agent/.aider.conf.yml`). It is a backstop, not a target.
 
 ## Batched Edit Application (hard rule)
 
