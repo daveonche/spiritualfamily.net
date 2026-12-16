@@ -419,15 +419,18 @@ Definition of Done:
 
 ---
 
-Story S1.16: Theme Plugin Skeleton
-As a developer, I want the new theme plugin skeleton activated so that the legacy theme stack replacement is completed at the foundation level (REQ-FR-TR-1).
+Story S1.16: Theme Plugin Skeleton and Extension Restoration
+As a developer, I want the crowdfunding, photo gallery, and video sharing extensions upgraded and activated, and the new theme plugin skeleton activated, so that the legacy theme stack replacement is completed at the foundation level and the restored extensions can be improved with the theme (REQ-FR-TR-1).
 
 Acceptance Criteria:
 
+- The crowdfunding, photo gallery, and video sharing extensions upgraded to Elgg 7.1.4-compatible versions with exact versions recorded
+- Those extensions activated through a repeatable, idempotent path
 - New theme plugin created with a valid Elgg 7 plugin skeleton (manifest, elgg-plugin.php/start.php, views structure) and activates on Elgg 7.1.4
 - Bundled custom_index deactivated or its front page overridden by the theme (REQ-FR-TR-1)
 - Legacy theme plugins confirmed absent (dropped in S1.4)
 - No core view files patched; overrides only via the Elgg views system
+- The theme skeleton applied to the three extension groups' interfaces
 - Site renders with the theme skeleton active
 
 Dependencies: S1.15
@@ -435,12 +438,15 @@ Dependencies: S1.15
 Developer Notes:
 
 - Keep the skeleton minimal; visual styling is later sprint work
+- Check for a compatible upstream release before any local fix; record the checked version and constraint
+- Never edit a third-party plugin in place
 
 Definition of Done:
 
 - Theme skeleton activates and the site renders correctly
 - custom_index deactivated or overridden
 - No PHP 8.5 errors from the theme plugin
+- Crowdfunding, photo gallery, and video sharing extensions active at recorded versions with their primary pages rendering
 
 ---
 
@@ -491,7 +497,7 @@ Definition of Done:
 - After S1.9–S1.13 (each): backup taken → upgrade executed → site verified → production deployed in sync
 - After S1.14: installed versions match the tech-stack compatibility matrix; manual manifest complete
 - After S1.15: provisioning idempotent; zero activation errors
-- After S1.16: site renders on theme skeleton; custom_index deactivated/overridden
+- After S1.16: crowdfunding, photo gallery, and video sharing extensions active at recorded versions; site renders on theme skeleton; custom_index deactivated/overridden
 - After S1.17: fresh developer productive from README; runbook complete
 
 ## Version Pinning Flags
