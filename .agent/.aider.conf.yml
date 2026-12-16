@@ -13,7 +13,7 @@
 # Main model:
 
 ## Specify the model to use for the main chat
-model: openrouter/deepseek/deepseek-v4.1-flash-1017
+model: openrouter/deepseek/deepseek-v4.1-flash-1214
 
 #################
 # Model settings:
@@ -34,7 +34,7 @@ alias:
  # Coding and agentic work
  - "Specialist:openrouter/google/gemini-4-neon"
  # Coding, terminal, and computer-use agents
- - "Architect:openrouter/deepseek/deepseek-v4.1-flash-1017"
+ - "Architect:openrouter/deepseek/deepseek-v4.1-flash-1214"
  # Coding and long-horizon agent
  - "Editor:openrouter/z-ai/glm-5.3-flash"
 
@@ -57,7 +57,7 @@ auto-accept-architect: false
 weak-model: openrouter/z-ai/glm-5.3-flash
 
 ## Specify the model to use for editor tasks (default depends on --model)
-editor-model: openrouter/deepseek/deepseek-v4.1-flash-1017
+editor-model: openrouter/deepseek/deepseek-v4.1-flash-1214
 
 ## Soft limit on tokens for chat history, after which summarization begins. If unspecified, defaults to the model's max_chat_history_tokens.
 max-chat-history-tokens: 8000
