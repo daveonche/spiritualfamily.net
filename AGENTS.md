@@ -120,7 +120,7 @@ To temporarily check out an older core pin (`src/composer.json`, `src/composer.l
 
 ## Third-Party Plugin Fixes
 
-Before patching, overriding, or forking a third-party plugin, check for a newer upstream release compatible with the current Elgg version. For Composer-installed plugins, check Packagist and read the `elgg/elgg` require/conflict constraints. For manually installed plugins, check the upstream repository or release page and record the exact version. Prefer a compatible upstream release over a local fix. Record the checked version and constraint in the step's commit body. If no compatible release exists, use a companion compat plugin or a patch series under `patches/`; never edit the vendored plugin in place.
+Before patching, overriding, or forking a third-party plugin, check for a newer upstream release compatible with the current Elgg version. For Composer-installed plugins, check Packagist and read the `elgg/elgg` require/conflict constraints. For manually installed plugins, check the upstream repository or release page and record the exact version. Prefer a compatible upstream release over a local fix. Record the checked version and constraint in the step's commit body. If no compatible release exists, fork the upstream repository, commit the compatibility changes to the fork, and pull the plugin from the fork; record the fork URL and pinned commit in `docs/manual_plugins.md`. Never edit the vendored plugin in place and do not use patch series.
 
 ## Commit Guard for Tracked Trees
 

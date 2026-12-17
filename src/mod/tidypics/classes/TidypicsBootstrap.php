@@ -17,20 +17,9 @@ class TidypicsBootstrap extends DefaultPluginBootstrap {
 		// Register an ajax view for the River image popups
 		elgg_register_ajax_view('photos/riverpopup');
 
-		// Register the JavaScript libs
-		elgg_define_js('jquery.plupload-tp', [
-			'deps' => ['elgg', 'jquery'],
-			'src' => elgg_get_simplecache_url('tidypics/js/plupload/plupload.full.min.js'),
-			'exports' => 'jQuery.plupload',
-		]);
-		elgg_define_js('jquery.plupload.ui-tp', [
-			'deps' => ['tidypics-jquery-ui/core', 'tidypics-jquery-ui/widget', 'tidypics-jquery-ui/widgets/button', 'tidypics-jquery-ui/widgets/progressbar', 'tidypics-jquery-ui/widgets/sortable', 'jquery.plupload-tp'],
-			'src' => elgg_get_simplecache_url('tidypics/js/plupload/jquery.ui.plupload/jquery.ui.plupload.min.js'),
-		]);
-		elgg_define_js('tidypics.imgareaselect', [
-			'deps' => ['elgg', 'jquery'],
-			'src' => elgg_get_simplecache_url('tidypics/js/jquery-imgareaselect.js'),
-		]);
+		// Legacy jQuery plugin registration (plupload, imgareaselect) is
+		// deferred to the functional port: elgg_define_js() was removed in
+		// Elgg 6 and the replacement elgg_register_esm() requires ES modules.
 	}
 
 	public function activate() {
