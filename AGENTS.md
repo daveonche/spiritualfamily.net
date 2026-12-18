@@ -126,6 +126,10 @@ Before patching, overriding, or forking a third-party plugin, check for a newer 
 
 `src/vendor/` and `src/mod/` are tracked. When a step regenerates them (for example `composer update`), include both in the expected file set for the commit guard. Verify the full status with `git --no-pager status --porcelain | wc -l` and compare against the expected count, not a truncated tail.
 
+## Agent Directory Edits (`.agent/`)
+
+Never commit edits under `.agent/`. It is gitignored and overwritten on updates, so edits there are temporary only. For a durable fix, draft a prompt for the main Orcha repository instead.
+
 ## Production Deployment
 
 Follow `docs/deployment/deploy_runbook.md` (mandatory pre-deploy database backup). Platform configuration: `docs/deployment/coolify.md`.
