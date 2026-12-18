@@ -1,4 +1,5 @@
-# Required bundled Elgg 7.1.4 plugins; order is the activation order.
+# Required bundled and manual Elgg 7.1.4 plugins; order is the
+# activation order.
 blog
 bookmarks
 ckeditor
@@ -27,3 +28,6 @@ messageboard
 pages
 profile
 system_log
+sbw_campaigns
+tidypics
+videos

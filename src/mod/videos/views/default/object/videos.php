@@ -4,9 +4,9 @@
  *	Licence : GNU2
  *	Copyright : 
  */
-elgg_load_library('elgg:videos:embed');
+require_once __DIR__ . '/../../../lib/embed_video.php';
 
-$mobile = detectmobile();
+$mobile = false;
 
 $full = elgg_extract('full_view', $vars, FALSE);
 $video = elgg_extract('entity', $vars, FALSE);
@@ -69,7 +69,7 @@ if (elgg_in_context('widgets')) {
 }
 
 if ($full && !elgg_in_context('gallery')) {
-	$header = elgg_view_title($video->title);
+	$header = elgg_view_title((string) $video->title);
 
 	$params = array(
 		'entity' => $video,
@@ -111,7 +111,7 @@ HTML;
 HTML;
 } else {
 	// brief view
-	$excerpt = elgg_get_excerpt($video->description);
+	$excerpt = elgg_get_excerpt((string) $video->description);
 	if ($excerpt) {
 		$excerpt = "$excerpt";
 	}
@@ -130,7 +130,7 @@ HTML;
 	$params = $params + $vars;
 	$list_body = elgg_view('object/elements/summary', $params);
 
-	if ($mobile == true || (elgg_get_context() == widgets)){
+	if ($mobile == true || elgg_in_context('widgets')) {
 		$video_icon = videoembed_create_embed_object($video_url, $video->guid,280);
 		echo elgg_view_image_block($video_icon,"");
 		echo elgg_view_image_block($list_body,"");

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Activate the required bundled Elgg plugins in list order, reporting
-# already-active plugins separately from newly activated ones, then
+# Activate the required bundled and manual Elgg plugins in list order,
+# reporting already-active plugins separately from newly activated
+# ones, then
 # deactivate the bundled front page plugin and confirm the core
 # notifications service is available and enabled. The final report
 # counts changes so consecutive runs can be compared.
@@ -12,6 +13,7 @@ readonly SCRIPT_DIR
 readonly PLUGIN_LIST="${SCRIPT_DIR}/required_plugins.txt"
 readonly ELGG_CLI="${ELGG_CLI:-${SCRIPT_DIR}/../vendor/bin/elgg-cli}"
 readonly ELGG_MOD_DIR="${SCRIPT_DIR}/../vendor/elgg/elgg/mod"
+readonly PROJECT_MOD_DIR="${SCRIPT_DIR}/../mod"
 readonly -a DEACTIVATE_PLUGINS=(custom_index)
 
 VERBOSE=0
@@ -25,9 +27,10 @@ usage() {
   cat <<'EOF'
 Usage: provision_plugins.sh [-v|--verbose] [-d|--debug] [-h|--help]
 
-Activate the required bundled Elgg plugins in list order, report the
-result, deactivate the bundled front page plugin, and confirm the core
-notifications service is available and enabled. Run inside the app
+Activate the required bundled and manual Elgg plugins in list order,
+report the result, deactivate the bundled front page plugin, and
+confirm the core notifications service is available and enabled. Run
+inside the app
 container as the web server user:
 
   docker compose -f compose.yml -f compose.dev.yml exec -T --user www-data:www-data app bash /var/www/html/bin/provision_plugins.sh
@@ -209,7 +212,8 @@ PHP
 
 # Parse options, verify the plugin set, activate missing plugins,
 # deactivate the front page plugin, and report the result.
-# Globals: VERBOSE, DEBUG, ELGG_MOD_DIR, DEACTIVATE_PLUGINS
+# Globals: VERBOSE, DEBUG, ELGG_MOD_DIR, PROJECT_MOD_DIR,
+#   DEACTIVATE_PLUGINS
 # Arguments: command-line options
 # Outputs: report to STDOUT; errors to STDERR
 # Returns: 0 on success, 1 on failure
@@ -248,7 +252,8 @@ main() {
 
   local missing=0
   for id in "${plugins[@]}"; do
-    if [[ ! -f "${ELGG_MOD_DIR}/${id}/elgg-plugin.php" ]]; then
+    if [[ ! -f "${ELGG_MOD_DIR}/${id}/elgg-plugin.php" ]] \
+      && [[ ! -f "${PROJECT_MOD_DIR}/${id}/elgg-plugin.php" ]]; then
       printf 'ERROR: required plugin not present: %s\n' "${id}" >&2
       missing=1
     fi

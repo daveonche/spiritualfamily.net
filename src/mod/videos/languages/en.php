@@ -112,4 +112,4 @@ $english = array(
 	  'embedvideo:parseerror' => 'Error processing the video',
 );
 
-add_translation('en', $english);
+return $english;

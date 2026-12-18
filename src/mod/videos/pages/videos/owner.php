@@ -39,7 +39,7 @@ $vars = array(
 	'filter_context' => $filter_context,
 	'content' => $content,
 	'title' => $title,
-	'filter_override' => elgg_view('videos/nav', array('selected' => $vars['page'])),
+	'filter_override' => elgg_view('videos/nav'),
 	'sidebar' => elgg_view('videos/sidebar'),
 );
 

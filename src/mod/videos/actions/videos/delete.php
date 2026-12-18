@@ -8,17 +8,17 @@
 $guid = get_input('guid');
 $video = get_entity($guid);
 
-if (elgg_instanceof($video, 'object', 'videos') && $video->canEdit()) {
+if ($video instanceof \ElggVideos && $video->canEdit()) {
 	$container = $video->getContainerEntity();
 	if ($video->delete()) {
-		system_message(elgg_echo("videos:delete:success"));
-		if (elgg_instanceof($container, 'group')) {
-			forward("videos/group/$container->guid/owner");
+		elgg_register_success_message(elgg_echo('videos:delete:success'));
+		if ($container instanceof \ElggGroup) {
+			elgg_redirect_response("videos/group/{$container->guid}");
 		} else {
-			forward("videos/owner/$container->username");
+			elgg_redirect_response("videos/owner/{$container->username}");
 		}
 	}
 }
 
-register_error(elgg_echo("videos:delete:failed"));
-forward(REFERER);
+elgg_register_error_message(elgg_echo('videos:delete:failed'));
+elgg_redirect_response();

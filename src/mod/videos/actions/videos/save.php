@@ -5,8 +5,9 @@
  *      Licence : GNU2
  */
 
-gatekeeper();
-$title = strip_tags(get_input('title'));
+elgg_gatekeeper();
+
+$title = strip_tags((string) get_input('title'));
 $description = get_input('description');
 $access_id = get_input('access_id');
 $tags = get_input('tags');
@@ -27,24 +28,26 @@ elgg_make_sticky_form('videos');
 
 
 if (!$title || !$description || !$video_url) {
-	register_error(elgg_echo('videos:save:failed'));
-	forward(REFERER);
+	elgg_register_error_message(elgg_echo('videos:save:failed'));
+	elgg_redirect_response();
 }
 
+$new = false;
+
 if ($guid == 0) {
-		$video = new ElggObject;
-		$video->subtype = "videos";
-		$video->container_guid = (int)get_input('container_guid', $_SESSION['user']->guid);
-		$video->variant = $action_type;
-		$new = true;
-	} else {
-		$video = get_entity($guid);
-		if (!$video->canEdit()) {
-			system_message(elgg_echo('videos:save:failed'));
-			forward(REFERRER);
-		}
+	$video = new ElggVideos();
+	$video->container_guid = (int) get_input('container_guid', elgg_get_logged_in_user_guid());
+	$video->variant = $action_type;
+	$new = true;
+} else {
+	$video = get_entity($guid);
+	if (!$video instanceof \ElggVideos || !$video->canEdit()) {
+		elgg_register_error_message(elgg_echo('videos:save:failed'));
+		elgg_redirect_response();
 	}
-	$tagarray = string_to_tag_array($tags);
+}
+
+$tagarray = array_filter(array_map('trim', explode(',', (string) $tags)));
 	$video->title = $title;
 	$video->description = $description;
 	$video->access_id = $access_id;
@@ -53,22 +56,18 @@ if ($guid == 0) {
 
 if ($video->save()) {
 	elgg_clear_sticky_form('videos');
-	system_message(elgg_echo('videos:save:success'));
+	elgg_register_success_message(elgg_echo('videos:save:success'));
 	//add to river only if new
 	if ($new) {
-		if (function_exists('elgg_get_version')) {
 			elgg_create_river_item(array(
         	        	'view' => 'river/object/videos/create',
                 	        'action_type' => 'create',
                         	'subject_guid' => elgg_get_logged_in_user_guid(),
                         	'object_guid' => $video->guid,
                          	));
-		}else{
-			add_to_river('river/object/videos/create','create', elgg_get_logged_in_user_guid(), $video->guid);
-		}
 	}
-	forward($video->getURL());
+	elgg_redirect_response($video->getURL());
 } else {
-	register_error(elgg_echo('videos:save:failed'));
-	forward("videos");
+	elgg_register_error_message(elgg_echo('videos:save:failed'));
+	elgg_redirect_response('videos/all');
 }

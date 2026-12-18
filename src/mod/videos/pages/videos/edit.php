@@ -9,11 +9,6 @@
 $video_guid = get_input('guid');
 $video = get_entity($video_guid);
 
-if (!elgg_instanceof($video, 'object', 'videos') || !$video->canEdit()) {
-	register_error(elgg_echo('videos:unknown_video'));
-	forward(REFERRER);
-}
-
 $page_owner = elgg_get_page_owner_entity();
 
 $title = elgg_echo('videos:edit');

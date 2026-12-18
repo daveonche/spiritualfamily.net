@@ -5,7 +5,6 @@
  *      Licence : GNU2
  */
 
-elgg_pop_breadcrumb();
 elgg_push_breadcrumb(elgg_echo('videos'), 'videos/featured');
 
 elgg_register_title_button();
@@ -26,7 +25,7 @@ $body = elgg_view_layout('content', array(
 	'filter_context' => 'all',
 	'content' => $content,
 	'title' => $title,
-	'filter_override' => elgg_view('videos/nav', array('selected' => $vars['page'])),
+	'filter_override' => elgg_view('videos/nav'),
 	'sidebar' => elgg_view('videos/sidebar'),
 ));
 

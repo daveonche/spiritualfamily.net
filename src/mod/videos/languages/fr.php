@@ -82,4 +82,4 @@ $french = array(
 	  'embedvideo:parseerror' => 'Une erreure dans le processuce du vidéo',
 );
 
-add_translation('fr', $french);
+return $french;

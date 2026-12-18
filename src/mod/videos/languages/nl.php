@@ -110,4 +110,4 @@ $dutch = array(
 	  'embedvideo:parseerror' => 'Fout tijdens het verwerken van de video',
 );
 
-add_translation('nl', $dutch);
+return $dutch;

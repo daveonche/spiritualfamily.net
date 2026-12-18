@@ -29,13 +29,13 @@ function videos_get_page_content_featured($guid = NULL) {
                                 ),
                         );
 
-                $list = elgg_list_entities_from_metadata($options);
+                $list = elgg_list_entities($options);
                 $return['filter_context'] = 'Featured';
                 $return['content'] = $list;
 
                 $return['title'] = elgg_echo('videos:title:featured');
 		
-		elgg_push_breadcrumb($crumbs_title, "Featured");
+		elgg_push_breadcrumb(elgg_echo('videos:title:featured'), "videos/featured");
 
                 elgg_register_title_button();
 

@@ -12,8 +12,8 @@ $page_owner = elgg_get_page_owner_entity();
 
 $crumbs_title = $page_owner->name;
 
-if (elgg_instanceof($page_owner, 'group')) {
-	elgg_push_breadcrumb($crumbs_title, "videos/group/$page_owner->guid/owner");
+if ($page_owner instanceof \ElggGroup) {
+	elgg_push_breadcrumb($crumbs_title, "videos/group/{$page_owner->guid}");
 } else {
 	elgg_push_breadcrumb($crumbs_title, "videos/owner/$page_owner->username");
 }
@@ -28,7 +28,7 @@ $content .= elgg_view_comments($video);
 $body = elgg_view_layout('content', array(
 	'content' => $content,
 	'title' => $title,
-	'filter_override' => elgg_view('videos/nav', array('selected' => $vars['page'])),
+	'filter_override' => elgg_view('videos/nav'),
 	'header' => '',
 ));
 
