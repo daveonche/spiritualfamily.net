@@ -55,4 +55,33 @@ class Menus {
 
 		return $return;
 	}
+
+	/**
+	 * Add the admin feature toggle to the entity menu
+	 *
+	 * @param \Elgg\Event $event 'register', 'menu:entity'
+	 */
+	public static function entity(\Elgg\Event $event): \Elgg\Menu\MenuItems {
+		$return = $event->getValue();
+
+		if (elgg_in_context('widgets')) {
+			return $return;
+		}
+
+		$entity = $event->getParam('entity');
+
+		if (!$entity instanceof \ElggVideos || !elgg_is_admin_logged_in()) {
+			return $return;
+		}
+
+		$return[] = ElggMenuItem::factory([
+			'name' => 'featured',
+			'text' => elgg_echo(!empty($entity->featured) ? 'videos:toggle:unfeature' : 'videos:toggle:feature'),
+			'href' => "action/toggle_metadata?guid={$entity->guid}&metadata=featured",
+			'is_action' => true,
+			'priority' => 175,
+		]);
+
+		return $return;
+	}
 }

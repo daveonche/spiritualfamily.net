@@ -1,11 +1,17 @@
 <?php
 $site_name = elgg_get_site_entity()->name;
 
-if ($_GET['q'] && $_GET['maxResults']) {
+$videos = '';
+$htmlBody = '';
+
+$query = get_input('q');
+$max_results = (int) get_input('maxResults');
+
+if ($query && $max_results) {
   
    //Maximize the number of results whatever a user enters in the URL
-	if ($_GET['maxResults'] > "10") {
-		$_GET['maxResults'] = "10";
+	if ($max_results > 10) {
+		$max_results = 10;
 	}
 
   // Call set_include_path() as needed to point to your client library.
@@ -24,8 +30,8 @@ if ($_GET['q'] && $_GET['maxResults']) {
 
   try {
     $searchResponse = $youtube->search->listSearch('id,snippet', array(
-      'q' => $_GET['q'],
-      'maxResults' => $_GET['maxResults'],
+      'q' => $query,
+      'maxResults' => $max_results,
 	  'safeSearch' => 'strict',
     ));
 
@@ -44,9 +50,16 @@ if ($_GET['q'] && $_GET['maxResults']) {
 	
 	if(elgg_is_logged_in()) {
 	
+      $user = elgg_get_logged_in_user_entity();
+      $add_url = elgg_generate_url('add:object:videos', ['guid' => $user->guid]) . '?' . http_build_query([
+          'title' => $title,
+          'desc' => $desc,
+          'video_url' => $video_url,
+      ]);
+	
       switch ($searchResult['id']['kind']) {
       case 'youtube#video':
-	  $videos .= "</br><a href='/videos/add/$user->guid?title=$title&desc=$desc&video_url=$video_url'>Add this video:</a> ". $searchResult['snippet']['title'];
+	  $videos .= "</br><a href='" . htmlspecialchars($add_url, ENT_QUOTES, 'UTF-8') . "'>Add this video:</a> ". $searchResult['snippet']['title'];
       $videos .= "</br>";
 	  $videos .=  "<iframe width='450' height='320' src='https://www.youtube.com/embed/";
       $videos .= $searchResult['id']['videoId'];  
@@ -82,13 +95,12 @@ if ($_GET['q'] && $_GET['maxResults']) {
   }
 }
 
-elgg_pop_breadcrumb();
 elgg_push_breadcrumb(elgg_echo('videos'), 'videos/featured');
 
 elgg_register_title_button();
 
 $offset = (int)get_input('offset', 0);
-$content = $videos;
+$content = $videos . $htmlBody;
 
 $title = elgg_echo('videos:youtube');
 

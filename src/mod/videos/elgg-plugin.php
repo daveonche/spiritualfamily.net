@@ -62,6 +62,14 @@ return [
 			'path' => '/videos/edit/{guid}',
 			'resource' => 'videos/edit',
 		],
+		'collection:object:videos:youtube' => [
+			'path' => '/videos/youtube',
+			'resource' => 'videos/youtube',
+		],
+		'collection:object:videos:popular' => [
+			'path' => '/videos/popular',
+			'resource' => 'videos/popular',
+		],
 	],
 	'events' => [
 		'register' => [
@@ -71,6 +79,34 @@ return [
 			'menu:owner_block' => [
 				'Elgg\\Videos\\Menus::ownerBlock' => [],
 			],
+			'menu:entity' => [
+				'Elgg\\Videos\\Menus::entity' => [],
+			],
+		],
+		'view' => [
+			'output/longtext' => [
+				'Elgg\\Videos\\ViewFilter::filter' => ['priority' => 500],
+			],
+			'output/plaintext' => [
+				'Elgg\\Videos\\ViewFilter::filter' => ['priority' => 500],
+			],
+		],
+	],
+	'notifications' => [
+		'object' => [
+			'videos' => [
+				'create' => [
+					Elgg\Videos\NotificationHandler::class => [],
+				],
+			],
+		],
+	],
+	'view_extensions' => [
+		'page/elements/sidebar' => [
+			'page/elements/search' => ['priority' => 400],
+		],
+		'elgg.css' => [
+			'videos/css' => [],
 		],
 	],
 	'widgets' => [

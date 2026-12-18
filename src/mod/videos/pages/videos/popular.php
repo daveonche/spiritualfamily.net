@@ -18,15 +18,14 @@ $options = array(
 	'full_view' => false,
 	'view_toggle_type' => false,
 	'pagination' => TRUE,
-	'calculation' => 'count',
+	'annotation_calculation' => 'count',
+	'annotation_name' => 'likes',
 	'order_by' => 'annotation_calculation desc',
-	'annotation_names' => 'likes',
-	'annotation_values' => 'likes',
 );
 
  
 
-$content = elgg_list_entities_from_annotation_calculation($options);
+$content = elgg_list_entities($options);
 
 $title = elgg_echo('videos:popular');
 
@@ -34,7 +33,7 @@ $body = elgg_view_layout('content', array(
 	'filter_context' => 'Most Viewed',
 	'content' => $content,
 	'title' => $title,
-	'filter_override' => elgg_view('videos/nav', array('selected' => $vars['page'])),
+	'filter_override' => elgg_view('videos/nav', array('selected' => 'popular')),
 	'sidebar' => elgg_view('videos/sidebar'),
 ));
 
