@@ -126,6 +126,8 @@ Before patching, overriding, or forking a third-party plugin, check for a newer 
 
 When porting a legacy plugin to a newer Elgg major version, carry every functionality registered by the legacy bootstrap (`start.php`, `manifest.xml`) into the new manifest or an equivalent registration. Never rename, drop, or abandon legacy functionality instead of upgrading it. If an item cannot be ported yet, record it in `docs/manual_plugins.md` with the reason and keep it tracked until ported.
 
+When an API call is removed in the target version, search the installed core source and the upgrade notes for its replacement before deleting the call. If no direct replacement exists, determine what the call did and search for a replacement for that behavior. Only remove the call when neither exists, and record the search and the reason in the step's commit body.
+
 ## Commit Guard for Tracked Trees
 
 `src/vendor/` and `src/mod/` are tracked. When a step regenerates them (for example `composer update`), include both in the expected file set for the commit guard. Verify the full status with `git --no-pager status --porcelain | wc -l` and compare against the expected count, not a truncated tail.
