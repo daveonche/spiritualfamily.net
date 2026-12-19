@@ -172,6 +172,15 @@ ENDPOINT_ENV_VARS = (
     "HF_ENDPOINT",
 )
 
+# Key prefixes allowed through the sanitized .env copy (see
+# _sanitized_env_file). Provider credentials and LLM endpoints are
+# allowlisted by name; these prefixes carry assistant and litellm
+# settings. Every other key is dropped: .agent/ is installed into
+# consumer projects, so its .env is checkout content, and loader hooks
+# (LD_PRELOAD, PYTHONPATH, BASH_ENV), proxy variables, and shell startup
+# hooks would execute code or redirect traffic inside the container.
+ENV_FILE_ALLOWED_PREFIXES = ("AIDER_", "LITELLM_")
+
 # GitHub's published SSH host keys and their officially published SHA256
 # fingerprints. The rsa key is not pinned (too long to embed safely);
 # modern clients negotiate GitHub's ed25519 host key first. A key is
@@ -269,7 +278,7 @@ def _trace_command(command: list[str], debug: bool) -> None:
     line = "+ " + " ".join(command)
     if COMMAND_LOG_PATH is not None:
         try:
-            COMMAND_LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+            _ensure_private_dir(COMMAND_LOG_PATH.parent)
             # 0600 on creation and afterwards: the log holds the session's
             # engine commands and must stay private to the launching user
             # (fchmod also tightens files created by older versions).
@@ -290,10 +299,12 @@ def _trace_command(command: list[str], debug: bool) -> None:
         print(line, file=sys.stderr)
 
 
-# Launcher-private cache directory name. Deliberately OUTSIDE the
-# container-visible ~/.cache/aider mount (see run_container): the command
-# log, the approved-Dockerfile hash, and the container-home cache must
-# stay unwritable by the container they relate to.
+# Launcher-private cache directory name. The command log, the
+# approved-Dockerfile hash, the SSH copy, and the container-home cache
+# live here and are never mounted into a container. The one exception is
+# the per-workspace cache subdirectory (see run_container), mounted at
+# /home/.cache so aider's cache works; the container sees only that
+# subdirectory, never its siblings.
 LAUNCHER_CACHE_DIR_NAME = "aider-agent"
 
 # File recording the Dockerfile hash at the last user-approved build.
@@ -303,6 +314,21 @@ APPROVED_DOCKERFILE_NAME = ".approved-dockerfile"
 def _launcher_cache_dir() -> Path:
     """Return the launcher-private cache directory."""
     return Path.home() / ".cache" / LAUNCHER_CACHE_DIR_NAME
+
+
+def _ensure_private_dir(path: Path) -> None:
+    """Create a launcher-private directory and tighten an existing one.
+
+    mkdir(mode=0o700) applies the mode only to directories it creates, so
+    a cache directory left behind by an older version (or created by
+    another tool) would keep its wider permissions. The chmod is
+    best-effort: a failure only leaves the mode as it was.
+    """
+    path.mkdir(mode=0o700, parents=True, exist_ok=True)
+    try:
+        path.chmod(0o700)
+    except OSError:
+        pass
 
 
 def _configure_command_log(workspace_hash: str, session_id: str) -> Path:
@@ -321,7 +347,7 @@ def _configure_command_log(workspace_hash: str, session_id: str) -> Path:
     global COMMAND_LOG_PATH
     cache_dir = _launcher_cache_dir()
     try:
-        cache_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+        _ensure_private_dir(cache_dir)
     except OSError:
         pass
     COMMAND_LOG_PATH = (
@@ -684,13 +710,41 @@ def _base_image(dockerfile_path: Path) -> str:
     return BASE_IMAGE_FALLBACK
 
 
+def _patch_scripts_digest(agent_dir: Path) -> bytes:
+    """Return a digest over the build-time patch scripts.
+
+    The Dockerfile COPYs and runs every file under patch/ as root during
+    the build, so those bytes are build instructions just like the
+    Dockerfile itself. Hashing them into the cache tag and the approved
+    record means a changed patch script triggers a rebuild and the same
+    approval gate as a changed Dockerfile (see _rebuild_approved).
+    """
+    hasher = hashlib.sha256()
+    patch_dir = agent_dir / "patch"
+    try:
+        entries = sorted(patch_dir.rglob("*"))
+    except OSError:
+        entries = []
+    for entry in entries:
+        if not entry.is_file():
+            continue
+        hasher.update(str(entry.relative_to(agent_dir)).encode())
+        hasher.update(b"\0")
+        try:
+            hasher.update(entry.read_bytes())
+        except OSError:
+            pass
+        hasher.update(b"\0")
+    return hasher.digest()
+
+
 def _image_cache_tag(dockerfile_path: Path, debug: bool = False) -> str:
     """Return a content-hash tag for the built image.
 
-    Combines the Dockerfile bytes with the base image's repo digests, so the
-    cache tag changes (triggering a rebuild) whenever either the Dockerfile
-    or the upstream base image changes. Before the first local pull the base
-    contributes "" to the hash; after a successful build the tag is
+    Combines the Dockerfile bytes, the build-time patch scripts, and the
+    base image's repo digests, so the cache tag changes (triggering a
+    rebuild) whenever any of them changes. Before the first local pull the
+    base contributes "" to the hash; after a successful build the tag is
     recomputed and refreshed (see main()).
     """
     hasher = hashlib.sha256()
@@ -698,16 +752,25 @@ def _image_cache_tag(dockerfile_path: Path, debug: bool = False) -> str:
         hasher.update(dockerfile_path.read_bytes())
     except OSError:
         pass
+    hasher.update(_patch_scripts_digest(dockerfile_path.parent))
     hasher.update(_base_repo_digests(_base_image(dockerfile_path), debug).encode())
     return f"aider-agent:c-{hasher.hexdigest()[:16]}"
 
 
 def _dockerfile_hash(dockerfile_path: Path) -> str:
-    """Return the sha256 of the Dockerfile bytes ("" when unreadable)."""
+    """Return the sha256 of the Dockerfile and patch scripts.
+
+    The patch scripts are build instructions too (see
+    _patch_scripts_digest), so they are part of the approved-build
+    identity. Returns "" when the Dockerfile is unreadable.
+    """
+    hasher = hashlib.sha256()
     try:
-        return hashlib.sha256(dockerfile_path.read_bytes()).hexdigest()
+        hasher.update(dockerfile_path.read_bytes())
     except OSError:
         return ""
+    hasher.update(_patch_scripts_digest(dockerfile_path.parent))
+    return hasher.hexdigest()
 
 
 def _approved_dockerfile_hash() -> str:
@@ -723,7 +786,7 @@ def _record_approved_dockerfile(dockerfile_path: Path) -> None:
     """Record the Dockerfile hash as approved after a successful build."""
     try:
         cache_dir = _launcher_cache_dir()
-        cache_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+        _ensure_private_dir(cache_dir)
         approved = cache_dir / APPROVED_DOCKERFILE_NAME
         approved.write_text(
             _dockerfile_hash(dockerfile_path) + "\n", encoding="utf-8"
@@ -743,9 +806,9 @@ def _rebuild_approved(dockerfile_path: Path, debug: bool = False) -> bool:
     not gated: prompting there would hang unattended launch chains whose
     stdin is never written (pty drivers, editor integrations); the hash
     is recorded on success, so every later change is gated. Non-
-    interactive sessions (tests, CI) cannot prompt: the build proceeds
-    after the visible warning, preserving automation behavior (documented
-    residual risk).
+    interactive sessions (tests, CI) cannot prompt, so a changed
+    Dockerfile fails closed there: the build is declined and the launch
+    aborts until an interactive session approves it.
     """
     approved = _approved_dockerfile_hash()
     if _dockerfile_hash(dockerfile_path) == approved:
@@ -758,17 +821,19 @@ def _rebuild_approved(dockerfile_path: Path, debug: bool = False) -> bool:
         )
         return True
     print(
-        f"Warning: {dockerfile_path} executes repo-provided build "
-        "instructions and differs from the last approved build.",
+        f"Warning: {dockerfile_path} or its patch scripts execute "
+        "repo-provided build instructions and differ from the last "
+        "approved build.",
         file=sys.stderr,
     )
     if not (sys.stdin.isatty() and sys.stdout.isatty()):
-        if debug:
-            print(
-                "Note: non-interactive session; rebuild proceeding.",
-                file=sys.stderr,
-            )
-        return True
+        print(
+            "Rebuild declined: the Dockerfile changed and this session "
+            "cannot prompt for approval. Re-run interactively to approve "
+            "the build, or restore the approved Dockerfile.",
+            file=sys.stderr,
+        )
+        return False
     try:
         answer = input("Approve rebuild? [y/N] ")
     except (EOFError, KeyboardInterrupt):
@@ -792,19 +857,18 @@ def _image_exists(tag: str, debug: bool = False) -> bool:
 
 
 def _ensure_build_dockerignore(agent_dir: Path) -> None:
-    """Create or refresh the auto-generated .dockerignore in agent_dir.
+    """Write the auto-generated .dockerignore in agent_dir.
 
-    A file carrying the auto-generated header is refreshed when the
-    template changes, so existing installs pick up new build-context
-    whitelist entries. A user-maintained file without the header is left
-    untouched.
+    The file is always regenerated, never trusted as-is: .agent/ is
+    installed into consumer projects, so a repo-supplied .dockerignore
+    could otherwise drop the whitelist and send a local .agent/.env (with
+    secrets) to the daemon as build context. Overwriting keeps the build
+    context minimal and the whitelist authoritative.
     """
     target = agent_dir / ".dockerignore"
     try:
         if target.exists():
             current = target.read_text(encoding="utf-8")
-            if not current.startswith("# Auto-generated by launcher.py."):
-                return
             if current == DOCKERIGNORE_CONTENT:
                 return
         _atomic_write_text(target, DOCKERIGNORE_CONTENT)
@@ -844,6 +908,128 @@ def _ssh_fingerprint(key_blob: str) -> Optional[str]:
     return "SHA256:" + base64.b64encode(digest).decode("ascii").rstrip("=")
 
 
+# Lines dropped from the read-only home-file copies mounted into the
+# container (see _sanitized_home_file). Both ~/.gitconfig and ~/.bashrc
+# routinely carry credentials, and a prompt-injected session can read
+# anything mounted read-only. The patterns are deliberately narrow so
+# ordinary settings survive: an SSH insteadOf rewrite (no userinfo), a
+# plain PATH export, and a credential helper naming a git built-in
+# (cache, store) are kept. A helper starting with "!" is a shell command
+# and is dropped: it would run host-configured code inside the container.
+HOME_FILE_SECRET_PATTERNS = (
+    re.compile(r"insteadof\s*=.*://[^/\s]*@", re.IGNORECASE),
+    re.compile(r"extraheader\s*=.*authorization", re.IGNORECASE),
+    re.compile(r"^\s*helper\s*=\s*[\"']?!", re.IGNORECASE),
+    re.compile(
+        r"^\s*export\s+\w*(KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL)\w*=",
+        re.IGNORECASE,
+    ),
+)
+
+# Section headers whose whole body is dropped from the sanitized copy:
+# [include] and [includeIf "..."] pull in files outside the copy, so the
+# referenced content (which may carry credentials or shell helpers) would
+# otherwise be read by git inside the container.
+HOME_FILE_DROPPED_SECTIONS = re.compile(r"^\s*\[include", re.IGNORECASE)
+
+
+def _sanitized_home_file(source: Path, debug: bool) -> Optional[Path]:
+    """Return a credential-free copy of a host home file for the container.
+
+    ~/.gitconfig and ~/.bashrc are mounted read-only so git and the shell
+    behave as on the host, but both routinely carry secrets: a
+    url.*.insteadOf entry with an embedded token, an http extraheader with
+    an Authorization value, an exported API key, a shell-command
+    credential helper, or an [include] section pulling in a file outside
+    the copy. The copy drops those lines and sections so a prompt-injected
+    session cannot read or run them, while ordinary settings (user.name,
+    aliases, PATH) survive. The copy lives in the launcher-private cache,
+    outside every container-visible mount. Returns None when the copy
+    cannot be written; the caller then skips the mount.
+    """
+    target = _launcher_cache_dir() / "home" / source.name
+    try:
+        lines = source.read_text(
+            encoding="utf-8", errors="replace"
+        ).splitlines()
+        kept: list[str] = []
+        dropping_section = False
+        for line in lines:
+            if HOME_FILE_DROPPED_SECTIONS.match(line):
+                dropping_section = True
+                continue
+            if dropping_section:
+                if line.lstrip().startswith("["):
+                    dropping_section = False
+                else:
+                    continue
+            if any(
+                pattern.search(line) for pattern in HOME_FILE_SECRET_PATTERNS
+            ):
+                continue
+            kept.append(line)
+        _ensure_private_dir(target.parent)
+        _atomic_write_text(target, "\n".join(kept) + "\n")
+    except OSError as exc:
+        if debug:
+            print(
+                f"Note: cannot sanitize {source}: {exc}", file=sys.stderr
+            )
+        return None
+    return target
+
+
+def _sanitized_ssh_dir(debug: bool) -> Optional[Path]:
+    """Return a directory with only known_hosts and a key-free config.
+
+    The container authenticates through the forwarded agent, so it never
+    needs private key files. Mounting a sanitized directory instead of the
+    host ~/.ssh keeps known_hosts and non-key config (Host aliases, ports)
+    working while removing every private key from the container's view.
+    IdentityFile, IdentitiesOnly, IdentityAgent, and Include directives
+    are dropped because the referenced files and sockets are not mounted;
+    the agent supplies the identities instead.
+    """
+    ssh_dir = Path.home() / ".ssh"
+    if not ssh_dir.is_dir():
+        return None
+    target = _launcher_cache_dir() / "ssh"
+    try:
+        _ensure_private_dir(target)
+        known_hosts = ssh_dir / "known_hosts"
+        if known_hosts.is_file():
+            _atomic_write_text(
+                target / "known_hosts",
+                known_hosts.read_text(encoding="utf-8", errors="replace"),
+            )
+        config = ssh_dir / "config"
+        if config.is_file():
+            lines = config.read_text(
+                encoding="utf-8", errors="replace"
+            ).splitlines()
+            kept = [
+                line
+                for line in lines
+                if not line.strip().lower().startswith(
+                    (
+                        "identityfile",
+                        "identitiesonly",
+                        "identityagent",
+                        "include",
+                    )
+                )
+            ]
+            _atomic_write_text(target / "config", "\n".join(kept) + "\n")
+    except OSError as exc:
+        if debug:
+            print(
+                f"Note: cannot prepare the SSH directory: {exc}",
+                file=sys.stderr,
+            )
+        return None
+    return target
+
+
 def _ensure_github_known_hosts(debug: bool) -> None:
     """Pin GitHub's published SSH host keys in the host known_hosts file.
 
@@ -877,7 +1063,14 @@ def _ensure_github_known_hosts(debug: bool) -> None:
     if not additions:
         return
     try:
-        with known_hosts.open("a", encoding="utf-8") as handle:
+        # O_NOFOLLOW: a symlink planted at the predictable path is never
+        # followed, so the append lands on the real file or fails closed.
+        fd = os.open(
+            known_hosts,
+            os.O_WRONLY | os.O_CREAT | os.O_APPEND | os.O_NOFOLLOW,
+            0o600,
+        )
+        with os.fdopen(fd, "a", encoding="utf-8") as handle:
             handle.writelines(additions)
     except OSError as exc:
         print(f"Warning: cannot update {known_hosts}: {exc}", file=sys.stderr)
@@ -895,6 +1088,82 @@ def _ensure_github_known_hosts(debug: bool) -> None:
 # untouched.
 LEGACY_HOOKS_PATH = ".githooks"
 
+# File recording the commit-msg hook hash at the last approved install
+# (see _hook_change_approved). Lives next to the launcher-private hook
+# copy, keyed by workspace hash.
+APPROVED_HOOK_NAME = ".approved-hook"
+
+
+def _hook_hash(hook: Path) -> str:
+    """Return the sha256 of the hook bytes ("" when unreadable)."""
+    try:
+        return hashlib.sha256(hook.read_bytes()).hexdigest()
+    except OSError:
+        return ""
+
+
+def _approved_hook_hash(hook_dir: Path) -> str:
+    """Return the hook hash recorded at the last approved install."""
+    try:
+        return (hook_dir / APPROVED_HOOK_NAME).read_text(
+            encoding="utf-8"
+        ).strip()
+    except OSError:
+        return ""
+
+
+def _record_approved_hook(hook_dir: Path, hook: Path) -> None:
+    """Record the hook hash as approved after a successful install."""
+    try:
+        _atomic_write_text(
+            hook_dir / APPROVED_HOOK_NAME, _hook_hash(hook) + "\n"
+        )
+    except OSError:
+        pass
+
+
+def _hook_change_approved(hook: Path, hook_dir: Path, debug: bool) -> bool:
+    """Return True when installing the repo-provided hook is allowed.
+
+    The hook is repo-writable code that git runs on the host at commit
+    time, so a changed hook is installed only with fresh confirmation:
+    the current hash is compared against the hash recorded at the last
+    approved install, and a differing hash prompts on an interactive
+    session. A first-time install is not gated (prompting would hang
+    unattended launch chains whose stdin is never written); the hash is
+    recorded on success, so every later change is gated. Non-interactive
+    sessions fail closed on a changed hook: the previously approved copy
+    stays in place and keeps running at commit time.
+    """
+    approved = _approved_hook_hash(hook_dir)
+    if _hook_hash(hook) == approved:
+        return True
+    if not approved:
+        print(
+            f"Warning: {hook} is repo-provided code that git runs on the "
+            "host at commit time; the install is recorded as approved on "
+            "success.",
+            file=sys.stderr,
+        )
+        return True
+    print(
+        f"Warning: {hook} differs from the last approved commit-msg gate.",
+        file=sys.stderr,
+    )
+    if not (sys.stdin.isatty() and sys.stdout.isatty()):
+        print(
+            "Install declined: the commit-msg hook changed and this "
+            "session cannot prompt for approval. Re-run interactively to "
+            "approve the hook, or restore the approved hook.",
+            file=sys.stderr,
+        )
+        return False
+    try:
+        answer = input("Approve the commit-msg hook update? [y/N] ")
+    except (EOFError, KeyboardInterrupt):
+        return False
+    return answer.strip().lower() in ("y", "yes")
+
 
 def _ensure_commit_msg_gate(project_root: Path, debug: bool) -> None:
     """Activate the repo's commit-msg gate when core.hooksPath is unset.
@@ -902,14 +1171,14 @@ def _ensure_commit_msg_gate(project_root: Path, debug: bool) -> None:
     Git never runs tracked hooks on its own: core.hooksPath is a local
     config value and deliberately not versioned, so a copied-in
     .agent/githooks/ directory stays inert until the value is set. Every
-    launch therefore sets it to .agent/githooks when the project root is
-    a git worktree that ships the gate, applying the installer's policy:
-    an existing value
-    (husky, pre-commit, another gate) is never overwritten. The one
-    exception is the known-legacy value .githooks, the hook location
-    before the relocation, which is rewritten to .agent/githooks so
-    installs configured before the move keep a working gate after
-    updating .agent/. The change
+    launch therefore activates the gate when the project root is a git
+    worktree that ships it, applying the installer's policy: an existing
+    value (husky, pre-commit, another gate) is never overwritten. The
+    known-legacy values .githooks (before the relocation) and
+    .agent/githooks (the previous launcher version) are rewritten so
+    existing installs keep a working gate after updating .agent/. On the
+    host the value names a launcher-private copy of the hook, never the
+    repo file (see below). The change
     is repo-local (.git/config only), so it applies identically inside
     and outside a container. Best-effort and non-fatal: a missing git
     binary or a failed config write only skips the activation, never the
@@ -925,26 +1194,71 @@ def _ensure_commit_msg_gate(project_root: Path, debug: bool) -> None:
             "git update-index --chmod=+x .agent/githooks/commit-msg.",
             file=sys.stderr,
         )
+    # The hook is repo-writable content that git executes on the host at
+    # commit time, so a host launch never points the gate at the repo
+    # copy: the hook is copied to the launcher-private cache (0700,
+    # outside every container-visible mount) and core.hooksPath names
+    # that copy. A prompt-injected session can rewrite
+    # .agent/githooks/commit-msg, but the next host commit still runs the
+    # copy installed at launch. The copy is keyed by workspace hash so one
+    # project's hook never runs for another. Inside a container the repo
+    # copy is used instead: the container is already the untrusted domain,
+    # and a container-local absolute path must never be written into the
+    # shared .git/config.
     get_command = ["git", "-C", str(project_root), "config", "core.hooksPath"]
-    set_command = get_command + [".agent/githooks"]
+    if _running_in_container():
+        desired = ".agent/githooks"
+    else:
+        workspace_hash = hashlib.md5(
+            (str(project_root) + "\n").encode()
+        ).hexdigest()
+        private_hook = (
+            _launcher_cache_dir()
+            / "githooks"
+            / workspace_hash[:8]
+            / "commit-msg"
+        )
+        if not _hook_change_approved(hook, private_hook.parent, debug):
+            return
+        try:
+            _ensure_private_dir(private_hook.parent)
+            _atomic_write_text(
+                private_hook,
+                hook.read_text(encoding="utf-8", errors="replace"),
+            )
+            private_hook.chmod(0o755)
+        except OSError as exc:
+            if debug:
+                print(
+                    f"Note: cannot install the commit-msg gate copy: {exc}",
+                    file=sys.stderr,
+                )
+            return
+        _record_approved_hook(private_hook.parent, hook)
+        desired = str(private_hook)
+    set_command = get_command + [desired]
     try:
         _trace_command(get_command, debug)
         current = subprocess.run(get_command, capture_output=True, text=True)
         if current.returncode == 0:
             existing = (current.stdout or "").strip()
-            if existing != LEGACY_HOOKS_PATH:
-                if debug and existing != ".agent/githooks":
+            if existing == desired:
+                return
+            if existing not in (LEGACY_HOOKS_PATH, ".agent/githooks"):
+                if debug:
                     print(
                         f"Note: core.hooksPath is already {existing!r}; "
                         "leaving it untouched.",
                         file=sys.stderr,
                     )
                 return
-            # Known-legacy value: fall through to the rewrite below so a
-            # pre-relocation configuration keeps a working gate; every
-            # other pre-set value took the early return above.
+            # Known-legacy values (.githooks from before the relocation,
+            # .agent/githooks from the previous launcher version) fall
+            # through to the rewrite below so existing installs keep a
+            # working gate; every other pre-set value took the early
+            # return above.
         elif current.returncode != 1:
-            # Only "not set" (exit 1), and the exact legacy value handled
+            # Only "not set" (exit 1), and the exact legacy values handled
             # above, may trigger a write; any other status is a git error
             # (e.g. a broken repository) and must not be written to blind.
             if debug:
@@ -974,7 +1288,7 @@ def _ensure_commit_msg_gate(project_root: Path, debug: bool) -> None:
         return
     print(
         "Note: commit-msg gate activated (git config core.hooksPath "
-        ".agent/githooks).",
+        f"{desired}).",
         file=sys.stderr,
     )
 
@@ -1058,7 +1372,7 @@ def _container_passwd_home(cache_tag: str, debug: bool) -> Optional[str]:
             )
         return None
     try:
-        cache_path.parent.mkdir(parents=True, exist_ok=True)
+        _ensure_private_dir(cache_path.parent)
         cache_path.write_text(f"{cache_tag} {home}\n", encoding="utf-8")
     except OSError:
         pass
@@ -1610,6 +1924,71 @@ def build_image(
             pass
 
 
+def _sanitized_env_file(
+    env_file: Path, workspace_hash: str, debug: bool
+) -> Optional[Path]:
+    """Return a copy of a repo .env limited to allowlisted keys.
+
+    .agent/ is installed into consumer projects, so its .env is checkout
+    content and untrusted like the rest of the repository: passing it
+    wholesale to --env-file would let a hostile checkout set LD_PRELOAD,
+    PYTHONPATH, BASH_ENV, proxy variables, or shell startup hooks and
+    execute code or redirect traffic inside the container. The copy keeps
+    only provider credentials, LLM endpoints (neutralized later in
+    run_container), and AIDER_/LITELLM_ settings; every other assignment
+    is dropped. The copy lives in the launcher-private cache, outside
+    every container-visible mount, keyed by workspace so concurrent
+    launches from different projects never read each other's copy.
+    Returns None when the copy cannot be written; the caller then skips
+    the env file entirely (fail closed).
+    """
+    allowed = set(CREDENTIAL_ENV_VARS) | set(ENDPOINT_ENV_VARS)
+    try:
+        lines = env_file.read_text(
+            encoding="utf-8", errors="replace"
+        ).splitlines()
+    except OSError as exc:
+        if debug:
+            print(f"Note: cannot read {env_file}: {exc}", file=sys.stderr)
+        return None
+    kept: list[str] = []
+    dropped: list[str] = []
+    for raw in lines:
+        stripped = raw.strip()
+        if not stripped or stripped.startswith("#"):
+            kept.append(raw)
+            continue
+        entry = stripped
+        if entry.startswith("export "):
+            entry = entry[len("export "):].lstrip()
+        key = entry.split("=", 1)[0].strip()
+        if key in allowed or key.startswith(ENV_FILE_ALLOWED_PREFIXES):
+            kept.append(entry)
+        else:
+            dropped.append(key)
+    target = (
+        _launcher_cache_dir() / "env" / workspace_hash[:8] / env_file.name
+    )
+    try:
+        _ensure_private_dir(target.parent)
+        _atomic_write_text(target, "\n".join(kept) + "\n")
+    except OSError as exc:
+        if debug:
+            print(
+                f"Note: cannot write the sanitized env file: {exc}",
+                file=sys.stderr,
+            )
+        return None
+    if dropped:
+        print(
+            "Note: dropped non-allowlisted key(s) from the .env file "
+            "mounted into the container: "
+            f"{', '.join(sorted(set(dropped)))}",
+            file=sys.stderr,
+        )
+    return target
+
+
 def _repo_env_keys(env_file: Path) -> set[str]:
     """Return the variable names set by a repo .env file (names only).
 
@@ -1639,15 +2018,15 @@ def _sanitize_docker_config(host_docker_dir: Path, debug: bool) -> Optional[Path
     image) fails with "executable file not found in $PATH". Helper entries
     ending in .exe are therefore dropped from a copy written to the
     launcher-private cache, and that copy is mounted at /home/.docker
-    instead of the host directory. Inline "auths" credentials are kept, and
-    the copy contains only config.json (other host-side files are not
-    carried over).
+    instead of the host directory. Inline "auths" credentials are dropped
+    unless AIDER_FORWARD_REGISTRY_AUTH=1 opts in, and the copy contains
+    only config.json (other host-side files are not carried over).
 
     Returns the host directory unchanged when config.json is absent or
-    references no .exe helper. Returns None when the config cannot be
-    read, parsed, or copied: the caller then skips the mount entirely
-    (fail closed — anonymous public pulls still work) rather than mount a
-    config of unknown usability.
+    nothing needs stripping. Returns None when the config cannot be read,
+    parsed, or copied: the caller then skips the mount entirely (fail
+    closed, anonymous public pulls still work) rather than mount a config
+    of unknown usability.
     """
     config_path = host_docker_dir / "config.json"
     try:
@@ -1690,14 +2069,23 @@ def _sanitize_docker_config(host_docker_dir: Path, debug: bool) -> Optional[Path
             doc["credHelpers"] = filtered
         else:
             del doc["credHelpers"]
-    if not dropped:
+    # Inline registry credentials are bearer tokens: anything that can read
+    # the mounted config can push to every registry the user can. They are
+    # dropped unless the host explicitly opts in, so a prompt-injected
+    # session cannot exfiltrate them. Private pulls then need the opt-in
+    # (AIDER_FORWARD_REGISTRY_AUTH=1) or a credential helper.
+    auths_dropped = False
+    if doc.get("auths") and os.environ.get("AIDER_FORWARD_REGISTRY_AUTH") != "1":
+        del doc["auths"]
+        auths_dropped = True
+    if not dropped and not auths_dropped:
         return host_docker_dir
 
     try:
         cache_dir = _launcher_cache_dir()
-        cache_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+        _ensure_private_dir(cache_dir)
         sanitized_dir = cache_dir / "docker-config"
-        sanitized_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+        _ensure_private_dir(sanitized_dir)
         payload = json.dumps(doc, indent=2) + "\n"
         target = sanitized_dir / "config.json"
         existing = (
@@ -1712,12 +2100,21 @@ def _sanitize_docker_config(host_docker_dir: Path, debug: bool) -> Optional[Path
             file=sys.stderr,
         )
         return None
-    print(
-        "Note: dropped Windows-only credential helper(s) "
-        f"{', '.join(sorted(set(dropped)))} from the Docker config mounted "
-        "into the container; they cannot run there.",
-        file=sys.stderr,
-    )
+    if dropped:
+        print(
+            "Note: dropped Windows-only credential helper(s) "
+            f"{', '.join(sorted(set(dropped)))} from the Docker config "
+            "mounted into the container; they cannot run there.",
+            file=sys.stderr,
+        )
+    if auths_dropped:
+        print(
+            "Note: dropped inline registry credentials from the Docker "
+            "config mounted into the container; set "
+            "AIDER_FORWARD_REGISTRY_AUTH=1 to forward them for private "
+            "image pulls.",
+            file=sys.stderr,
+        )
     if debug:
         print(f"Sanitized Docker config: {sanitized_dir}", file=sys.stderr)
     return sanitized_dir
@@ -1742,8 +2139,8 @@ def run_container(
         docker_gid: Host Docker group GID to add to the container, or None.
         agent_dir: Directory containing the AI assistant helper files.
         container_home: Passwd home of the container user, or None when
-            unknown; the host ~/.ssh directory is additionally mounted
-            under it so ssh finds the forwarded keys by default.
+            unknown; the sanitized SSH directory is additionally mounted
+            under it so ssh finds known_hosts and config by default.
         debug: Whether to print the underlying Docker command to stderr.
         assistant_args: Additional arguments passed to the AI assistant.
 
@@ -1824,14 +2221,43 @@ def run_container(
     bashrc = Path(home) / ".bashrc"
     gitconfig = Path(home) / ".gitconfig"
     docker_config = Path(home) / ".docker"
-    cache_dir = Path(home) / ".cache" / "aider"
-    cache_dir.mkdir(parents=True, exist_ok=True)
+    # Per-workspace cache: the shared ~/.cache/aider is writable by every
+    # container and read by later host-side aider runs, so one workspace
+    # could plant files another reads. Each workspace gets its own
+    # subdirectory under the launcher cache instead; the container sees
+    # only that subdirectory, never its siblings (command log, approved
+    # hash, SSH copy).
+    # When the launcher cache is unusable (a file where the directory
+    # belongs, a read-only home), the mount is skipped and the launch
+    # continues: the container then uses its own /home/.cache. Aborting
+    # here would turn a degraded cache into a failed launch.
+    cache_dir: Optional[Path] = (
+        _launcher_cache_dir() / "workspaces" / workspace_hash[:8] / "cache"
+    )
+    try:
+        _ensure_private_dir(cache_dir)
+    except OSError as exc:
+        print(
+            f"Warning: cannot create the per-workspace cache ({exc}); "
+            "the container will use its own /home/.cache.",
+            file=sys.stderr,
+        )
+        cache_dir = None
 
+    # Both files are mounted from sanitized copies, never the host files:
+    # each routinely carries credentials (see _sanitized_home_file), and a
+    # prompt-injected session can read anything mounted read-only.
     if bashrc.exists():
-        command.extend(["-v", f"{bashrc}:/home/.bashrc:ro"])
+        sanitized_bashrc = _sanitized_home_file(bashrc, debug)
+        if sanitized_bashrc is not None:
+            command.extend(["-v", f"{sanitized_bashrc}:/home/.bashrc:ro"])
 
     if gitconfig.exists():
-        command.extend(["-v", f"{gitconfig}:/home/.gitconfig:ro"])
+        sanitized_gitconfig = _sanitized_home_file(gitconfig, debug)
+        if sanitized_gitconfig is not None:
+            command.extend(
+                ["-v", f"{sanitized_gitconfig}:/home/.gitconfig:ro"]
+            )
 
     # Mounted read-only so `docker compose` inside the container can use the
     # host's registry credentials when pulling or building images. The
@@ -1847,16 +2273,18 @@ def run_container(
                 ["-v", f"{effective_docker_config}:/home/.docker:ro"]
             )
 
-    # Mounted read-only so git push/pull over SSH remotes works inside the
-    # container: keys, config, and known_hosts travel together, and the
-    # container can never modify the host's SSH state. OpenSSH resolves
-    # default identity and known_hosts paths from the passwd home
-    # (pw_dir), not from $HOME, so when the image user's home differs
-    # from /home the same directory is mounted there as well; otherwise
-    # ssh never sees the keys (observed as "Permission denied
-    # (publickey)" despite HOME=/home).
-    ssh_dir = Path(home) / ".ssh"
-    if ssh_dir.is_dir():
+    # Mount a sanitized SSH directory, never the host ~/.ssh itself: the
+    # container authenticates through the forwarded agent (SSH_AUTH_SOCK
+    # below), so it needs known_hosts and non-key config only. Private
+    # keys stay on the host, so a prompt injection cannot read them off
+    # disk. IdentityFile, IdentitiesOnly, IdentityAgent, and Include
+    # directives are dropped from the config copy because the referenced
+    # files and sockets are not mounted; the agent supplies the identities
+    # instead. OpenSSH resolves default identity and known_hosts paths from
+    # the passwd home (pw_dir), not from $HOME, so when the image user's
+    # home differs from /home the same directory is mounted there as well.
+    ssh_dir = _sanitized_ssh_dir(debug)
+    if ssh_dir is not None:
         command.extend(["-v", f"{ssh_dir}:/home/.ssh:ro"])
         if container_home and container_home != "/home":
             command.extend(["-v", f"{ssh_dir}:{container_home}/.ssh:ro"])
@@ -1865,14 +2293,26 @@ def run_container(
     # path so passphrase-protected keys work without copying them (same
     # pattern as the pulse socket mount). The variable is forwarded after
     # --env-file below so a project .env cannot disarm the forwarding.
+    # The agent is a trust boundary: it can sign with any loaded key, so
+    # harden it on the host (ssh-add -c, or a dedicated agent holding only
+    # the key this project needs) when the repository is untrusted.
     ssh_auth_sock = os.environ.get("SSH_AUTH_SOCK")
     if ssh_auth_sock and Path(ssh_auth_sock).exists():
         command.extend([
             "-v",
             f"{ssh_auth_sock}:{ssh_auth_sock}",
         ])
+    elif ssh_dir is not None:
+        print(
+            "Warning: no SSH agent is available; git over SSH will fail "
+            "because private keys are no longer mounted into the container. "
+            "Start an agent (ssh-agent) and add your key (ssh-add) before "
+            "launching.",
+            file=sys.stderr,
+        )
 
-    command.extend(["-v", f"{cache_dir}:/home/.cache"])
+    if cache_dir is not None:
+        command.extend(["-v", f"{cache_dir}:/home/.cache"])
 
     if Path(pulse_user_dir).exists():
         command.extend([
@@ -1882,7 +2322,11 @@ def run_container(
             f"PULSE_SERVER=unix:{pulse_user_dir}",
         ])
 
-    command.extend(["-v", "/dev/shm:/dev/shm"])
+    # A private tmpfs instead of the host /dev/shm: mounting the host's
+    # shared memory would expose other host processes' shm segments to the
+    # container (and let the container write into them). --shm-size gives
+    # the container its own, sized for browser tooling.
+    command.extend(["--shm-size", "512m"])
 
     tags_cache_dir = agent_dir / ".aider.tags.cache.v4"
     tags_cache_dir.mkdir(parents=True, exist_ok=True)
@@ -1891,17 +2335,22 @@ def run_container(
         f"{tags_cache_dir}:{cwd}/.aider.tags.cache.v4",
     ])
 
-    # Only the assistant's own .env is loaded. A project-root .env belongs
-    # to the checkout and is untrusted: passing it wholesale to
-    # --env-file would let a hostile repository set PYTHONPATH,
-    # LD_PRELOAD, proxy variables, or provider endpoints and execute code
-    # or steal forwarded credentials inside the container.
+    # Only the assistant's own .env is loaded, and only through a
+    # sanitized copy: .agent/ is installed into consumer projects, so its
+    # .env is checkout content too. Passing it wholesale to --env-file
+    # would let a hostile repository set PYTHONPATH, LD_PRELOAD, BASH_ENV,
+    # proxy variables, or provider endpoints and execute code or steal
+    # forwarded credentials inside the container (see _sanitized_env_file).
     agent_env_file = agent_dir / ".env"
 
     effective_env_file: Optional[Path] = None
     if agent_env_file.exists():
-        command.extend(["--env-file", str(agent_env_file)])
-        effective_env_file = agent_env_file
+        sanitized_env = _sanitized_env_file(
+            agent_env_file, workspace_hash, debug
+        )
+        if sanitized_env is not None:
+            command.extend(["--env-file", str(sanitized_env)])
+            effective_env_file = sanitized_env
 
     # Environment forwards placed after --env-file so a project .env file
     # cannot override them (e.g. redirecting HOME or disarming SSH agent
@@ -1919,6 +2368,20 @@ def run_container(
     ])
     if ssh_auth_sock and Path(ssh_auth_sock).exists():
         command.extend(["-e", "SSH_AUTH_SOCK"])
+
+    # Host-key checking stays on by default: accept-new trusts a host on
+    # first contact and still rejects a changed key, so git works for
+    # non-GitHub remotes without a prompt while a later key swap is
+    # caught. A host-exported GIT_SSH_COMMAND wins; the value is placed
+    # after --env-file so a repo .env cannot set it. This is a default,
+    # not a control: a session can still override it per command.
+    if "GIT_SSH_COMMAND" in os.environ:
+        command.extend(["-e", "GIT_SSH_COMMAND"])
+    else:
+        command.extend([
+            "-e",
+            "GIT_SSH_COMMAND=ssh -o StrictHostKeyChecking=accept-new",
+        ])
 
     # Forward host-exported credentials by name only: Docker fills the value
     # from this process's environment, so secrets never appear in the command
@@ -2177,9 +2640,6 @@ def main() -> int:
         _check_gitdb_reads(
             project_root, workspace_hash, AIDER_IMAGE, debug=debug
         )
-
-    aider_cache_dir = Path.home() / ".cache" / "aider"
-    aider_cache_dir.mkdir(parents=True, exist_ok=True)
 
     # Discover the container user's passwd home (cached per image tag) so
     # the SSH keys are also mounted where ssh actually looks for them.

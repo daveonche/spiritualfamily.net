@@ -262,6 +262,13 @@ Triggered by `$<category>-<promptname>`. If the target `SKILL.md` is in context,
 **Mandatory git form (hard rule):** Every suggested git command must begin with
 `git --no-pager` (e.g., `git --no-pager grep -n "pattern" -- tests/`).
 
+**SSH authentication (hard rule):** The Orcha container is configured for git
+over SSH. Every git operation that requires authentication (`push`, `fetch`,
+`pull`, `clone`, `ls-remote`) must use an SSH remote, never HTTPS credentials.
+Check the remote with `git --no-pager remote -v` before the first authenticated
+operation in a session; if it shows an `https://` URL, switch it with
+`git --no-pager remote set-url origin <ssh-url>` before proceeding.
+
 **Log redirect & trigger check (hard rule):** Match the command's first token
 mechanically (never guess that output is short). Never run bare commands in
 these always-redirect classes:

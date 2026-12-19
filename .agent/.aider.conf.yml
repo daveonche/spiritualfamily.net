@@ -29,13 +29,9 @@ model-settings-file: .agent/.aider.model.settings.yml
 
 ## Specify multiple values like this:
 alias:
- # most demanding technical work
- - "Genius:openrouter/anthropic/claude-fable-5.2"
- # Coding and agentic work
- - "Specialist:openrouter/google/gemini-4-neon"
- # Coding, terminal, and computer-use agents
+ - "Genius:openrouter/google/gemini-4-neon"
+ - "Specialist:openrouter/google/gemini-helium"
  - "Architect:openrouter/deepseek/deepseek-v4.1-flash-1017"
- # Coding and long-horizon agent
  - "Editor:openrouter/z-ai/glm-5.3-flash"
 
 ## Set the reasoning_effort API parameter (default: not set)
@@ -88,7 +84,7 @@ max-chat-history-tokens: 8000
 ## hide reasoning text cannot be counted; cap those with
 ## reasoning-effort or thinking-tokens above.
 set-env:
-  - AIDER_REASONING_BUDGET_CHARS=60000
+  - AIDER_REASONING_BUDGET_CHARS=90000
   - AIDER_REPLY_BUDGET_CHARS=120000
 #  - AIDER_REPETITION_GUARD=0
 
@@ -215,14 +211,16 @@ file: docs/workflow_state.md
 #  - zzz
 
 ## specify a read-only file (can be used multiple times)
+# read: xxx
+
+## Specify multiple values like this:
 read:
   - .agent/AGENTS.md
   - AGENTS.md
-## Specify multiple values like this:
-#read:
-#  - xxx
-#  - yyy
 #  - zzz
+
+## Specify the .env file to load (default: .env in git root)
+env-file: .agent/.env
 
 ## Enable/disable terminal bell notifications when LLM responses are ready (default: False)
 notifications: true

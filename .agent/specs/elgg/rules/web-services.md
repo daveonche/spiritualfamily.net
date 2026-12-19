@@ -1,8 +1,8 @@
 # Elgg Developer Guide: Web Services
 
 Delta distillation of <https://learn.elgg.org/en/stable/guides/web-services.html>,
-distilled from the stable manual on 2026-10-27 (source:
-`docs/guides/web-services.rst`, Elgg ref `7.1.2`). Records only what counters
+distilled from the stable manual on 2026-12-17 (source:
+`docs/guides/web-services.rst`, Elgg ref `7.2.0`). Records only what counters
 stale training-data memory: current API names, signatures, defaults,
 deprecations, gotchas. Update in place when the stable manual changes.
 
@@ -195,6 +195,9 @@ authentication failure.
   kind of API authentication.
 - Test with a GET request passing the key as the `api_key` parameter, e.g.
   `http://yoursite.com/services/api/rest/xml/?method=users.active&api_key=1140321cb56c71710c38feefdf72bc462938f59f`.
+- As of Elgg 7.2, the public key can also be sent in the `X-Elgg-apikey`
+  header. Prefer the header: a key passed as a GET parameter shows up in
+  the webserver access logs, while a header usually does not.
 - Gotcha: the manual's test URL uses `method=users.active` while the
   registered method is `users.new` — cross-check the method name when
   adapting.
@@ -213,8 +216,10 @@ For pushing data into Elgg as a user (e.g. a desktop app posting to the
 wire), Elgg provides token-based authentication: the user submits username
 and password to the `auth.gettoken` method in exchange for a token, then
 passes that token as the `auth_token` parameter on subsequent calls until
-it expires. To avoid users trusting their passwords to 3rd-party
-applications, extend the capability with an approach like OAuth.
+it expires. As of Elgg 7.2 the token can instead be sent in an
+`Authorization` header with the value `Bearer <token>`. To avoid users
+trusting their passwords to 3rd-party applications, extend the capability
+with an approach like OAuth.
 
 Example — post to the wire:
 

@@ -2,8 +2,8 @@
 
 Category table for the events-list distillation: marker legend and the
 behavioral traps live in `../events-list.md`. Distilled from the stable
-manual on 2026-09-30 (source: `docs/guides/events-list.rst`, Elgg ref
-`7.1`); update in place when the stable manual changes.
+manual on 2026-12-17 (source: `docs/guides/events-list.rst`, Elgg ref
+`7.2.0`); update in place when the stable manual changes.
 
 ## System events
 
@@ -39,8 +39,7 @@ manual on 2026-09-30 (source: `docs/guides/events-list.rst`, Elgg ref
 | `prepare, menu:<menu_name>` | results | filters menu sections before display; sort/add/remove items; triggered by `elgg_view_menu()` and `elgg()->menus->prepareMenu()`; params: `selected_item`; returns `\Elgg\Menu\PreparedMenu` (collection of `\Elgg\Menu\MenuSection` of `\ElggMenuItem`) |
 | `prepare, menu:<menu_name>:<type>:<subtype>` | results | granular variant fired before the general prepare event; only when params contain `entity` (`\ElggEntity`), `annotation` (`\ElggAnnotation`), or `relationship` (`\ElggRelationship`) — `<type>`/`<subtype>` derive from the object's type/subtype |
 | `ready, system` | seq | after `init, system`; all plugins loaded, engine ready to serve pages |
-| `regenerate_site_secret:before, system` | | `false` cancels regeneration; also message the user |
-| `regenerate_site_secret:after, system` | | after the site secret is regenerated |
+| `regenerate_site_secret, system` | seq | `false` cancels regeneration; also message the user |
 | `register, menu:<menu_name>` | results | filters the initial menu items from config before sectioning; triggered by `elgg_view_menu()` and `elgg()->menus->getMenu()`; params as returned by `parameters, menu:<menu_name>`; returns `\Elgg\Menu\MenuItems` (collection API and array access) |
 | `register, menu:<menu_name>:<type>:<subtype>` | results | granular variant fired before the general register event; same conditions as the granular prepare event |
 | `register, menu:filter:<filter_id>` | results | layout filter tabs for layouts passing `<filter_id>`; params/return as `register, menu:<menu_name>`; for the default `filter` id, `all`/`mine`/`friends` tabs derive from routes (`collection:<type>:<subtype>:all`/`:owner`/`:friends`) based on `entity_type`/`entity_subtype` (route-detected when absent); `all_link`/`mine_link`/`friend_link` params are deprecated; unregistered routes mean the tabs do not appear |
