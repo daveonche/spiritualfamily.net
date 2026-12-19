@@ -9,9 +9,9 @@ Manual (non-Packagist) plugins provisioned for Elgg 7.1.4. Versions are recorded
 | sbw_campaigns | https://github.com/daveonche/sbw_campaigns | commit `834ed26598e1daed37f03f66fc51054069f9fae9` | none declared; verified on Elgg 7.1.4 | `src/mod/sbw_campaigns` | Provisioned; functional port pending (payments, countries, payments_paypal_api approved; provisioning pending) |
 | videos | https://github.com/daveonche/videos | commit `0dde1d3e050a33b2631906b78a5f611125cbfa85` | none declared; verified on Elgg 7.1.4 | `src/mod/videos` | Provisioned; Elgg 7 port complete (all legacy functionality carried over) |
 | tidypics | https://github.com/daveonche/tidypics (fork of https://github.com/iionly/tidypics) | `5.0.2` (commit `2cd2b1dd1fe5867bf10bac92ff98d1316fa98f2e`) | conflicts with `elgg/elgg <5.0`; compatible with Elgg 7.1.4 | `src/mod/tidypics` | Provisioned; functional port pending (gallery page fatal: removed `elgg_require_js()`; watermark path calls removed `elgg_trigger_plugin_hook`) |
-| payments | https://github.com/daveonche/Elgg3-hypePayments | commit `07456c195080dc3d585952fa98f16085f3de9ec2` | declares `elgg/elgg ~7.0.0` (advisory; manual install) | `src/mod/payments` | Approved; provisioning pending |
-| countries | https://github.com/daveonche/Elgg3-hypeCountries | commit `ffee06d9413711f2749f1d8f3c587b89470bc192` | declares Elgg 3.0 (advisory; manual install) | `src/mod/countries` | Approved; provisioning pending |
-| payments_paypal_api | https://github.com/daveonche/Elgg3-hypePaypalPayments | commit `676b9e185580835246404bca7126b1b168b3fe16` | none declared; verified on Elgg 7.1.4 | `src/mod/payments_paypal_api` | Approved; provisioning pending (port `elgg_trigger_plugin_hook` at `classes/hypeJunction/Paypal/DigestWebhook.php:84`) |
+| hypepayments | https://github.com/daveonche/Elgg3-hypePayments | commit `07456c195080dc3d585952fa98f16085f3de9ec2` | declares `elgg/elgg ~7.0.0` (advisory; manual install) | `src/mod/hypepayments` | Provisioned; Active |
+| hypecountries | https://github.com/daveonche/Elgg3-hypeCountries | commit `ad19aa2929b1be161c60db5e1c77e71b1a0acc11` | declares Elgg 3.0 (advisory; manual install) | `src/mod/hypecountries` | Provisioned; Active; country flag SVGs missing (tracked, see porting notes) |
+| hypepaypalpayments | https://github.com/daveonche/Elgg3-hypePaypalPayments | commit `318881abfc34f69b56529f571ea9c15cb3ef88d7` | none declared; verified on Elgg 7.1.4 | `src/mod/hypepaypalpayments` | Provisioned; Active |
 
 ## Deferred
 
@@ -34,13 +34,18 @@ Manual (non-Packagist) plugins provisioned for Elgg 7.1.4. Versions are recorded
 - `tidypics` `classes/TidypicsWatermark.php` calls the removed `elgg_trigger_plugin_hook` at 3 callsites; the watermark path is non-functional until ported.
 - None of the three provisioned plugins appears on the permanently dropped list in `docs/tech_stack.md`.
 - `payments_wire` is excluded from provisioning per user decision (no longer needed). `sbw_campaigns` still declares it in `manifest.xml`, but Elgg 7 discovers plugins only via `elgg-plugin.php` and does not enforce legacy manifest requirements, so the exclusion does not block activation; it only removes wire-transfer payment processing.
+- `hypecountries` and `hypepaypalpayments` shipped `start.php` bootstraps, which Elgg 7 rejects at activation (`ElggPlugin:StartFound`). Both were quarantined as `start.php.legacy` and their registrations ported into `elgg-plugin.php` in fork commits `7d860fe` and `318881a`: the countries theme-sandbox view extension; the paypal gateway registration and `elgg_define_js` replacement (now `elgg_register_external_file` in a `Bootstrap` class), `elgg.data`/`page` and `register`/`menu:page` events, CSS view extension, `PageMenu`/`SetJsData` ported from removed `Elgg\Hook` to `Elgg\Event`, and `DI\object` replaced with `DI\create`. The countries `elgg-services.php` `DI\object` call was fixed separately in fork commit `ad19aa2` after activation aborted with `Call to undefined function DI\object()`.
+- `hypecountries` declares `npm-asset/svg-country-flags: ^1.2` and maps the `countries/` views to `vendor/npm-asset/svg-country-flags/svg/`. A manual install does not provide that Composer asset, so view registration logs `RecursiveDirectoryIterator::__construct(...): Failed to open directory` and country flag icons are missing. Tracked until the SVGs are vendored into the fork and the view path points at a plugin-local directory.
 
 ## Discovery verification
 
-`elgg-cli plugins:list --refresh` lists all three provisioned plugins:
+`elgg-cli plugins:list --refresh` lists all six provisioned plugins:
 
 | ID | Plugin | Version | Status |
 | :--- | :--- | :--- | :--- |
 | 1089 | sbw_campaigns | 0.0.0 | Active |
 | 90 | tidypics | 5.0.2 | Active |
 | 163 | videos | 2.3 | Active |
+| 97373 | hypepayments | 6.0.0 | Active |
+| 97372 | hypecountries | 0.1 | Active |
+| 97374 | hypepaypalpayments | 0.1 | Active |

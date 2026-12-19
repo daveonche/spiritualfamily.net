@@ -122,6 +122,10 @@ To temporarily check out an older core pin (`src/composer.json`, `src/composer.l
 
 Before patching, overriding, or forking a third-party plugin, check for a newer upstream release compatible with the current Elgg version. For Composer-installed plugins, check Packagist and read the `elgg/elgg` require/conflict constraints. For manually installed plugins, check the upstream repository or release page and record the exact version. Prefer a compatible upstream release over a local fix. Record the checked version and constraint in the step's commit body. If no compatible release exists, fork the upstream repository, commit the compatibility changes to the fork, and pull the plugin from the fork; record the fork URL and pinned commit in `docs/manual_plugins.md`. Never edit the vendored plugin in place and do not use patch series.
 
+Copy a forked plugin into `src/mod/<plugin>` with `git -C <clone> archive HEAD | tar -x -C src/mod/<plugin>`. Never `git clone` or `cp -a` a repository into `src/mod`: the nested `.git` makes git record an embedded repository (gitlink) instead of the plugin files, so the files never enter the commit.
+
+Clone and push forked plugins over SSH (`git@github.com:<owner>/<repo>.git`), never HTTPS: HTTPS pushes require interactive credentials and fail with `Password authentication is not supported`. If a clone was made from an HTTPS URL, run `git remote set-url origin git@github.com:<owner>/<repo>.git` before pushing.
+
 ## Legacy Plugin Ports
 
 When porting a legacy plugin to a newer Elgg major version, carry every functionality registered by the legacy bootstrap (`start.php`, `manifest.xml`) into the new manifest or an equivalent registration. Never rename, drop, or abandon legacy functionality instead of upgrading it. If an item cannot be ported yet, record it in `docs/manual_plugins.md` with the reason and keep it tracked until ported.

@@ -28,6 +28,9 @@ messageboard
 pages
 profile
 system_log
+hypepayments
+hypecountries
+hypepaypalpayments
 sbw_campaigns
 tidypics
 videos

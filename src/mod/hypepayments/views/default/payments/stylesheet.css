@@ -1,0 +1,84 @@
+:root {
+	--payments-bg-muted: #f1f1f1;
+	--payments-font-size-small: 90%;
+	--payments-font-size-large: 110%;
+	--payments-amount-padding-start: 100px;
+	--payments-currency-max-width: 100px;
+	--payments-currency-line-height: 40px;
+	--payments-currency-width: 90px;
+}
+
+.elgg-table .payments-transaction td img,
+.payments-table td img {
+	width: auto;
+	height: 1em;
+}
+
+.payments-order-table .payments-order-item-price {
+	text-align: center;
+}
+
+.payments-order-table td, .payments-order-table th {
+	text-align: center;
+}
+
+.payments-order-table .payments-order-item-description {
+	text-align: left;
+}
+
+.payments-order-table .payments-order-subtotal td:first-child,
+.payments-transaction-payments-balance td:first-child {
+	text-align: right;
+}
+
+.payments-order-table .payments-order-subtotal {
+	font-size: var(--payments-font-size-small);
+	background: var(--payments-bg-muted);
+}
+
+.payments-order-table .payments-order-total td,
+.payments-transaction-payments-balance td {
+	font-size: var(--payments-font-size-large);
+	font-weight: bold;
+}
+
+.payments-order-table .payments-order-total {
+	background: var(--payments-bg-muted);
+}
+
+.payments-order-table .payments-order-total td:first-child {
+	text-align: right;
+}
+
+.payments-order-charges-included {
+	font-size: var(--payments-font-size-small);
+	font-style: italic;
+}
+
+.elgg-input-payments-amount {
+	position: relative;
+}
+
+.elgg-input-payments-amount [data-part="amount"] {
+	padding-left: var(--payments-amount-padding-start);
+}
+
+.elgg-input-payments-amount [data-part="currency"],
+.currency-input-placeholder {
+	position: absolute;
+	left: 0;
+	top: 0;
+	border: none;
+	background: none;
+	border-right: 1px solid var(--elgg-border-color-soft);
+	border-radius: 0;
+	padding: 0 1rem;
+	max-width: var(--payments-currency-max-width);
+}
+
+.currency-input-placeholder {
+	height: 100%;
+	line-height: var(--payments-currency-line-height);
+	width: var(--payments-currency-width);
+	text-align: center;
+}
