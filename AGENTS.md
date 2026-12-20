@@ -21,12 +21,13 @@ Operational conventions for Orcha (Orchestration Agent) working in this reposito
 │   ├── sprints/         Sprint story files (sprint_<n>_stories.md)
 │   ├── verification/    Verification records (e.g., S1.7 cron cleanup run)
 │   └── vision/          Project vision
-└── src/
-    ├── bin/             Operational shell scripts (e.g., install_preflight.sh)
-    ├── elgg-config/     Elgg configuration (settings.php)
-    ├── mod/             Elgg plugin directory
-    ├── tests/           Guard test suite (PHPUnit)
-    └── vendor/          Composer dependencies, including vendored Elgg core
+├── src/
+│   ├── bin/             Operational shell scripts (e.g., install_preflight.sh)
+│   ├── elgg-config/     Elgg configuration (settings.php)
+│   ├── mod/             Elgg plugin directory
+│   ├── tests/           Guard test suite (PHPUnit)
+│   └── vendor/          Composer dependencies, including vendored Elgg core
+└── tmp/                 Gitignored scratch space (fork clones, upstream source)
 ```
 
 ## Development Stack & Test Suite
@@ -122,7 +123,7 @@ To temporarily check out an older core pin (`src/composer.json`, `src/composer.l
 
 Before patching, overriding, or forking a third-party plugin, check for a newer upstream release compatible with the current Elgg version. For Composer-installed plugins, check Packagist and read the `elgg/elgg` require/conflict constraints. For manually installed plugins, check the upstream repository or release page and record the exact version. Prefer a compatible upstream release over a local fix. Record the checked version and constraint in the step's commit body. If no compatible release exists, fork the upstream repository, commit the compatibility changes to the fork, and pull the plugin from the fork; record the fork URL and pinned commit in `docs/manual_plugins.md`. Never edit the vendored plugin in place and do not use patch series.
 
-Copy a forked plugin into `src/mod/<plugin>` with `git -C <clone> archive HEAD | tar -x -C src/mod/<plugin>`. Never `git clone` or `cp -a` a repository into `src/mod`: the nested `.git` makes git record an embedded repository (gitlink) instead of the plugin files, so the files never enter the commit.
+Clone the fork into `tmp/<plugin>-fork`, never into `src/mod` or any tracked directory. `tmp/` is gitignored, so aider cannot `/add` files there: make fork edits with shell commands (for example `sed -i`), commit and push them from the fork, then copy the pushed commit into `src/mod/<plugin>` with `git -C tmp/<plugin>-fork archive <commit> | tar -x -C src/mod/<plugin>`. Never `git clone` or `cp -a` a repository into `src/mod`: the nested `.git` makes git record an embedded repository (gitlink) instead of the plugin files, so the files never enter the commit.
 
 Clone and push forked plugins over SSH (`git@github.com:<owner>/<repo>.git`), never HTTPS: HTTPS pushes require interactive credentials and fail with `Password authentication is not supported`. If a clone was made from an HTTPS URL, run `git remote set-url origin git@github.com:<owner>/<repo>.git` before pushing.
 
