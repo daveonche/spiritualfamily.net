@@ -4,8 +4,9 @@
  * Copyright (c) 2010 - 2019 worse is better UG
  * Licensed under the MIT license
  *
+ */
 import $ from 'jquery';
-import win from 'js/tidypics/tidypics_windows';
+import win from './tidypics_windows.mjs';
 
 /*global jQuery, navigator, Image, module, define */
 

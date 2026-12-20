@@ -1,7 +1,7 @@
 import 'jquery';
 import elgg from 'elgg';
 import Ajax from 'elgg/Ajax';
-import Galleria from 'js/tidypics/galleria';
+import Galleria from './galleria.mjs';
 
 	var ajax = new Ajax();
 
