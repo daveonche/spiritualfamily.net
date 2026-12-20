@@ -1,8 +1,9 @@
-define(function(require) {
-	var elgg = require("elgg");
-	var $ = require("jquery");
-	
-	require('tidypics.imgareaselect');
+import $ from 'jquery';
+import '../../jquery.colorbox.js';
+import '../../tidypics/js/jquery-imgareaselect.js';
+
+var active;
+var tag_hover;
 
 	function init() {
 		active = false;
@@ -158,4 +159,3 @@ define(function(require) {
 	}
 
 	init();
-});

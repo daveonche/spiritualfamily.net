@@ -3,7 +3,7 @@
  * Image tag river view
  */
 
-elgg_require_js('tidypics/tidypics');
+elgg_import_esm('js/tidypics/tidypics');
 
 $item = elgg_extract('item', $vars);
 if (!($item instanceof ElggRiverItem)) {

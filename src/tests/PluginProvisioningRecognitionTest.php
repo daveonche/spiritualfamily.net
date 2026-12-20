@@ -16,8 +16,8 @@ class PluginProvisioningRecognitionTest extends \PHPUnit\Framework\TestCase
 	/** Composer packages of type elgg-plugin recorded in the lock file. */
 	const EXPECTED_COMPOSER_PLUGINS = 10;
 
-	/** Manual plugins listed in the Provisioned table of the manifest. */
-	const EXPECTED_MANUAL_PLUGINS = 3;
+	/** Manual plugins listed in the Provisioned table of the manifest (3 from S1.14, 3 added in S1.16 Step 2). */
+	const EXPECTED_MANUAL_PLUGINS = 6;
 
 	private function srcDir()
 	{

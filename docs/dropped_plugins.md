@@ -46,6 +46,16 @@ Removed in Step 4; reinstalled manually per `docs/tech_stack.md` Manual Installs
 | videos | Step 4 | required feature (CF-12) |
 | views_counter | Step 4 | required feature (CF-13) |
 
+### Provisioned in Story S1.16 (3)
+
+Added 2026-12-20. Manual installs provisioned and activated in Story S1.16 Step 2; recorded in `docs/manual_plugins.md`.
+
+| Plugin | Added in | Notes |
+| --- | --- | --- |
+| hypepayments | S1.16 Step 2 | payments framework; fork commit `07456c1` |
+| hypecountries | S1.16 Step 2 | country data; fork commit `ad19aa2` |
+| hypepaypalpayments | S1.16 Step 2 | PayPal gateway; fork commit `318881a` |
+
 ### Manual-upgrade candidates (19)
 
 Removed in Step 4 (elgg_file_viewer with the core drops in Step 3); candidates for manual upgrade in a later sprint.
@@ -133,7 +143,7 @@ blog, bookmarks, ckeditor, dashboard, data_views, developers, discussions, exter
 - Manual Installs (manual-upgrade candidates, 17 recorded): all 17 appear under "Manual-upgrade candidates". elgg_file_viewer and hypeNotifications were added on 2026-09-26 per user decision, extending the recorded list; `docs/tech_stack.md` should be updated to stay in sync.
 - Content migration then drop: amap_coverphoto appears under "Deferred".
 - Bundled Elgg 7.1.0 plugins: the 25 kept plugins match the recorded bundled list; custom_index is excluded (deferred to S1.16 per REQ-FR-TR-1). `data_views` was re-dispositioned from "Composer replacement at Elgg 7" to kept on 2026-10-08: it is Composer-managed (`elgg/data_views 1.0.0`, a dependency of `elgg/elgg` itself), already pinned in `src/composer.json`/`src/composer.lock` and installed at `src/mod/data_views` — removing the directory would be undone by the next `composer install`; Story S1.14 re-pins it at Elgg 7.
-- Count reconciliation: 11 + 6 + 19 + 15 + 8 + 2 + 25 = 86 = plugin directories (85 legacy production plugins + the friend_request DB ghost). Declared disposition scope — the legacy production platform's `src/mod` (86 total): this repo actually held 40 of the listed directories at the start of S1.4 and carries 27 after the Step 2–3 removals; the rest exist only in the legacy production webroot or database.
+- Count reconciliation: 11 + 6 + 19 + 15 + 8 + 2 + 25 + 3 = 89 = plugin directories (85 legacy production plugins + the friend_request DB ghost + the three hype plugins provisioned in S1.16). Declared disposition scope — the legacy production platform's `src/mod` (89 total): this repo actually held 40 of the listed directories at the start of S1.4 and carries 30 after the Step 2–3 removals and the S1.16 provisioning; the rest exist only in the legacy production webroot or database.
 
 ## Open Items Carried Forward
 

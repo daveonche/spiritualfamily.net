@@ -3,7 +3,7 @@
  * Re-create the thumbnails of all images
  */
 
-elgg_require_js('tidypics/resize_thumbnails');
+elgg_import_esm('js/tidypics/resize_thumbnails');
 
 /* @var $count Integer */
 $count = elgg_extract('count', $vars);

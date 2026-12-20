@@ -6,7 +6,7 @@
  * @license http://www.gnu.org/licenses/gpl-2.0.html GNU General Public License v2
  */
 
-elgg_require_js('tidypics/tidypics');
+elgg_import_esm('js/tidypics/tidypics');
 
 elgg_register_title_button('add', 'object', TidypicsAlbum::SUBTYPE);
 

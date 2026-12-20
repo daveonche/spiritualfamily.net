@@ -1,9 +1,8 @@
-define(function(require) {
-	var elgg = require("elgg");
-	var $ = require("jquery");
-	var hooks = require("elgg/hooks");
-	require('jquery.colorbox');
-	require('tidypics-jquery-ui/widgets/sortable');
+import 'jquery';
+import elgg from 'elgg';
+import hooks from 'elgg/hooks';
+import '../../jquery.colorbox.js';
+import 'jquery-ui';
 
 	function boxstyle(identifier) {
 		var opts = {};
@@ -81,4 +80,3 @@ define(function(require) {
 	}
 
 	init();
-});

@@ -3,7 +3,7 @@
  * Test the location of ImageMagick
  */
 
-elgg_require_js('tidypics/imtest');
+elgg_import_esm('js/tidypics/imtest');
 
 /* @var $plugin ElggPlugin */
 $plugin = elgg_extract('entity', $vars);

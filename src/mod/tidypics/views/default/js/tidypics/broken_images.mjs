@@ -1,7 +1,6 @@
-define(function(require) {
-	var $ = require('jquery');
-	var elgg = require('elgg');
-	var Ajax = require('elgg/Ajax');
+import $ from "jquery";
+import elgg from "elgg";
+import Ajax from "elgg/Ajax";
 
 	// manage Spinner manually
 	var ajax = new Ajax(false);
@@ -97,4 +96,3 @@ define(function(require) {
 			});
 		}
 	});
-});

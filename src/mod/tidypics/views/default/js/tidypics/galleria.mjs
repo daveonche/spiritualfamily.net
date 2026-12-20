@@ -4,9 +4,8 @@
  * Copyright (c) 2010 - 2019 worse is better UG
  * Licensed under the MIT license
  *
- */
-
-define(['jquery', 'tidypics/tidypics_windows'], function($, win) {
+import $ from 'jquery';
+import win from 'js/tidypics/tidypics_windows';
 
 /*global jQuery, navigator, Image, module, define */
 
@@ -1151,7 +1150,7 @@ $win.on( 'orientationchange', function() {
 
 */
 
-Galleria = function() {
+var Galleria = function() {
 
     var self = this;
 
@@ -6963,6 +6962,5 @@ $.fn.galleria = function( selector, options ) {
 };
 
 // phew
-return Galleria;
+export default Galleria;
 
-});

@@ -5,7 +5,7 @@
  * iionly@gmx.de
  */
 
-elgg_require_js('tidypics/create_thumbnail');
+elgg_import_esm('js/tidypics/create_thumbnail');
 
 echo elgg_view_field([
 	'#type' => 'number',

@@ -1,7 +1,12 @@
-define(['jquery', 'elgg', 'elgg/Ajax', 'tidypics-jquery-ui/core', 'tidypics-jquery-ui/widget', 'tidypics-jquery-ui/widgets/button', 'tidypics-jquery-ui/widgets/progressbar', 'tidypics-jquery-ui/widgets/sortable', 'jquery.plupload-tp', 'jquery.plupload.ui-tp'], function($, elgg, Ajax) {
-	var messages = require('elgg/system_messages');
-	var security = require('elgg/security');
-	var i18n = require('elgg/i18n');
+import $ from 'jquery';
+import 'jquery-ui';
+import elgg from 'elgg';
+import Ajax from 'elgg/Ajax';
+import messages from 'elgg/system_messages';
+import security from 'elgg/security';
+import i18n from 'elgg/i18n';
+import '../../tidypics/js/plupload/plupload.full.min.js';
+import '../../tidypics/js/plupload/jquery.ui.plupload/jquery.ui.plupload.min.js';
 
 	// manage Spinner manually
 	var ajax = new Ajax(false);
@@ -127,4 +132,3 @@ define(['jquery', 'elgg', 'elgg/Ajax', 'tidypics-jquery-ui/core', 'tidypics-jque
 	}
 
 	init();
-});

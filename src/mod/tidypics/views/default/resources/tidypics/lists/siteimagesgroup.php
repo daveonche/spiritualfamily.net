@@ -5,7 +5,7 @@
  *
  */
 
-elgg_require_js('tidypics/tidypics');
+elgg_import_esm('js/tidypics/tidypics');
 
 $group_guid = (int) elgg_extract('guid', $vars);
 
@@ -51,7 +51,7 @@ if (TidypicsTidypics::tidypics_can_add_new_photos(null, $group)) {
 
 // only show slideshow link if slideshow is enabled in plugin settings and there are images
 if (elgg_get_plugin_setting('slideshow', 'tidypics') && !empty($result)) {
-	elgg_require_js('tidypics/slideshow');
+	elgg_import_esm('js/tidypics/slideshow');
 	elgg_register_menu_item('title', [
 		'name' => 'slideshow',
 		'id' => 'slideshow',

@@ -1,4 +1,7 @@
-define(['jquery', 'elgg', 'elgg/Ajax', 'tidypics/galleria'], function($, elgg, Ajax, Galleria) {
+import 'jquery';
+import elgg from 'elgg';
+import Ajax from 'elgg/Ajax';
+import Galleria from 'js/tidypics/galleria';
 
 	var ajax = new Ajax();
 
@@ -339,4 +342,3 @@ define(['jquery', 'elgg', 'elgg/Ajax', 'tidypics/galleria'], function($, elgg, A
 	}
 
 	init();
-});

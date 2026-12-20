@@ -6,7 +6,7 @@
  *
  */
 
-elgg_require_js('tidypics/tidypics');
+elgg_import_esm('js/tidypics/tidypics');
 
 $widget = elgg_extract('entity', $vars);
 

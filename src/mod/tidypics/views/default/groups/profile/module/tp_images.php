@@ -3,7 +3,7 @@
  * Group images module
  */
 
-elgg_require_js('tidypics/tidypics');
+elgg_import_esm('js/tidypics/tidypics');
 
 $group = elgg_extract('entity', $vars);
 if (!($group instanceof \ElggGroup)) {

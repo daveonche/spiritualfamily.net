@@ -5,7 +5,7 @@
  * iionly@gmx.de
  */
 
-elgg_require_js('tidypics/broken_images');
+elgg_import_esm('js/tidypics/broken_images');
 
 echo elgg_view_field([
 	'#type' => 'submit',
