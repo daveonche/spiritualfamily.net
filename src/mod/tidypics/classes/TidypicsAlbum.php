@@ -63,11 +63,11 @@ class TidypicsAlbum extends ElggObject {
 	 *
 	 * @return bool
 	 */
-	public function delete(bool $recursive = true): bool {
+	public function delete(bool $recursive = true, ?bool $persistent = null): bool {
 		$this->deleteImages();
 		$this->deleteAlbumDir();
 
-		return parent::delete($recursive);
+		return parent::delete($recursive, $persistent);
 	}
 
 	/**

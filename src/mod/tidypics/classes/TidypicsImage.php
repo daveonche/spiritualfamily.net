@@ -56,7 +56,7 @@ class TidypicsImage extends ElggFile {
 	 *
 	 * @return bool
 	 */
-	public function delete(bool $follow_symlinks = true): bool {
+	public function delete(bool $recursive = true, ?bool $persistent = null): bool {
 		// check if batch should be deleted
 		$batch = elgg_get_entities([
 			'relationship' => 'belongs_to_batch',
@@ -88,7 +88,7 @@ class TidypicsImage extends ElggFile {
 		$owner = $this->getOwnerEntity();
 		$owner->image_repo_size = (int)$owner->image_repo_size - $this->getSize();
 
-		return parent::delete($follow_symlinks);
+		return parent::delete($recursive, $persistent);
 	}
 
 	/**
