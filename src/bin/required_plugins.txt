@@ -1,5 +1,5 @@
-# Required bundled and manual Elgg 7.1.4 plugins; order is the
-# activation order.
+# Required bundled, manual, and project Elgg 7.1.4 plugins; order is
+# the activation order.
 blog
 bookmarks
 ckeditor
@@ -34,3 +34,5 @@ hypepaypalpayments
 sbw_campaigns
 tidypics
 videos
+# Project theme (S1.16)
+spiritual_family_theme

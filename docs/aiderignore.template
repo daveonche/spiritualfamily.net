@@ -88,11 +88,18 @@ src/vendor/elgg/elgg/*
 !src/vendor/elgg/elgg/composer.json
 !src/vendor/elgg/elgg/version.php
 
-# Personal plugins: only src/mod/ directories with the "sfn_" prefix are
-# visible to aider; all other (third-party) plugins are excluded from the
-# repo map and edit scope. New sfn_* plugins are picked up automatically.
+# Personal plugins: only src/mod/ directories with the "sfn_" prefix and
+# the project theme are visible to aider; all other (third-party) plugins
+# are excluded from the repo map and edit scope. New sfn_* plugins are
+# picked up automatically.
 src/mod/*
-!src/mod/sfn_*/
+!src/mod/spiritual_family_theme/
+!src/mod/tidypics/
+!src/mod/sbw_campaigns/
+!src/mod/videos/
+!src/mod/hypecountries/
+!src/mod/hypepaypalpayments/
+!src/mod/hypepayments/
 
 # Dependency/asset dirs inside the visible personal plugins
 src/mod/*/vendor/
