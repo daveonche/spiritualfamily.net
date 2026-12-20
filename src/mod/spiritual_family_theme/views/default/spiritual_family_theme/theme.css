@@ -1,0 +1,113 @@
+/* Spiritual Family Theme — design tokens and base styles.
+   Celestial editorial: deep indigo night sky, parchment text, candlelight amber. */
+
+:root {
+	/* Palette */
+	--sft-indigo-900: #0E1230;
+	--sft-indigo-800: #141A3D;
+	--sft-parchment: #F5EDE0;
+	--sft-amber: #F2A93B;
+	--sft-rose: #E58A8A;
+	--sft-sage: #8FB89A;
+
+	/* Surfaces */
+	--sft-surface: var(--sft-indigo-800);
+	--sft-surface-raised: #1B2249;
+	--sft-surface-glass: rgba(20, 26, 61, 0.72);
+	--sft-border: rgba(242, 169, 59, 0.2);
+
+	/* Type */
+	--sft-font-display: "Fraunces", Georgia, "Times New Roman", serif;
+	--sft-font-body: "Karla", system-ui, -apple-system, "Segoe UI", sans-serif;
+	--sft-font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+	/* Spacing and shape */
+	--sft-space-1: 0.25rem;
+	--sft-space-2: 0.5rem;
+	--sft-space-3: 1rem;
+	--sft-space-4: 1.5rem;
+	--sft-space-5: 2.5rem;
+	--sft-radius-sm: 6px;
+	--sft-radius-md: 12px;
+	--sft-radius-lg: 20px;
+
+	/* Elevation */
+	--sft-shadow-card: 0 10px 30px rgba(0, 0, 0, 0.35);
+	--sft-glow-amber: 0 0 24px rgba(242, 169, 59, 0.25);
+
+	/* Motion */
+	--sft-ease: cubic-bezier(0.22, 1, 0.36, 1);
+	--sft-duration: 480ms;
+}
+
+body {
+	background-color: var(--sft-indigo-900);
+	color: var(--sft-parchment);
+	font-family: var(--sft-font-body);
+	line-height: 1.6;
+}
+
+h1, h2, h3, h4, h5, h6 {
+	font-family: var(--sft-font-display);
+	line-height: 1.2;
+}
+
+a {
+	color: var(--sft-amber);
+	text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+	outline: 2px solid var(--sft-amber);
+	outline-offset: 2px;
+}
+
+::selection {
+	background: var(--sft-amber);
+	color: var(--sft-indigo-900);
+}
+
+.sft-reveal {
+	opacity: 0;
+	transform: translateY(12px);
+	transition: opacity var(--sft-duration) var(--sft-ease), transform var(--sft-duration) var(--sft-ease);
+}
+
+.sft-reveal.sft-revealed {
+	opacity: 1;
+	transform: none;
+}
+
+.sft-marker {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--sft-space-2);
+	font-family: var(--sft-font-mono);
+	font-size: 0.75rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: rgba(245, 237, 224, 0.6);
+	text-decoration: none;
+}
+
+.sft-marker::before {
+	content: "";
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--sft-amber);
+	box-shadow: var(--sft-glow-amber);
+}
+
+.sft-marker:hover,
+.sft-marker:focus-visible {
+	color: var(--sft-amber);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.sft-reveal {
+		opacity: 1;
+		transform: none;
+		transition: none;
+	}
+}
