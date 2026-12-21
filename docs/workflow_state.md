@@ -1,9 +1,9 @@
 # Workflow State
-Last updated: 2026-12-20
+Last updated: 2026-12-21
 
 ## Active Workflow
-- Workflow: $workflows-post-scaffolding-chain (S1.16 step 7 complete; step 8 next)
+- Workflow: $workflows-post-scaffolding-chain (S1.16 step 8 complete; step 9 next)
 - Command: $workflows-post-scaffolding-chain
-- Last completed: S1.16 step 7 complete: all theme changes delivered as overrides inside src/mod/spiritual_family_theme (resources/index.php, six front/ views, language strings); core files unmodified (git status on src/vendor/elgg/elgg EMPTY); changes since b2644c751 limited to src/bin/required_plugins.txt and the theme package; override active/inactive behavior verified in step 5 (theme active -> theme front page; theme inactive -> core front page; reactivation exit 0) with no code changes since (step 6 commit docs-only)
-- Next: S1.16 step 8 (apply the theme skeleton to the crowdfunding, photo gallery, and video sharing interfaces)
-- Reload to resume: .agent/workflows/code/implementation/SKILL.md docs/sprints/sprint_1_stories.md docs/analysis/S1.16-story-steps.md docs/manual_plugins.md docs/architecture/frontend_design.md
+- Last completed: S1.16 step 8 complete: ViewWrapper registered on the view event in the theme manifest wraps object/campaign, object/album, object/videos in sft-campaign-card, sft-gallery-card, sft-video-card; gallery 25 and video 10 wrappers verified, 0 when theme inactive; campaign route unported (start.php.legacy) so unverified; no edits outside theme package
+- Next: S1.16 step 9 (verify the site renders with the theme skeleton active)
+- Reload to resume: .agent/workflows/code/implementation/SKILL.md docs/sprints/sprint_1_stories.md docs/analysis/S1.16-story-steps.md docs/architecture/frontend_design.md
