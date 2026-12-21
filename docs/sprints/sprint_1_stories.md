@@ -2,6 +2,11 @@
 
 Foundational scaffolding stories for the Spiritual Family Network, sequenced ground-up from the pinned Elgg 2.3 baseline through the sequential major-version upgrades to the Elgg 7.1.4 target. Grounded in `docs/vision/project_vision.md`, `docs/requirements/core_requirements.md`, `docs/tech_stack.md`, and `docs/architecture/architecture.md`.
 
+## Sequencing Rules
+
+- Implementation stories come before documentation; the documentation story is always last in the sprint.
+- A story may not be marked Completed while an earlier story is still open; completed stories stay sequential.
+
 ---
 
 Story S1.1: Elgg 2.3 Baseline Establishment
@@ -425,7 +430,7 @@ Story S1.16: Theme Plugin Skeleton and Extension Restoration
 As a developer, I want the crowdfunding, photo gallery, and video sharing extensions upgraded and activated, and the new theme plugin skeleton activated, so that the legacy theme stack replacement is completed at the foundation level and the restored extensions can be improved with the theme (REQ-FR-TR-1).
 
 - Status: Completed 2026-12-21
-- Scope note: this story delivered the theme skeleton only; the design plan's shell overrides (tabs, widgets, sidebar, layouts, header, footer) are tracked in S1.19
+- Scope note: this story delivered the theme skeleton only; the design plan's shell overrides (tabs, widgets, sidebar, layouts, header, footer) are tracked in S1.18
 
 Acceptance Criteria:
 
@@ -459,7 +464,7 @@ Verification (step 9, 2026-12-21):
 - No theme-attributable fatal or deprecation lines in the app log
 - Theme marker visible: "Spiritual Family Online" signature and sft-marker/sft-front-* classes on the front page
 - Campaign interface unverified: the campaigns route is registered only in the quarantined start.php.legacy, so no local campaign page exists; tracked in S1.17
-- Theme shell overrides were outside this story's skeleton scope; tracked in S1.19
+- Theme shell overrides were outside this story's skeleton scope; tracked in S1.18
 
 ---
 
@@ -495,30 +500,7 @@ Definition of Done:
 
 ---
 
-Story S1.18: Developer Workflow and Upgrade Runbook Documentation
-As a developer, I want the daily workflow and the completed upgrade runbook documented so that the team can develop and execute future upgrade points reproducibly.
-
-Acceptance Criteria:
-
-- README documents the local workflow: `composer install`, `docker compose up`, Elgg install, plugin provisioning/activation, cache clear/warm
-- The upgrade runbook (produced across S1.9–S1.13) is consolidated and committed, covering backup-then-upgrade-then-deploy per step (REQ-DEPL-4 pattern for future upgrade points)
-- Docs follow the repository's GitHub-Flavored Markdown conventions
-
-Dependencies: S1.15, S1.16
-
-Developer Notes:
-
-- The runbook is the reusable template for any future Elgg major-version moves
-
-Definition of Done:
-
-- A new developer can build and run the stack from the README alone
-- Runbook committed and complete
-- Documentation files lint clean
-
----
-
-Story S1.19: Theme Shell and Brand Asset Completion
+Story S1.18: Theme Shell and Brand Asset Completion
 As a developer, I want the theme's page shell overrides and brand assets delivered so that the approved frontend design is fully implemented rather than partially.
 
 Acceptance Criteria:
@@ -546,10 +528,33 @@ Developer Notes:
 
 Definition of Done:
 
-- Design artifact carries the asset inventory
+- Asset inventory implemented per design artifact section 12
 - Tabs, widgets, sidebar, layouts, header, and footer render from theme overrides at desktop, tablet, and phone widths
 - Logo, hero image, favicon, and social share image render
 - No PHP 8.5 errors from the theme plugin
+
+---
+
+Story S1.19: Developer Workflow and Upgrade Runbook Documentation
+As a developer, I want the daily workflow and the completed upgrade runbook documented so that the team can develop and execute future upgrade points reproducibly.
+
+Acceptance Criteria:
+
+- README documents the local workflow: `composer install`, `docker compose up`, Elgg install, plugin provisioning/activation, cache clear/warm
+- The upgrade runbook (produced across S1.9–S1.13) is consolidated and committed, covering backup-then-upgrade-then-deploy per step (REQ-DEPL-4 pattern for future upgrade points)
+- Docs follow the repository's GitHub-Flavored Markdown conventions
+
+Dependencies: S1.15, S1.16, S1.17, S1.18
+
+Developer Notes:
+
+- The runbook is the reusable template for any future Elgg major-version moves
+
+Definition of Done:
+
+- A new developer can build and run the stack from the README alone
+- Runbook committed and complete
+- Documentation files lint clean
 
 ---
 
@@ -563,8 +568,8 @@ Definition of Done:
 - S1.4 + S1.6 → S1.9 (2.3→3) → S1.10 (3→4) → S1.11 (4→5) → S1.12 (5→6) → S1.13 (6→7.1.4)
 - S1.13 → S1.14 → S1.15 → S1.16
 - S1.16 → S1.17
-- S1.16 → S1.19
-- S1.15 + S1.16 → S1.18
+- S1.16 → S1.18
+- S1.15 + S1.16 + S1.17 + S1.18 → S1.19
 
 ## Verification Checkpoints
 
@@ -581,8 +586,8 @@ Definition of Done:
 - After S1.15: provisioning idempotent; zero activation errors
 - After S1.16: crowdfunding, photo gallery, and video sharing extensions active at recorded versions; site renders on theme skeleton; custom_index deactivated/overridden
 - After S1.17: all six manual plugins active with no activation errors; campaign, gallery, video, and both payment admin pages render; no removed-API callsites remain
-- After S1.18: fresh developer productive from README; runbook complete
-- After S1.19: design artifact carries the asset inventory; tabs, widgets, sidebar, layouts, header, and footer render from theme overrides at desktop, tablet, and phone widths; logo, hero image, favicon, and social share image render
+- After S1.18: tabs, widgets, sidebar, layouts, header, and footer render from theme overrides at desktop, tablet, and phone widths; logo, hero image, favicon, and social share image render
+- After S1.19: fresh developer productive from README; runbook complete
 
 ## Version Pinning Flags
 
