@@ -2,8 +2,8 @@
 Last updated: 2026-12-21
 
 ## Active Workflow
-- Workflow: $workflows-post-scaffolding-chain (S1.16 complete; next: full manual-plugin Elgg 7 port story)
+- Workflow: $workflows-post-scaffolding-chain (S1.16 complete; S1.18 story added; next: story analysis for S1.18)
 - Command: $workflows-post-scaffolding-chain
-- Last completed: S1.16 step 9 complete: theme active; front page, profile, activity, gallery, video pages all 200; no theme-attributable fatal/deprecation lines in app log; marker present (Spiritual Family Online x3, sft-marker, sft-front-* sections); campaign interface unverified (route only in start.php.legacy)
-- Next: $workflows-post-scaffolding-chain at the sprint stories stage to add the full Elgg 7 manual-plugin port story (user choice), then unit testing for S1.16
-- Reload to resume: .agent/workflows/code/implementation/SKILL.md docs/sprints/sprint_1_stories.md docs/analysis/S1.16-story-steps.md docs/manual_plugins.md
+- Last completed: S1.18 story added to sprint 1 covering the full Elgg 7 port of all six manual plugins: campaigns route, tidypics watermark, hypecountries flags, hypepayments and hypepaypalpayments admin pages; no partial ports
+- Next: story analysis for S1.18 ($workflows-post-scaffolding-chain story analysis stage)
+- Reload to resume: docs/sprints/sprint_1_stories.md docs/manual_plugins.md

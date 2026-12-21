@@ -482,6 +482,37 @@ Definition of Done:
 
 ---
 
+Story S1.18: Full Elgg 7 Port of Manual Plugins
+As a developer, I want every manual plugin fully ported to Elgg 7.1.4 so that no removed-API callsites, missing routes, missing assets, or broken admin pages remain.
+
+Acceptance Criteria:
+
+- sbw_campaigns: campaigns page handler registered via elgg-plugin.php using the existing Router::controller; campaign pages render without start.php.legacy
+- tidypics: TidypicsWatermark.php no longer calls the removed elgg_trigger_plugin_hook; watermark path functional
+- hypecountries: country flag SVGs vendored into the fork and the countries/ view path points at a plugin-local directory; no activation error; flags render
+- hypepayments: admin configuration page reachable and rendering (currently reports page does not exist)
+- hypepaypalpayments: admin configuration page reachable and rendering (currently reports page does not exist)
+- videos: verified with no outstanding port work
+- No removed Elgg 2-6 API callsites remain in any manual plugin (grep-verified)
+- All six manual plugins active with no activation errors and no fatal or deprecation noise in the log
+
+Dependencies: S1.16
+
+Developer Notes:
+
+- Check for a compatible upstream release before any local fix; record the checked version and constraint
+- Never edit a third-party plugin in place; fixes go in the forks
+- hypepayments PageMenu links to admin/plugin_settings/hypePayments (capital P) while the plugin id is hypepayments; hypepaypalpayments PageMenu links to admin/payments/paypal, which has no registered route
+
+Definition of Done:
+
+- All six manual plugins active with no activation errors
+- Campaign, gallery, video, and both payment admin pages render
+- grep finds no removed-API callsites in the manual plugins
+- No fatal or deprecation noise attributable to the manual plugins
+
+---
+
 ## Technical Dependencies Graph
 
 - S1.1 → S1.2 → S1.3 → S1.4
@@ -492,6 +523,7 @@ Definition of Done:
 - S1.4 + S1.6 → S1.9 (2.3→3) → S1.10 (3→4) → S1.11 (4→5) → S1.12 (5→6) → S1.13 (6→7.1.4)
 - S1.13 → S1.14 → S1.15 → S1.16
 - S1.15 + S1.16 → S1.17
+- S1.16 → S1.18
 
 ## Verification Checkpoints
 
@@ -508,6 +540,7 @@ Definition of Done:
 - After S1.15: provisioning idempotent; zero activation errors
 - After S1.16: crowdfunding, photo gallery, and video sharing extensions active at recorded versions; site renders on theme skeleton; custom_index deactivated/overridden
 - After S1.17: fresh developer productive from README; runbook complete
+- After S1.18: all six manual plugins active with no activation errors; campaign, gallery, video, and both payment admin pages render; no removed-API callsites remain
 
 ## Version Pinning Flags
 
