@@ -396,6 +396,8 @@ Definition of Done:
 Story S1.15: Plugin Activation and Site Baseline at Elgg 7
 As a developer, I want the required plugin set activated through a repeatable script so that the runtime baseline matches the requirements on every environment.
 
+- Status: Completed 2026-12-16
+
 Acceptance Criteria:
 
 - Required bundled Elgg 7.1.4 plugins activated: blog, bookmarks, ckeditor, discussions, externalpages, thewire, tagcloud, search, likes, groups, members, invitefriends, messages, site_notifications, uservalidationbyemail, reportedcontent, web_services, developers, activity, dashboard, file, friends, friends_collections, garbagecollector, messageboard, pages, profile, system_log, theme_sandbox
@@ -459,30 +461,7 @@ Verification (step 9, 2026-12-21):
 
 ---
 
-Story S1.17: Developer Workflow and Upgrade Runbook Documentation
-As a developer, I want the daily workflow and the completed upgrade runbook documented so that the team can develop and execute future upgrade points reproducibly.
-
-Acceptance Criteria:
-
-- README documents the local workflow: `composer install`, `docker compose up`, Elgg install, plugin provisioning/activation, cache clear/warm
-- The upgrade runbook (produced across S1.9–S1.13) is consolidated and committed, covering backup-then-upgrade-then-deploy per step (REQ-DEPL-4 pattern for future upgrade points)
-- Docs follow the repository's GitHub-Flavored Markdown conventions
-
-Dependencies: S1.15, S1.16
-
-Developer Notes:
-
-- The runbook is the reusable template for any future Elgg major-version moves
-
-Definition of Done:
-
-- A new developer can build and run the stack from the README alone
-- Runbook committed and complete
-- Documentation files lint clean
-
----
-
-Story S1.18: Full Elgg 7 Port of Manual Plugins
+Story S1.17: Full Elgg 7 Port of Manual Plugins
 As a developer, I want every manual plugin fully ported to Elgg 7.1.4 so that no removed-API callsites, missing routes, missing assets, or broken admin pages remain.
 
 Acceptance Criteria:
@@ -513,6 +492,29 @@ Definition of Done:
 
 ---
 
+Story S1.18: Developer Workflow and Upgrade Runbook Documentation
+As a developer, I want the daily workflow and the completed upgrade runbook documented so that the team can develop and execute future upgrade points reproducibly.
+
+Acceptance Criteria:
+
+- README documents the local workflow: `composer install`, `docker compose up`, Elgg install, plugin provisioning/activation, cache clear/warm
+- The upgrade runbook (produced across S1.9–S1.13) is consolidated and committed, covering backup-then-upgrade-then-deploy per step (REQ-DEPL-4 pattern for future upgrade points)
+- Docs follow the repository's GitHub-Flavored Markdown conventions
+
+Dependencies: S1.15, S1.16
+
+Developer Notes:
+
+- The runbook is the reusable template for any future Elgg major-version moves
+
+Definition of Done:
+
+- A new developer can build and run the stack from the README alone
+- Runbook committed and complete
+- Documentation files lint clean
+
+---
+
 ## Technical Dependencies Graph
 
 - S1.1 → S1.2 → S1.3 → S1.4
@@ -522,8 +524,8 @@ Definition of Done:
 - S1.3 → S1.8
 - S1.4 + S1.6 → S1.9 (2.3→3) → S1.10 (3→4) → S1.11 (4→5) → S1.12 (5→6) → S1.13 (6→7.1.4)
 - S1.13 → S1.14 → S1.15 → S1.16
-- S1.15 + S1.16 → S1.17
-- S1.16 → S1.18
+- S1.16 → S1.17
+- S1.15 + S1.16 → S1.18
 
 ## Verification Checkpoints
 
@@ -539,8 +541,8 @@ Definition of Done:
 - After S1.14: installed versions match the tech-stack compatibility matrix; manual manifest complete
 - After S1.15: provisioning idempotent; zero activation errors
 - After S1.16: crowdfunding, photo gallery, and video sharing extensions active at recorded versions; site renders on theme skeleton; custom_index deactivated/overridden
-- After S1.17: fresh developer productive from README; runbook complete
-- After S1.18: all six manual plugins active with no activation errors; campaign, gallery, video, and both payment admin pages render; no removed-API callsites remain
+- After S1.17: all six manual plugins active with no activation errors; campaign, gallery, video, and both payment admin pages render; no removed-API callsites remain
+- After S1.18: fresh developer productive from README; runbook complete
 
 ## Version Pinning Flags
 
