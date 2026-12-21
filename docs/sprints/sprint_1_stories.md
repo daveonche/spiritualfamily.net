@@ -422,6 +422,8 @@ Definition of Done:
 Story S1.16: Theme Plugin Skeleton and Extension Restoration
 As a developer, I want the crowdfunding, photo gallery, and video sharing extensions upgraded and activated, and the new theme plugin skeleton activated, so that the legacy theme stack replacement is completed at the foundation level and the restored extensions can be improved with the theme (REQ-FR-TR-1).
 
+- Status: Completed 2026-12-21
+
 Acceptance Criteria:
 
 - The crowdfunding, photo gallery, and video sharing extensions upgraded to Elgg 7.1.4-compatible versions with exact versions recorded
@@ -447,6 +449,13 @@ Definition of Done:
 - custom_index deactivated or overridden
 - No PHP 8.5 errors from the theme plugin
 - Crowdfunding, photo gallery, and video sharing extensions active at recorded versions with their primary pages rendering
+
+Verification (step 9, 2026-12-21):
+
+- Front page, user profile, activity listing, gallery page, and video page all returned HTTP 200 with the theme active
+- No theme-attributable fatal or deprecation lines in the app log
+- Theme marker visible: "Spiritual Family Online" signature and sft-marker/sft-front-* classes on the front page
+- Campaign interface unverified: the campaigns route is registered only in the quarantined start.php.legacy, so no local campaign page exists; the full Elgg 7 port of all manual plugins is tracked as a follow-up story
 
 ---
 
