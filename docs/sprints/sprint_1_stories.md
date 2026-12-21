@@ -425,6 +425,7 @@ Story S1.16: Theme Plugin Skeleton and Extension Restoration
 As a developer, I want the crowdfunding, photo gallery, and video sharing extensions upgraded and activated, and the new theme plugin skeleton activated, so that the legacy theme stack replacement is completed at the foundation level and the restored extensions can be improved with the theme (REQ-FR-TR-1).
 
 - Status: Completed 2026-12-21
+- Scope note: this story delivered the theme skeleton only; the design plan's shell overrides (tabs, widgets, sidebar, layouts, header, footer) are tracked in S1.19
 
 Acceptance Criteria:
 
@@ -457,7 +458,8 @@ Verification (step 9, 2026-12-21):
 - Front page, user profile, activity listing, gallery page, and video page all returned HTTP 200 with the theme active
 - No theme-attributable fatal or deprecation lines in the app log
 - Theme marker visible: "Spiritual Family Online" signature and sft-marker/sft-front-* classes on the front page
-- Campaign interface unverified: the campaigns route is registered only in the quarantined start.php.legacy, so no local campaign page exists; the full Elgg 7 port of all manual plugins is tracked as a follow-up story
+- Campaign interface unverified: the campaigns route is registered only in the quarantined start.php.legacy, so no local campaign page exists; tracked in S1.17
+- Theme shell overrides were outside this story's skeleton scope; tracked in S1.19
 
 ---
 
@@ -482,6 +484,7 @@ Developer Notes:
 - Check for a compatible upstream release before any local fix; record the checked version and constraint
 - Never edit a third-party plugin in place; fixes go in the forks
 - hypepayments PageMenu links to admin/plugin_settings/hypePayments (capital P) while the plugin id is hypepayments; hypepaypalpayments PageMenu links to admin/payments/paypal, which has no registered route
+- A removed-API sweep on 2026-12-21 found `register_error` callsites beyond the five named items, including `hypepaypalpayments/classes/hypeJunction/Paypal/PaypalGateway.php` (5 calls) and `sbw_campaigns/actions/campaigns/checkout.php` (1 call); the sweep output was truncated, so re-run it to enumerate the full set before closing this story
 
 Definition of Done:
 
@@ -515,6 +518,41 @@ Definition of Done:
 
 ---
 
+Story S1.19: Theme Shell and Brand Asset Completion
+As a developer, I want the theme's page shell overrides and brand assets delivered so that the approved frontend design is fully implemented rather than partially.
+
+Acceptance Criteria:
+
+- The design artifact's asset inventory (section 12) is implemented: brand logo, hero image, favicon, and social share image exist at the recorded formats and dimensions and render where section 12 places them
+- Tab bar override: single pill-and-underline bar with mono counters, horizontally scrollable with edge fade on narrow screens, two-row grid on wide screens, active tab carrying an amber glow and a constellation dot
+- Widget panel override: panel card with corner ornament, mono eyebrow label, hairline amber border, restyled drag handle and widget menu
+- Sidebar override: sticky translucent glass column on desktop, two-column widget grid on tablet, single-column collapsible stack on phone, 44px minimum touch target on every control
+- Layout overrides for the one-sidebar and two-sidebar page layouts with the responsive grid
+- Header override carrying the brand mark; footer override carrying the "Spiritual Family Online" signature linking to https://spiritualfamily.online/ in a new tab
+- thewire composer override with photo and video share buttons below the input box
+- Head override emitting the favicon links and the `og:image`/`twitter:image` meta tags
+- Brand assets present and rendering: logo in the header, hero image on the front page, favicon in the browser tab, social share image on shared links
+- Every non-Baseline feature carries its CSS-only fallback per design artifact section 11: static tab underline without anchor positioning, opaque sidebar without `backdrop-filter`, dense grid without native masonry
+- Motion is declared inside `@media (prefers-reduced-motion: no-preference)` so the static state is the default; no animation is left running under reduced motion
+- No core view files patched; overrides only via the Elgg views system
+
+Dependencies: S1.16
+
+Developer Notes:
+
+- The asset inventory landed in design artifact section 12 and the browser support policy in section 11, so implementation can start from the artifact as written
+- Keep the responsive sidebar behavior CSS-only (grid plus native disclosure), no script required
+- Check for a compatible upstream release before any local fix; never edit a third-party plugin in place
+
+Definition of Done:
+
+- Design artifact carries the asset inventory
+- Tabs, widgets, sidebar, layouts, header, and footer render from theme overrides at desktop, tablet, and phone widths
+- Logo, hero image, favicon, and social share image render
+- No PHP 8.5 errors from the theme plugin
+
+---
+
 ## Technical Dependencies Graph
 
 - S1.1 → S1.2 → S1.3 → S1.4
@@ -525,6 +563,7 @@ Definition of Done:
 - S1.4 + S1.6 → S1.9 (2.3→3) → S1.10 (3→4) → S1.11 (4→5) → S1.12 (5→6) → S1.13 (6→7.1.4)
 - S1.13 → S1.14 → S1.15 → S1.16
 - S1.16 → S1.17
+- S1.16 → S1.19
 - S1.15 + S1.16 → S1.18
 
 ## Verification Checkpoints
@@ -543,6 +582,7 @@ Definition of Done:
 - After S1.16: crowdfunding, photo gallery, and video sharing extensions active at recorded versions; site renders on theme skeleton; custom_index deactivated/overridden
 - After S1.17: all six manual plugins active with no activation errors; campaign, gallery, video, and both payment admin pages render; no removed-API callsites remain
 - After S1.18: fresh developer productive from README; runbook complete
+- After S1.19: design artifact carries the asset inventory; tabs, widgets, sidebar, layouts, header, and footer render from theme overrides at desktop, tablet, and phone widths; logo, hero image, favicon, and social share image render
 
 ## Version Pinning Flags
 
