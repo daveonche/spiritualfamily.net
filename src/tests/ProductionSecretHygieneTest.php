@@ -122,6 +122,9 @@ class ProductionSecretHygieneTest extends \PHPUnit\Framework\TestCase
             'MAIL_SMTP_HOST',
             'MAIL_SMTP_PORT',
             'MAIL_SMTP_AUTH',
+            // Session cookie Secure flag (Story S1.17 regression fix):
+            // Off for local http development, On by default in production
+            'COOKIE_SECURE',
             // Elgg log verbosity: WARNING surfaces errors + deprecation
             // notices (Story S1.8 Step 1)
             'ELGG_DEBUG_LEVEL',

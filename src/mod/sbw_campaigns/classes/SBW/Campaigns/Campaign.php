@@ -66,9 +66,11 @@ class Campaign extends Merchant {
 			$this->verified = !$requires_verification;
 		}
 		if (!isset($this->write_access_id)) {
-			$write_acl_id = create_access_collection('managers', $this->guid);
-			add_user_to_access_collection($this->owner_guid, $write_acl_id);
-			$this->write_access_id = $write_acl_id;
+			$collection = elgg_create_access_collection('managers', $this->guid);
+			if ($collection) {
+				$collection->addMember($this->owner_guid);
+				$this->write_access_id = $collection->id;
+			}
 		}
 		if ($this->write_access_id && (!$this->verified || !$this->published)) {
 			// Only allow managers to see entities that are draft or unpublished
@@ -228,20 +230,24 @@ class Campaign extends Merchant {
 		if (!$this->isVerified()) {
 			$user = elgg_get_logged_in_user_entity();
 			$admins = elgg_get_admins();
-			$admin_guids = [];
-			foreach ($admins as $admin) {
-				$admin_guids[] = $admin->guid;
-			}
 			$subject = elgg_echo('campaigns:publish:notify:subject');
 			$message = elgg_echo('campaigns:publish:notify:body', [
 				$user->getDisplayName(),
 				$this->getDisplayName(),
 				$this->getURL(),
 			]);
-			notify_user($admin_guids, $user->guid, $subject, $message, [
-				'action' => 'publish',
-				'object' => $this,
-			]);
+			foreach ($admins as $admin) {
+				elgg_send_email(\Elgg\Email::factory([
+					'from' => $user,
+					'to' => $admin,
+					'subject' => $subject,
+					'body' => $message,
+					'params' => [
+						'action' => 'publish',
+						'object' => $this,
+					],
+				]));
+			}
 		}
 
 		return true;
@@ -286,11 +292,6 @@ class Campaign extends Merchant {
 			'subtypes' => Reward::SUBTYPE,
 			'container_guids' => $this->guid,
 			'limit' => 0,
-			'order_by_metadata' => [
-				'name' => 'donation_minimum',
-				'direction' => 'asc',
-				'as' => 'integer',
-			],
 		];
 
 		$options = array_merge($defaults, $options);
@@ -298,7 +299,7 @@ class Campaign extends Merchant {
 			return $options;
 		}
 
-		return elgg_get_entities_from_metadata($options);
+		return elgg_get_entities($options);
 	}
 
 	/**
@@ -375,7 +376,14 @@ class Campaign extends Merchant {
 	 * @return \ElggUser[]
 	 */
 	public function getManagers() {
-		return get_members_of_access_collection($this->write_access_id) ?: [$this->getOwnerEntity()];
+		$collection = elgg_get_access_collection((int) $this->write_access_id);
+		if ($collection) {
+			$members = $collection->getMembers();
+			if ($members) {
+				return $members;
+			}
+		}
+		return [$this->getOwnerEntity()];
 	}
 
 }

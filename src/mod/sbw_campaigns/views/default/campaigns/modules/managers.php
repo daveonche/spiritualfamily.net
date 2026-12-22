@@ -8,7 +8,8 @@ if (!$entity instanceof Campaign) {
 	return;
 }
 
-$managers = get_members_of_access_collection($entity->write_access_id);
+$collection = elgg_get_access_collection((int) $entity->write_access_id);
+$managers = $collection ? $collection->getMembers() : [];
 if (!$managers) {
 	return;
 }

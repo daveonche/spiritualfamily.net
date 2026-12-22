@@ -13,7 +13,7 @@ class Cron {
 
 		$ia = elgg_set_ignore_access(true);
 
-		$campaigns = new ElggBatch('elgg_get_entities_from_metadata', [
+		$campaigns = new ElggBatch('elgg_get_entities', [
 			'types' => 'object',
 			'subtypes' => Campaign::SUBTYPE,
 			'metadata_name_value_pairs' => [
@@ -46,7 +46,7 @@ class Cron {
 
 		$ia = elgg_set_ignore_access(true);
 
-		$campaigns = new ElggBatch('elgg_get_entities_from_metadata', [
+		$campaigns = new ElggBatch('elgg_get_entities', [
 			'types' => 'object',
 			'subtypes' => Campaign::SUBTYPE,
 			'metadata_name_value_pairs' => [
@@ -85,7 +85,7 @@ class Cron {
 
 		$ia = elgg_set_ignore_access(true);
 
-		$transactions = new ElggBatch('elgg_get_entities_from_metadata', [
+		$transactions = new ElggBatch('elgg_get_entities', [
 			'types' => 'object',
 			'subtypes' => Transaction::SUBTYPE,
 			'metadata_name_value_pairs' => [
@@ -141,7 +141,12 @@ class Cron {
 				$forward_url,
 			]);
 
-			elgg_send_email($site->email, $customer->email, $subject, $body);
+			elgg_send_email(\Elgg\Email::factory([
+				'from' => $site,
+				'to' => $customer,
+				'subject' => $subject,
+				'body' => $body,
+			]));
 
 			echo PHP_EOL . "Payment reminder sent out for transaction with invoice No. $transaction->guid" . PHP_EOL;
 		}

@@ -34,7 +34,7 @@ class Donation extends ElggObject {
 	 */
 	public static function getFromTransactionId($transaction_id) {
 
-		$donations = elgg_get_entities_from_metadata([
+		$donations = elgg_get_entities([
 			'types' => 'object',
 			'subtypes' => Donation::SUBTYPE,
 			'metadata_name_value_pairs' => [

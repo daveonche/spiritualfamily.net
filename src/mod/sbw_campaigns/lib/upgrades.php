@@ -4,7 +4,7 @@ use SBW\Campaigns\Campaign;
 
 if (!elgg_get_plugin_setting('upgrade:geocode', 'sbw_campaigns')) {
 	// Populate campaign coordinates
-	$batch = new ElggBatch('elgg_get_entities_from_metadata', array(
+	$batch = new ElggBatch('elgg_get_entities', array(
 		'types' => 'object',
 		'subtypes' => Campaign::SUBTYPE,
 		'metadata_name_value_pairs' => array(

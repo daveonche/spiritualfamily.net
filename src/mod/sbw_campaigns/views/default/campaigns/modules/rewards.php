@@ -18,4 +18,4 @@ $options = [
 	'no_results' => elgg_echo('campaigns:rewards:no_results'),
 ];
 
-echo elgg_list_entities_from_metadata($entity->getRewards($options, false));
+echo elgg_list_entities($entity->getRewards($options, false));

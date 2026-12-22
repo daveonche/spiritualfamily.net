@@ -98,15 +98,15 @@ return [
 		],
 	],
 	'events' => [
-		[
-			'event' => 'entity:url',
-			'type' => 'object',
-			'handler' => [Router::class, 'urlHandler'],
+		'entity:url' => [
+			'object' => [
+				'\SBW\Campaigns\Router::urlHandler' => [],
+			],
 		],
-		[
-			'event' => 'register',
-			'type' => 'menu:site',
-			'handler' => [\SBW\Campaigns\Bootstrap::class, 'registerSiteMenu'],
+		'register' => [
+			'menu:site' => [
+				'\SBW\Campaigns\Bootstrap::registerSiteMenu' => [],
+			],
 		],
 	],
 ];

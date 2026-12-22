@@ -11,7 +11,7 @@ $options = [
 	'no_results' => elgg_echo('campaigns:rewards:no_results'),
 ];
 
-echo elgg_list_entities_from_metadata($campaign->getRewards($options, false));
+echo elgg_list_entities($campaign->getRewards($options, false));
 
 $reward_guid = get_input('guid');
 $reward = get_entity($reward_guid);
