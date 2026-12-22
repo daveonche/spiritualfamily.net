@@ -9,7 +9,7 @@ if (!$entity instanceof Campaign) {
 }
 
 $tabs = [];
-$languages = array_keys(get_installed_translations());
+$languages = array_keys(_elgg_services()->translator->getInstalledTranslations());
 foreach ($languages as $lang) {
 	if ($lang == 'en') {
 		$value = $entity->description;
@@ -34,7 +34,7 @@ foreach ($languages as $lang) {
 		'content' => elgg_view('output/longtext', [
 			'value' => $value,
 		]),
-		'selected' => get_current_language() == $lang,
+		'selected' => _elgg_services()->translator->getCurrentLanguage() == $lang,
 	];
 }
 

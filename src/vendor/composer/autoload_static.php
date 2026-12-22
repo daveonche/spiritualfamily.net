@@ -159,6 +159,7 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
         'M' =>
         array (
             'Monolog\\' => 8,
+            'Money\\' => 6,
             'Misd\\Linkify\\' => 13,
             'Michelf\\' => 8,
             'MatthiasMullie\\PathConverter\\' => 29,
@@ -373,6 +374,10 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
         'Monolog\\' =>
         array (
             0 => __DIR__ . '/..' . '/monolog/monolog/src/Monolog',
+        ),
+        'Money\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/moneyphp/money/src',
         ),
         'Misd\\Linkify\\' =>
         array (

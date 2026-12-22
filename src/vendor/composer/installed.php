@@ -484,6 +484,15 @@
             'aliases' => array(),
             'dev_requirement' => false,
         ),
+        'moneyphp/money' => array(
+            'pretty_version' => 'v4.10.1',
+            'version' => '4.10.1.0',
+            'reference' => 'bb4fb84b5c1183e9c9a1c801d8d90ba7104e7e7a',
+            'type' => 'library',
+            'install_path' => __DIR__ . '/../moneyphp/money',
+            'aliases' => array(),
+            'dev_requirement' => false,
+        ),
         'monolog/monolog' => array(
             'pretty_version' => '3.9.0',
             'version' => '3.9.0.0',

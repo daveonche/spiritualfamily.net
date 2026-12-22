@@ -17,6 +17,12 @@ services:
       # runtime version from these unedited files
       args:
         PHP_VERSION: "${PHP_VERSION:-8.5.13}"
+        # Session cookie Secure flag (Story S1.17 regression fix): the base
+        # image forces session.cookie_secure=On, which makes browsers drop
+        # the session cookie over plain http and silently breaks login.
+        # Local dev over http sets Off in .env; production (https) keeps
+        # the safe default On.
+        COOKIE_SECURE: "${COOKIE_SECURE:-On}"
     # Tag for the locally built image (Compose allows build + image together);
     # adjust the name to taste; the runtime version is interpolated so each
     # PHP version builds under its own tag
@@ -57,6 +63,11 @@ services:
         # DB connections (e.g. after a Docker Desktop restart) are cleared
         # (requires Compose v2.22+; drop this line on older versions)
         restart: true
+      cache-init:
+        # Repair the cache/asset volume ownership before the app starts
+        # (Story S1.17): without this the compiled view cache stays
+        # root-owned and www-data silently serves stale views
+        condition: service_completed_successfully
     restart: unless-stopped
     # Story S1.8 Step 6: automatic stdout rotation — the default json-file
     # driver pinned explicitly with size/count rotation: the daemon rotates
@@ -182,6 +193,21 @@ services:
     depends_on:
       - app
     restart: unless-stopped
+
+  cache-init:
+    # One-shot ownership repair for the cache and asset volumes (Story
+    # S1.17): a named volume keeps the ownership it was first created
+    # with, so a volume created before the base image owned these paths
+    # stays root-owned and www-data cannot write the compiled view
+    # cache. Runs to completion before the app starts.
+    image: "sfn/elgg_webserver:${PHP_VERSION:-8.5.13}-composer2"
+    user: root
+    entrypoint: ["sh", "-c", "chown -R www-data:www-data /var/www/cacheroot /var/www/assetroot"]
+    volumes:
+      - fs-cacheroot:/var/www/cacheroot
+      - fs-assetroot:/var/www/assetroot
+    networks:
+      - appnet
 
 networks:
   appnet:

@@ -5,12 +5,23 @@ namespace SBW\Campaigns;
 class Router {
 
 	/**
-	 * /campaigns page handler
+	 * /campaigns route controller
 	 *
-	 * @param array $segments URL segments
-	 * @return bool
+	 * @param \Elgg\Request $request Request
+	 * @return \Elgg\Http\ResponseBuilder
 	 */
-	public static function controller($segments) {
+	public static function controller(\Elgg\Request $request) {
+
+		$segments = array_filter([
+			$request->getParam('page'),
+			$request->getParam('id'),
+			$request->getParam('filter'),
+			$request->getParam('friendly'),
+		], function ($value) {
+			return $value !== null && $value !== '';
+		});
+
+		$resource = null;
 
 		$page = array_shift($segments);
 
@@ -131,16 +142,13 @@ class Router {
 
 	/**
 	 * Handle campaign URL
-	 * 
-	 * @param string $hook   "entity:url"
-	 * @param string $type   "object"
-	 * @param string $return URL
-	 * @param array  $params Hook params
-	 * @return string
+	 *
+	 * @param \Elgg\Event $event 'entity:url', 'object'
+	 * @return string|null
 	 */
-	public static function urlHandler($hook, $type, $return, $params) {
+	public static function urlHandler(\Elgg\Event $event) {
 
-		$entity = elgg_extract('entity', $params);
+		$entity = $event->getParam('entity');
 		if ($entity instanceof Campaign) {
 			$friendly = elgg_get_friendly_title($entity->getDisplayName());
 			return elgg_normalize_url("campaigns/view/$entity->guid/about/$friendly");

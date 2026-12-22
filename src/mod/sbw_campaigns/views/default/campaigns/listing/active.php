@@ -1,8 +1,8 @@
 <?php
 
-echo elgg_list_entities_from_metadata([
-	'types' => 'object',
-	'subtypes' => SBW\Campaigns\Campaign::SUBTYPE,
+echo elgg_list_entities([
+	'type' => 'object',
+	'subtype' => SBW\Campaigns\Campaign::SUBTYPE,
 	'metadata_name_value_pairs' => [
 		// Show only campaigns that haven't been ended. The 'ended'
 		// metadata will be FALSE until the campaign gets ended (either
@@ -10,7 +10,7 @@ echo elgg_list_entities_from_metadata([
 		// of the ending time.
 		[
 			'name' => 'ended',
-			'value' => false,
+			'value' => 0,
 		],
 	],
 	'order_by_metadata' => [

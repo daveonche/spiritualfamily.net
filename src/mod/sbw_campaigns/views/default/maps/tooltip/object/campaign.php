@@ -38,9 +38,8 @@ if (!$entity instanceof Campaign) {
 					$user = new ElggUser();
 					$title = elgg_echo('campaigns:anonymous');
 				} else {
-					$users = get_user_by_email($entity->email);
-					if ($users) {
-						$user = array_shift($users);
+					$user = elgg_get_user_by_email($entity->email);
+					if ($user) {
 						$title = $user->getDisplayName();
 					} else {
 						$user = new ElggUser();

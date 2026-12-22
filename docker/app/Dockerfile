@@ -41,10 +41,13 @@
 #   docker buildx imagetools inspect coldtrick/elgg_webserver:<tag>
 
 ARG PHP_VERSION=8.5.13
+ARG COOKIE_SECURE=On
 
 FROM composer:2@sha256:af98f42dfff7c68ba8d53c2164fd9fde1087b7d449514baa38c418b1f6bc4bac AS composer
 
 FROM coldtrick/elgg_webserver:${PHP_VERSION}
+
+ARG COOKIE_SECURE
 
 # Layer the Composer 2 phar onto the PHP 8.5 webserver image, plus a
 # `composer` wrapper: the base image's php.ini restricts open_basedir to
@@ -65,6 +68,14 @@ printf '%s\n' \
 chmod 0755 /usr/local/bin/composer
 composer --version
 EOF
+
+# bcmath extension (Story S1.17): hypepayments' Amount class constructs
+# Money\Money, and moneyphp/money requires ext-bcmath. The base image
+# ships without it, so composer refuses to install the library and the
+# campaign card fatals with "Class Money\Money not found". bcmath is a
+# bundled PHP extension, so docker-php-ext-install builds it from the
+# image's own PHP source — no package manager involved.
+RUN docker-php-ext-install bcmath
 
 # Outgoing-mail relay (Story S1.4 Step 3 duty check): the base image's
 # stock /usr/sbin/sendmail cannot deliver from inside the container, so
@@ -157,6 +168,15 @@ RUN chmod 0755 /usr/local/bin/msmtp-sendmail
 # the pin; dependency changes land as committed vendor/ updates.
 COPY src/ /var/www/html/
 COPY docker/app/php/ /usr/local/etc/php/conf.d/
+
+# Session cookie security (Story S1.17 regression fix): the base image's
+# hardening.ini forces session.cookie_secure=On, so a browser drops the
+# session cookie when the site is browsed over plain http (local dev) and
+# login silently fails. Write the value from the COOKIE_SECURE build arg
+# into a conf.d file that sorts after hardening.ini (z > h): local dev
+# builds with Off, the https production deployment keeps the safe
+# default On.
+RUN printf 'session.cookie_secure = %s\n' "${COOKIE_SECURE}" > /usr/local/etc/php/conf.d/zz-session.ini
 
 # The base image ships conf.d/sendmail.ini (sendmail_path pointing at the
 # stock sendmail). PHP loads conf.d alphabetically and the last value wins,

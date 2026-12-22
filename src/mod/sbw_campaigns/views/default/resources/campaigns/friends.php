@@ -12,7 +12,7 @@ if (!$entity instanceof ElggEntity || !$entity->canEdit()) {
 	forward('', '404');
 }
 
-elgg_group_gatekeeper(true, $entity->guid);
+elgg_entity_gatekeeper($entity->guid);
 
 elgg_set_page_owner_guid($entity->guid);
 

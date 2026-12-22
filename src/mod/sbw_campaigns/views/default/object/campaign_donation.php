@@ -11,9 +11,8 @@ $icon = '';
 if ($entity->anonymous) {
 	$title = elgg_echo('campaigns:anonymous');
 } else {
-	$users = get_user_by_email($entity->email);
-	if ($users) {
-		$user = array_shift($users);
+	$user = elgg_get_user_by_email($entity->email);
+	if ($user) {
 		$title = elgg_view('output/url', [
 			'href' => $user->getURL(),
 			'text' => $user->getDisplayName(),

@@ -16,7 +16,8 @@
 		"coldtrick/widget_manager": "v19.0.1",
 		"elgg/data_views": "1.0.0",
 		"elgg/elgg": "7.1.4",
-		"htmlawed/htmlawed": "1.2.15.1"
+		"htmlawed/htmlawed": "1.2.15.1",
+		"moneyphp/money": "^4.0"
 	},
 	"require-dev": {
 		"phpunit/phpunit": "9.6.38"

@@ -1,6 +1,6 @@
 <?php
 
-elgg_register_title_button('campaigns', 'add', 'object', SBW\Campaigns\Campaign::SUBTYPE);
+elgg_register_title_button('add', 'object', SBW\Campaigns\Campaign::SUBTYPE);
 
 elgg_push_breadcrumb(elgg_echo('campaigns'), '/campaigns');
 

@@ -5,7 +5,7 @@ $email = get_input('email');
 $ha = access_get_show_hidden_status();
 access_show_hidden_entities(true);
 
-$user = get_user_by_email($email);
+$user = elgg_get_user_by_email($email);
 
 access_show_hidden_entities($ha);
 

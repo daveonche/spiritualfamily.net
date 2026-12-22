@@ -70,10 +70,8 @@ $ha = access_get_show_hidden_status();
 access_show_hidden_entities(true);
 $ia = elgg_set_ignore_access(true);
 
-$users = get_user_by_email($email);
-if ($users) {
-	$user = array_shift($users);
-} else {
+$user = elgg_get_user_by_email($email);
+if (!$user) {
 	$register = get_input('register');
 	$username = get_input('username');
 	$password = get_input('password');
@@ -82,7 +80,7 @@ if ($users) {
 		try {
 			$user_guid = register_user($username, $password, $name, $email);
 		} catch (Exception $e) {
-			register_error($e->getMessage());
+			elgg_register_error_message($e->getMessage());
 		}
 
 		if ($user_guid) {

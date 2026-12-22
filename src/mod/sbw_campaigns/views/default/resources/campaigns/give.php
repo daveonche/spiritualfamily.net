@@ -11,7 +11,7 @@ elgg_set_config('current_campaign', $entity);
 
 $container = $entity->getContainerEntity();
 
-elgg_group_gatekeeper(true, $container->guid);
+elgg_entity_gatekeeper($container->guid);
 
 elgg_set_page_owner_guid($container->guid);
 

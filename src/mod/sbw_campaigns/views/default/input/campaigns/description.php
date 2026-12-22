@@ -2,7 +2,7 @@
 
 $tabs = [];
 
-$languages = array_keys(get_installed_translations());
+$languages = array_keys(_elgg_services()->translator->getInstalledTranslations());
 
 $entity = elgg_extract('entity', $vars);
 
@@ -11,7 +11,7 @@ if (!is_array($value)) {
 	$value = [];
 	if ($entity) {
 		foreach ($languages as $lang) {
-			if ($lang != 'en' && get_language_completeness($lang) < 50) {
+			if ($lang != 'en' && _elgg_services()->translator->getLanguageCompleteness($lang) < 50) {
 				continue;
 			}
 
@@ -30,7 +30,7 @@ if (!is_array($value)) {
 
 foreach ($languages as $lang) {
 
-	if ($lang != 'en' && get_language_completeness($lang) < 50) {
+	if ($lang != 'en' && _elgg_services()->translator->getLanguageCompleteness($lang) < 50) {
 		continue;
 	}
 
@@ -44,7 +44,7 @@ foreach ($languages as $lang) {
 	}
 
 	$field_vars = $vars;
-	$filed_vars['id'] = "elgg-field-" . base_convert(mt_rand(), 10, 36);
+	$field_vars['id'] = "elgg-field-" . base_convert(mt_rand(), 10, 36);
 	$field_vars['required'] = $vars['required'] && $lang !== 'en';
 	$field_vars['name'] = "{$vars['name']}[$lang]";
 	$field_vars['value'] = elgg_extract($lang, $value);
@@ -52,7 +52,7 @@ foreach ($languages as $lang) {
 	$tabs[] = [
 		'text' => $label,
 		'content' => elgg_view("input/longtext", $field_vars),
-		'selected' => get_current_language() == $lang,
+		'selected' => _elgg_services()->translator->getCurrentLanguage() == $lang,
 	];
 }
 

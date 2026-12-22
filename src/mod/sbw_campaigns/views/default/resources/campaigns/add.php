@@ -8,7 +8,7 @@ if (!$container || !$container->canWriteToContainer(0, 'object', SBW\Campaigns\C
 	forward('', '403');
 }
 
-elgg_group_gatekeeper(true, $container->guid);
+elgg_entity_gatekeeper($container->guid);
 
 elgg_set_page_owner_guid($container->guid);
 

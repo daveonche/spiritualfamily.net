@@ -133,6 +133,11 @@ Routing rules:
 3. When a `SKILL.md` is added to context, verify it includes the Convention
    Check Reminder line. If missing, request permission and `/add` access before
    editing it (never edit a read-only file), then continue.
+4. When a framework pack is matched, also request
+   `.agent/specs/<framework>/rules/index.md` and the topic rule files the
+   current task touches (for example `views`, `routing`, `database`, and
+   `helpers` for a view-rendering task). The pack's own "Before advising"
+   step requires them; loading only the pack `SKILL.md` is not enough.
 
 ## Session State Persistence
 
@@ -214,6 +219,8 @@ the immediate next step.
 - `.agent/AGENTS.md`
 - The repository root `AGENTS.md`
 - `docs/workflow_state.md`
+- The active framework pack's `rules/index.md` and the task-matched topic
+  rule files while a story is in progress
 
 Scope: this rule applies whenever this file is in context, whether or not
 an orchestrator command was invoked; it is not gated on workflow mode.

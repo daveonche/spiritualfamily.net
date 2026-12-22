@@ -48,7 +48,7 @@ class Campaign extends Merchant {
 	/**
 	 * {@inheritdoc}
 	 */
-	public function save() {
+	public function save(): bool {
 		if (!$this->guid) {
 			parent::save();
 		}
@@ -309,12 +309,12 @@ class Campaign extends Merchant {
 	 */
 	public function addDonation(Donation $donation) {
 
-		$user = get_user_by_email($donation->email);
+		$user = elgg_get_user_by_email($donation->email);
 		if (!$donation->anonymous && $user) {
 			elgg_create_river_item([
 				'view' => 'river/object/campaign/give',
 				'action_type' => 'give',
-				'subject_guid' => $user[0]->guid,
+				'subject_guid' => $user->guid,
 				'object_guid' => $donation->guid,
 				'target_guid' => $this->container_guid,
 			]);
