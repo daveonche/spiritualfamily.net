@@ -32,12 +32,18 @@ Operational conventions for Orcha (Orchestration Agent) working in this reposito
 
 ## Development Stack & Test Suite
 
-Plain `docker compose ...` runs the production-shaped stack (bakes `src/` only, no repo bind mounts, tests fail). Always pass both `compose.yml` and `compose.dev.yml` (mounts repo at `/var/www`):
+Plain `docker compose ...` runs the production-shaped stack (bakes `src/` only, no repo bind mounts, tests fail). **Every local `docker compose` command must pass both `compose.yml` and `compose.dev.yml`** (the dev overlay mounts the repo at `/var/www`): never run `docker compose` with only `compose.yml`, and do not rely on `compose.override.yml` (this project does not use one). Either repeat `-f compose.yml -f compose.dev.yml` on every command, or export `COMPOSE_FILE=compose.yml:compose.dev.yml` in the shell:
 
 1. **Start/build dev stack:**
 
    ```bash
    docker compose -f compose.yml -f compose.dev.yml up -d --build
+   ```
+
+   Mounts are fixed at container creation: a container started without the dev overlay (or before the overlay existed) has no repo bind mounts and serves only the baked `src/`. Recreate it with both files to restore live mounts:
+
+   ```bash
+   docker compose -f compose.yml -f compose.dev.yml up -d --force-recreate --no-deps app
    ```
 
 2. **Run guard test suite** (AFM bounded, log-forwarded form; every element is mandatory):
