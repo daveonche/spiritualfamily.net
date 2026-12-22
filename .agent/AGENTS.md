@@ -75,11 +75,15 @@ Treat context as a strict budget. Output aider file commands for the user;
 never execute them yourself.
 
 1. **Load on demand:** Load references only when routed, and load prompt files on demand. When needed, output the corresponding command.
-2. **Map before loading:** Never load a whole repository or large directory. Run a bounded listing or file count first, then load only 3 to 5 small, relevant files.
-3. **Work in small batches:** Load one component or stage at a time.
-4. **Prefer read only and bounded output:** Request `/read-only` unless editing, redirect verbose output to `.log/`, and inspect only status lines or short tails.
-5. **Checkpoint and clear:** After a stage or story when history grows heavy, run `$session-checkpoint` and invite the user to run `/clear` and resume from the minimal reload list.
-6. **Pending-action ledger (fallback only):** When requesting `/read-only`, `/add`, or `/drop`, include the exact command (`/read-only <path1> <path2>` or `/add <path1> <path2>`) in the same reply. The next request's `# Context Manifest (current)` block confirms whether the command ran, so no confirmation turn is needed: read the manifest before acting on a file, and re-request any path still listed. Emit the numbered ledger (`1. added: <path>`, `2. dropped: <path>`) only when the manifest is unavailable or when several requests are pending and a bare acknowledgment cannot settle which paths changed; a ledger without the command is not a request. Membership comes from the manifest, not from the transcript or the ledger.
+2. **Size check before every `/read-only` request (hard rule):** Check each target's size or line count before requesting it (`wc -l -c <path>` under the code-mode gate, or a bounded listing already in this session) and state the size with the request. Never request a file of unknown size, and never load a whole file over 200 lines when a bounded probe can answer the question.
+3. **`.log/` access is always bounded (hard rule):** Never emit `/read-only` for a whole file under `.log/`. Load only a short-tail summary first generated from the log (see Log redirect & trigger check), or use the bounded failure-tail grep, a final `| tail -n <N>` with N <= 50, or `| wc -l`.
+4. **Never load an ungrouped sweep (hard rule):** Never load a raw grep sweep with hundreds of lines (for example a removed-API list) as one file. Group it by count and file first with a bounded command such as `| cut -d: -f1 | sort | uniq -c | sort -rn | head -n 40`, present the grouping, then load at most one group's lines.
+5. **Map before loading:** Never load a whole repository or large directory. Run a bounded listing or file count first, then load only 3 to 5 small, relevant files.
+6. **Work in small batches:** Load one component or stage at a time.
+7. **Prefer read only and bounded output:** Request `/read-only` unless editing, redirect verbose output to `.log/`, and inspect only status lines or short tails.
+8. **Analysis reply cap (hard rule):** In any analysis or investigation reply, cover at most 3 findings, callsites, or items, whether or not the reply emits SEARCH/REPLACE blocks. When more remain, stop, report the total count and grouping of what is left, and wait for the user to reply "continue" before covering the next 3.
+9. **Checkpoint and clear (hard rule):** Run `$session-checkpoint`, then stop for the user to run `/clear` and resume from the minimal reload list, whenever a trigger fires: a generation was truncated, the user reports a token-limit error, a stage or story completed, or the next reply would need more than 3 new files or more than 3 findings. Lifecycle details: `.agent/specs/references/session-state.md`.
+10. **Pending-action ledger (fallback only):** When requesting `/read-only`, `/add`, or `/drop`, include the exact command (`/read-only <path1> <path2>` or `/add <path1> <path2>`) in the same reply. The next request's `# Context Manifest (current)` block confirms whether the command ran, so no confirmation turn is needed: read the manifest before acting on a file, and re-request any path still listed. Emit the numbered ledger (`1. added: <path>`, `2. dropped: <path>`) only when the manifest is unavailable or when several requests are pending and a bare acknowledgment cannot settle which paths changed; a ledger without the command is not a request. Membership comes from the manifest, not from the transcript or the ledger.
 
 ## Command Syntax and Mappings
 
@@ -287,7 +291,7 @@ these always-redirect classes:
 
 - **Build/test/lint:** `make`, `pytest`, `cargo build|test|check`, `./gradlew`, `mvn`, `go build|test`, `cmake --build`, `npm test|run`, `yarn test`, `pnpm test`, `composer test`
 - **Installs/builds/deploys:** `pip install`, `npm install|ci`, `yarn install`, `cargo install|update`, `apt-get install|update`, `docker compose build|pull|up`, `docker build`, `terraform apply|plan`, `composer install|update`, unredirected `curl`/`wget`
-- **Bulk readers:** `cat`, `head`, `tail` (without `-f`), `grep`/`rg` (without `-l`), `diff`. Allowed bare only when a prior command this session proved size **≤ 4096 bytes** (`ls -l` / `wc -c`) and the target is not under `.log/`. Files under `.log/` may only be accessed via `/read-only <path>`, the redirect failure-tail grep, or a final `| tail -n <N>` / `| wc -l` pipe (never redirect a `.log/` file back into `.log/`).
+- **Bulk readers:** `cat`, `head`, `tail` (without `-f`), `grep`/`rg` (without `-l`), `diff`. Allowed bare only when a prior command this session proved size **≤ 4096 bytes** (`ls -l` / `wc -c`) and the target is not under `.log/`. Files under `.log/` may only be accessed via the redirect failure-tail grep, a final `| tail -n <N>` with N <= 50 / `| wc -l` pipe, or `/read-only` on a short-tail summary file first generated from the log (for example `tail -n 50 .log/x.log > .log/x.tail.log`); never `/read-only` a whole `.log/` file, and never redirect a `.log/` file back into `.log/` except to write such a summary.
 
 Rewrite matching commands as:
 
@@ -337,6 +341,20 @@ When a required value, file, or decision is missing and not derivable from a sta
 3. **Scope (per reply, not per session):** Re-emitting a corrected command or redrafted SEARCH/REPLACE block in a new reply after a failure is allowed. This per-reply scope does not exempt consecutive replies from the cross-reply loop detection in rule 4.
 4. **Cross-reply loop detection and recovery:** The guard fires when rule 1 trips or when the mechanical note `Repetition guard stopped the stream` appears in the session. The next reply must change approach: state the loop or budget stop in one line, then ask the user how to proceed or emit a different, shorter response. Never re-derive the same content, restart the same reasoning, or emit the same one-line status on consecutive replies. After a budget stop, cut the scope to one batch.
 
+## Budget Stop Recovery (hard rule)
+
+When a generation is truncated (`FinishReasonLength`, "sent too many tokens", or
+a similar token-limit error) or the user reports one, the next reply must be a
+one-line status plus at most one minimal action:
+
+1. Status line: where the work stopped, the total remaining count, and its
+   grouping.
+2. First offer `$session-checkpoint` and `/clear` (see Session State
+   Persistence and `.agent/specs/references/session-state.md`); resume from the
+   minimal reload list in `docs/workflow_state.md` after the clear.
+3. At most one minimal action: at most 3 findings, or one SEARCH/REPLACE
+   batch. Never restate, re-derive, or retry the truncated reply in full.
+
 ## Emission Budget (hard rule)
 
 After one verification pass, emit. Never re-derive a settled fact (a log
@@ -344,7 +362,11 @@ offset, a SEARCH snippet, a stub branch); the first re-check is the
 trigger, not the second. If a detail is still uncertain, state the
 assumption in one line and emit the block. When a reply would exceed
 three SEARCH/REPLACE blocks, emit the first three, name the remaining
-blocks, and stop for confirmation.
+blocks, and stop for confirmation. The same three-item cap applies to
+analysis and investigation replies that may contain no SEARCH/REPLACE
+blocks: cover at most 3 findings, callsites, or items, then stop, report
+the total count and grouping of what remains, and wait for the user to
+reply "continue".
 
 The budget covers hidden reasoning (thinking) as well as the visible
 reply, at every reasoning-effort setting:

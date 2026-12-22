@@ -115,6 +115,22 @@ the remaining blocks, and continue after the user confirms application —
 never re-compose applied content from memory: the applied file state is
 the source for the next block's SEARCH (re-request the file if unsure).
 
+The same caps apply to analysis and findings, not only SEARCH/REPLACE
+blocks:
+
+- Cover at most 3 findings, callsites, or items per reply, whether or not
+  the reply emits SEARCH/REPLACE blocks. When more remain, stop, report
+  the total count and grouping, and wait for the user to reply "continue".
+- Check a file's size or line count before requesting `/read-only`, and
+  never load a whole `.log/` file or an ungrouped grep sweep; use the
+  bounded probes in `.agent/AGENTS.md` (Context Window Management).
+- After a truncated generation or a token-limit error, follow Budget Stop
+  Recovery in `.agent/AGENTS.md`: one-line status, offer
+  `$session-checkpoint` and `/clear` first, then at most one minimal
+  action.
+- Treat checkpoint + clear as a hard trigger when context is heavy or
+  after a truncation (see `.agent/specs/references/session-state.md`).
+
 Guided Verification walkthrough — present the plan's verification steps one at a time, in order:
 
 1. Present the action: for a command, emit it as a single-line fenced bash code block so the user can run it (per the code-mode gate in `.agent/AGENTS.md`); for an interaction, give the precise instruction.

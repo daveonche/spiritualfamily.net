@@ -85,8 +85,8 @@ max-chat-history-tokens: 8000
 ## hide reasoning text cannot be counted; cap those with
 ## reasoning-effort or thinking-tokens above.
 set-env:
-  - AIDER_REASONING_BUDGET_CHARS=90000
-  - AIDER_REPLY_BUDGET_CHARS=120000
+  - AIDER_REASONING_BUDGET_CHARS=128000
+  - AIDER_REPLY_BUDGET_CHARS=256000
 #  - AIDER_REPETITION_GUARD=0
 
 #################
