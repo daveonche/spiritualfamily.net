@@ -1,5 +1,5 @@
 # Switch with /model Genius
-- name: openrouter/google/gemini-4-neon
+- name: openrouter/anthropic/claude-sonnet-5.6
   edit_format: diff
   extra_params:
     extra_body:
@@ -25,6 +25,19 @@
         data_collection: "deny"
 
 # Switch with /model Architect
+- name: openrouter/subquadratic/subq-savant-1.5
+  edit_format: diff
+  extra_params:
+    extra_body:
+      # reasoning_effort: "max"
+      reasoning:
+        exclude: true
+      provider:
+        sort: "price"
+        allow_fallbacks: false
+        data_collection: "deny"
+
+# Switch with /model Editor
 - name: openrouter/deepseek/deepseek-v4.1-flash-1017
   edit_format: diff
   extra_params:
@@ -37,7 +50,7 @@
         allow_fallbacks: true
         data_collection: "deny"
 
-# Switch with /model Editor
+# Switch with /model Helper
 - name: openrouter/z-ai/glm-5.3-flash
   edit_format: diff
   extra_params:

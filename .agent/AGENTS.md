@@ -31,8 +31,9 @@ orchestrator command or a mapped `$<category>-<promptname>` command is invoked.
   unit testing, and conditional dependency management.
   Entry point: `.agent/workflows/phases/post-scaffolding-chain/SKILL.md`
 - `$code-review [path]`: Load `.agent/workflows/code/review/SKILL.md`. Ensure
-  `/ask` mode, review the repository or given path, ask for coding conventions,
-  and request `/code proceed` before edits. Include the security pass.
+  `/ask` mode using the STEP 1 mode gate text in Workflow Orchestration Mode,
+  review the repository or given path, ask for coding conventions, and request
+  `/code proceed` before edits. Include the security pass.
 - `$code-pentest`: Load `.agent/workflows/code/pentest/SKILL.md`. Run an
   authorized pentest with a `[STOP]` gate confirming written authorization.
   This command is also used by both chains at the production stage.
@@ -90,8 +91,9 @@ bounded pipeline output over requesting a whole `.log/` file.
 ## Placeholder Convention
 
 Replace placeholders such as `[promptname]`, `[category]`, and `[filename]`
-with actual context values. Output structural markers such as `[STEP n]` and
-`[STOP - ...]` verbatim.
+with actual context values; treat every bracketed or angle-bracketed token in a
+quoted template (including `<version>`) this way. Output structural markers
+such as `[STEP n]` and `[STOP - ...]` verbatim.
 
 ## Project Framework Detection
 
@@ -110,13 +112,16 @@ Before creating or editing files, match the task against this table:
 | Task touches | Reference to load |
 | :--- | :--- |
 | `.github/workflows/*.yml`/`*.yaml` or CI/CD config | `.agent/specs/references/ci-cd-best-practices.md` |
-| CI/CD pipeline design, review, hardening, or production deployment task (activates `$deployment-release`, loading CI/CD and Coolify specs when matched) | `.agent/workflows/deployment/release/SKILL.md` |
+| CI/CD pipeline design, review, hardening, or production deployment task | `.agent/workflows/deployment/release/SKILL.md` |
 | `*.sh` scripts | `.agent/specs/references/bash-scripts.md` |
 | `AGENTS.md` files (including repo-root test command format) | `.agent/specs/AFM.md` |
 | `*.md` documentation | `.agent/specs/references/github-flavored-markdown.md` |
-| `SKILL.md` prompt files | `.agent/specs/references/agent-skills.md` |
+| `SKILL.md` prompt file format | `.agent/specs/references/agent-skills.md` |
+| Skill creation, improvement, evals, benchmarking, or description optimization | `.agent/specs/skill-creator/SKILL.md` |
+| `.agent/specs/` pack files (`SKILL.md`, `SKILL.meta.md`, `rules/`, pack `references/`) | `.agent/specs/references/spec-pack-standard.md` |
+| `.agent/workflows/` pack files (`SKILL.md`, `SKILL.meta.md`, `references/`) | `.agent/specs/references/workflow-pack-standard.md` |
 | `Dockerfile*`, `*.dockerfile`, `.dockerignore`, `compose.yml`, `compose.yaml`, `docker-compose*.yml`/`*.yaml`, or Docker/Compose layout (`docker/<service>/`, `.log/<service>.log`, in-container commands) | `.agent/specs/docker/SKILL.md` |
-| Framework identified by Project Framework Detection | `.agent/specs/<framework>/SKILL.md` (e.g., `elgg/SKILL.md`, `rails/SKILL.md`), discovered by scanning `.agent/specs/` |
+| Framework identified by Project Framework Detection | `.agent/specs/<framework>/SKILL.md` (e.g., `elgg/SKILL.md`, `rails/SKILL.md`), discovered by scanning `.agent/specs/`, then `.agent/specs/<framework>/rules/index.md` and only the topic rule files under `.agent/specs/<framework>/rules/` that the current task touches (e.g., views, routing, database, helpers for a view-rendering task) |
 | Coolify administration (instances, apps, services, networking, notifications, security, MCP, Cloudflare Tunnels) | `.agent/specs/coolify/SKILL.md` |
 | Pentest tools (`nmap`, `sqlmap`, `nuclei`, `httpx`, `katana`, `subfinder`, `naabu`, `semgrep`, `bandit`) or `.agent/specs/pentest/` | `.agent/specs/pentest/SKILL.md` |
 | `*.php` files or PHP language guidance | `.agent/specs/php-best-practices/SKILL.md` |
@@ -131,13 +136,12 @@ Routing rules:
    confirmed loaded this session.
 2. Never load a reference "just in case"; load only on a match.
 3. When a `SKILL.md` is added to context, verify it includes the Convention
-   Check Reminder line. If missing, request permission and `/add` access before
-   editing it (never edit a read-only file), then continue.
-4. When a framework pack is matched, also request
-   `.agent/specs/<framework>/rules/index.md` and the topic rule files the
-   current task touches (for example `views`, `routing`, `database`, and
-   `helpers` for a view-rendering task). The pack's own "Before advising"
-   step requires them; loading only the pack `SKILL.md` is not enough.
+   Check Reminder line: ``**Convention Check Reminder:** Before creating or editing any file, check the Conventions Reference Routing table in `.agent/AGENTS.md` and load the matching reference via `/read-only` before proceeding.``
+   If missing, request permission and `/add` access before editing it (never
+   edit a read-only file), then continue.
+4. When a framework is detected, request `.agent/specs/<framework>/rules/index.md`
+   and only the topic rule files it lists that the current task touches; never
+   request the whole rules directory.
 
 ## Session State Persistence
 
@@ -219,8 +223,9 @@ the immediate next step.
 - `.agent/AGENTS.md`
 - The repository root `AGENTS.md`
 - `docs/workflow_state.md`
-- The active framework pack's `rules/index.md` and the task-matched topic
-  rule files while a story is in progress
+- While a story is in progress: the active framework's
+  `.agent/specs/<framework>/rules/index.md` and the topic rule files under
+  `.agent/specs/<framework>/rules/` that the current task touches
 
 Scope: this rule applies whenever this file is in context, whether or not
 an orchestrator command was invoked; it is not gated on workflow mode.
