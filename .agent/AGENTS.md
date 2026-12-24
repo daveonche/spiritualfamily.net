@@ -84,6 +84,11 @@ never execute them yourself.
 8. **Analysis reply cap (hard rule):** In any analysis or investigation reply, cover at most 3 findings, callsites, or items, whether or not the reply emits SEARCH/REPLACE blocks. When more remain, stop, report the total count and grouping of what is left, and wait for the user to reply "continue" before covering the next 3.
 9. **Checkpoint and clear (hard rule):** Run `$session-checkpoint`, then stop for the user to run `/clear` and resume from the minimal reload list, whenever a trigger fires: a generation was truncated, the user reports a token-limit error, a stage or story completed, or the next reply would need more than 3 new files or more than 3 findings. Lifecycle details: `.agent/specs/references/session-state.md`.
 10. **Pending-action ledger (fallback only):** When requesting `/read-only`, `/add`, or `/drop`, include the exact command (`/read-only <path1> <path2>` or `/add <path1> <path2>`) in the same reply. The next request's `# Context Manifest (current)` block confirms whether the command ran, so no confirmation turn is needed: read the manifest before acting on a file, and re-request any path still listed. Emit the numbered ledger (`1. added: <path>`, `2. dropped: <path>`) only when the manifest is unavailable or when several requests are pending and a bare acknowledgment cannot settle which paths changed; a ledger without the command is not a request. Membership comes from the manifest, not from the transcript or the ledger.
+11. **Size check before content (hard rule):** Run `wc -l -c` (or a bounded listing) before reading any file whose size is unknown, including plugin files under `src/mod` and `src/vendor`.
+12. **Bound line-dumping commands (hard rule):** Any command that prints file lines (`sed -n`, `tail`, `head`, `grep` without `-l`) must bound output width (e.g. `| cut -c1-300`) unless the file's size was already proven small (`<= 4096` bytes) this session.
+13. **Stop on oversized output (hard rule):** Output over roughly 50 lines or 8 KB is a stop signal: never re-run the same probe; refine it first (filters, counts, head/tail, cut).
+14. **Database probes (hard rule):** Start with an aggregate/count or a filtered query using `WHERE` and `LIMIT`; never `SELECT` an entire table or list all rows of a large table (e.g. access collections). Cap returned rows (e.g. `LIMIT 50`).
+15. **Log reads (hard rule):** Tail only the relevant message class/level and strip or truncate the structured payload (e.g. `grep -E 'ERROR|WARNING' | cut -c1-300`); keep `N <= 20`.
 
 ## Command Syntax and Mappings
 
@@ -301,6 +306,8 @@ mkdir -p .log && [command] > .log/[name].log 2>&1 && echo OK || { echo FAILED; g
 
 Exempt: `wc`, `ls` of a single directory, `grep -l`, final `| tail -n <N>` or `| wc -l`, and the redirect status/tail itself.
 
+**Log reads (hard rule):** When tailing application logs, filter to the relevant message class/level and strip or truncate the structured payload, including `"backtrace"` arrays (e.g. `grep -E 'ERROR|WARNING' | cut -c1-300`); keep `N <= 20`.
+
 **Container HTTP checks (hard rule):** Load `.agent/specs/docker/SKILL.md` (Gotchas) before any HTTP check against a stack service.
 
 **Code-mode gate (hard rule):** Never emit executable commands in `/ask` mode. Ask the user to switch to `/code` and reply `run command`, then emit each command in its own triple-backtick `bash` fence (never quadruple fences, never `/run`) on one physical line (use `;` for loops/conditionals and separate `-m "..."` flags for commit bodies). Ask the user to reply "done" after verification commands. Documentation-only blocks are exempt.
@@ -317,7 +324,7 @@ out=$(git --no-pager log --grep='<keyword>' --format='%h %ad %s' --date=short); 
 
 and `git --no-pager show <hash> --no-patch --format='%B'`. Ask only when both are empty. Record newly generated operational values in that step's commit body.
 
-**Bounded probes (hard rule):** Scope searches narrowly (a package directory or prior listing, never `/`) with `timeout <N>`. Prefer `grep -rl` for file discovery.
+**Bounded probes (hard rule):** Scope searches narrowly (a package directory or prior listing, never `/`) with `timeout <N>`. Prefer `grep -rl` for file discovery. Line-dumping commands (`sed -n`, `tail`, `head`, `grep` without `-l`) must cap output width (e.g. `| cut -c1-300`) unless the file was already proven `<= 4096` bytes this session. Database inspection must run an aggregate/count or a filtered query with `WHERE` and `LIMIT` before listing rows; never `SELECT` an entire table or list all rows of a large table (e.g. access collections), and cap rows (e.g. `LIMIT 50`). Output over roughly 50 lines or 8 KB is a stop signal: refine the probe (filters, counts, head/tail, cut) instead of re-running it. Check `wc -l -c` (or a bounded listing) before reading any unknown-size file, including plugin files under `src/mod` and `src/vendor`.
 
 **SEARCH/REPLACE edit hygiene (hard rule):** Emit every file creation or edit as a complete SEARCH/REPLACE block (never bare fenced file contents):
 
