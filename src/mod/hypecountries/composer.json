@@ -20,8 +20,5 @@
 		"psr-0": {
 			"": "classes/"
 		}
-	},
-	"require": {
-		"npm-asset/svg-country-flags": "^1.2"
 	}
 }
