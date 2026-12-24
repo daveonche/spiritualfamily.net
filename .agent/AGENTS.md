@@ -114,6 +114,22 @@ still missing after one re-request, emit a bounded listing of
 actual file name; if the listing is empty, report the gap and stop.
 Detection is read only and never modifies or generates files.
 
+## Forked Third-Party Code
+
+When a consumer project tracks forked third-party code (a forked plugin,
+package, or vendor tree), the fork's default branch is the single source of
+truth and the tracked `<plugin-dir>` is a synced mirror. Before creating or
+editing ANY file under `<plugin-dir>`, the change must already exist as a
+committed and pushed commit on the fork's default branch. No in-place edits,
+no patch series, and no `git clone`/`cp -a` into `<plugin-dir>` (a nested
+`.git` becomes a gitlink and the files never enter the parent commit).
+Clone/push over SSH only. Never push fork commits to a feature, port, or PR
+branch, and never sync with `git archive | tar -x` alone (it leaves stale files
+behind). Full commands (branch detection, branch reconciliation,
+`rsync --delete` sync with a `git archive` fallback, `diff -rq` verification,
+and how to adapt the placeholders for a project):
+`.agent/specs/references/forked-third-party-code.md`.
+
 ## Conventions Reference Routing
 
 Before creating or editing files, match the task against this table:
@@ -137,6 +153,7 @@ Before creating or editing files, match the task against this table:
 | HTML, CSS, client-side JS, or modern web UI tasks | `.agent/specs/modern-web-guidance/SKILL.md` |
 | `docs/workflow_state.md` lifecycle (start, end, `$session-checkpoint`, completion, or porting the state pointer test) | `.agent/specs/references/session-state.md` |
 | `tmp/upstream/` read-only upstream source material | `.agent/specs/references/upstream-materials.md` |
+| Forked third-party code tracked in a consumer project (`tmp/<plugin>-fork`, vendored fork sync, fork branch/PR prompts) | `.agent/specs/references/forked-third-party-code.md` |
 
 Routing rules:
 
@@ -311,6 +328,33 @@ Exempt: `wc`, `ls` of a single directory, `grep -l`, final `| tail -n <N>` or `|
 **Container HTTP checks (hard rule):** Load `.agent/specs/docker/SKILL.md` (Gotchas) before any HTTP check against a stack service.
 
 **Code-mode gate (hard rule):** Never emit executable commands in `/ask` mode. Ask the user to switch to `/code` and reply `run command`, then emit each command in its own triple-backtick `bash` fence (never quadruple fences, never `/run`) on one physical line (use `;` for loops/conditionals and separate `-m "..."` flags for commit bodies). Ask the user to reply "done" after verification commands. Documentation-only blocks are exempt.
+
+**Single-line commands only (hard rule):** The command runner is dash (`/bin/sh`) on Linux and executes one physical line per command. Never emit a multi-line script, a here-doc (`<<EOF`), or a line continuation (`\` followed by a newline) in any emitted command, because every line after the first would run as a separate command and fail. For edits, use one of these single-line forms:
+
+- Simple replacement: `sed -i "s/old/new/g" <file>`
+- Multiple ordered edits in one `sed` invocation: `sed -i -e "s/old/new/g" -e "s/other/another/g" <file>`
+- Multi-line regex edit: `perl -0pi -e 's/old\nlines/new\nlines/g' <file>`
+- Programmatic edit in one line: `python3 -c "import pathlib; p = pathlib.Path('<file>'); p.write_text(p.read_text().replace('old', 'new'))"`
+- Insert a block at a known line number: `printf '\t%s\n' 'line one' 'line two' > .log/snippet.txt && sed -i '<line>r .log/snippet.txt' <file>`
+- Insert a block after an anchor line: `n=$(grep -nF 'anchor' <file> | cut -d: -f1) && sed -i "${n}r .log/snippet.txt" <file>`
+
+Forbidden in emitted commands: `python3 - <<'EOF'`, multi-line `sed -i` scripts, multi-line `python3 -c "..."`, and multi-line `sh -c '...'` quotes. If a change cannot be expressed as one physical line, stop and ask the user to choose another mechanism instead of emitting a multi-line block.
+
+**Anti-pattern (forbidden) and its single-line replacement:**
+
+```bash
+# FORBIDDEN (multi-line here-doc)
+python3 - <<'EOF'
+from pathlib import Path
+p = Path("<file>")
+p.write_text(p.read_text().replace("old", "new"))
+EOF
+```
+
+```bash
+# REQUIRED (single physical line)
+python3 -c "from pathlib import Path; p = Path('<file>'); p.write_text(p.read_text().replace('old', 'new'))"
+```
 
 **Empty-result sentinel (hard rule):** End every bare command or pipeline with an explicit empty marker (log redirects already satisfy this):
 `out=$(<command>); [ -n "$out" ] && printf '%s\n' "$out" || echo "EMPTY: <meaning>"`
