@@ -31,7 +31,7 @@ class PageMenu {
 		$menu->add(\ElggMenuItem::factory([
 			'name' => 'payments:settings',
 			'parent_name' => 'payments',
-			'href' => 'admin/plugin_settings/hypePayments',
+			'href' => 'admin/plugin_settings/hypepayments',
 			'text' => elgg_echo('settings'),
 			'icon' => 'cog',
 			'context' => ['admin'],
