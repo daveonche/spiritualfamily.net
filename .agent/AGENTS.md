@@ -141,6 +141,7 @@ Before creating or editing files, match the task against this table:
 | `*.sh` scripts | `.agent/specs/references/bash-scripts.md` |
 | `AGENTS.md` files (including repo-root test command format) | `.agent/specs/AFM.md` |
 | `*.md` documentation | `.agent/specs/references/github-flavored-markdown.md` |
+| `docs/architecture/**` or architecture design artifacts (core layers, components, architecture diagrams) | `.agent/workflows/architecture/design/SKILL.md` |
 | `SKILL.md` prompt file format | `.agent/specs/references/agent-skills.md` |
 | Skill creation, improvement, evals, benchmarking, or description optimization | `.agent/specs/skill-creator/SKILL.md` |
 | `.agent/specs/` pack files (`SKILL.md`, `SKILL.meta.md`, `rules/`, pack `references/`) | `.agent/specs/references/spec-pack-standard.md` |
@@ -168,6 +169,9 @@ Routing rules:
 4. When a framework is detected, request `.agent/specs/<framework>/rules/index.md`
    and only the topic rule files it lists that the current task touches; never
    request the whole rules directory.
+5. For architecture diagrams, regenerate the PNG only with the in-container
+   command `mmdc -p /home/puppeteer-config.json -i docs/architecture/diagrams/architecture-overview.mmd -o docs/architecture/diagrams/architecture-overview.png`;
+   never pull or run an external mermaid-cli image.
 
 ## Session State Persistence
 
@@ -263,16 +267,23 @@ Run a mechanical sweep at every checkpoint:
 - Before emitting test, verification, or commit commands.
 - Before outputting any `/read-only` or `/add` request.
 - At stage switches, story completion, task wrap up, and `$session-checkpoint`.
+- At task wrap up: when the user says done, or the final verification
+  command passes and no edit is pending.
 - After a task-closing commit, a release command, or a state-pointer
   `Task:` change: the keep set is the standing keepers plus every path
   named in the state pointer's `Reload to resume:` line; drop the rest.
+- When the user reports high context or token usage, or an oversized
+  output (over roughly 50 lines or 8 KB) was pasted into the chat: stop
+  adding work, run the sweep, and recommend `$session-checkpoint` then
+  `/clear` using the `Reload to resume:` list.
 
 Procedure:
 
 1. Mark every in-context file droppable unless needed for the immediate next action, an active standing keeper, or named in the state pointer's `Reload to resume:` line after a task-closing checkpoint.
 2. List each droppable file with a brief reason and output one inline `/drop <path1> <path2>` command in the same reply. Never wait for a separate confirmation turn before outputting `/drop`, and never execute `/drop` yourself. Dropped files remain recoverable with `/read-only <path>`.
-3. If nothing is droppable, state that in one short line and move on.
+3. If nothing is droppable, write the exact line `Context sweep: nothing droppable` and move on.
 4. On the next request, compare the `# Context Manifest (current)` block against the keep set; any droppable path still listed means the sweep did not run, so emit the `/drop` again before the next action.
+5. **Visible marker (hard rule):** Every reply that emits an edit, a `/read-only` or `/add` request, or a test or verification command must end with either the inline `/drop <path1> <path2>` command or the exact line `Context sweep: nothing droppable`. A reply with neither is a skipped sweep.
 
 ## Workflow Orchestration Mode
 
@@ -305,14 +316,16 @@ over SSH. Every git operation that requires authentication (`push`, `fetch`,
 `pull`, `clone`, `ls-remote`) must use an SSH remote, never HTTPS credentials.
 Check the remote with `git --no-pager remote -v` before the first authenticated
 operation in a session; if it shows an `https://` URL, switch it with
-`git --no-pager remote set-url origin <ssh-url>` before proceeding.
+`git --no-pager remote set-url origin <ssh-url>` before proceeding (inside the
+OpenShell sandbox `.git/config` is write-protected: ask the user to run that
+command on the host, or use the SSH URL directly for that one command).
 
 **Log redirect & trigger check (hard rule):** Match the command's first token
 mechanically (never guess that output is short). Never run bare commands in
 these always-redirect classes:
 
 - **Build/test/lint:** `make`, `pytest`, `cargo build|test|check`, `./gradlew`, `mvn`, `go build|test`, `cmake --build`, `npm test|run`, `yarn test`, `pnpm test`, `composer test`
-- **Installs/builds/deploys:** `pip install`, `npm install|ci`, `yarn install`, `cargo install|update`, `apt-get install|update`, `docker compose build|pull|up`, `docker build`, `terraform apply|plan`, `composer install|update`, unredirected `curl`/`wget`
+- **Installs/builds/deploys:** `pip install`, `npm install|ci`, `yarn install`, `cargo install|update`, `apt-get install|update`, `docker compose build|pull|up`, `docker build`, `docker pull`, `docker run` (the image may be pulled), `docker login`, `terraform apply|plan`, `composer install|update`, `git clone`/`git fetch`, unredirected `curl`/`wget`. These classes apply equally to commands emitted for the user to run under the code-mode gate, not only commands executed directly. For an image that might not be local, pull it first with redirect (`mkdir -p .log && docker pull <image> > .log/pull.log 2>&1 && echo OK || { echo FAILED; tail -n 20 .log/pull.log; }`) and bound the container output with `| tail -n 50`.
 - **Bulk readers:** `cat`, `head`, `tail` (without `-f`), `grep`/`rg` (without `-l`), `diff`. Allowed bare only when a prior command this session proved size **≤ 4096 bytes** (`ls -l` / `wc -c`) and the target is not under `.log/`. Files under `.log/` may only be accessed via the redirect failure-tail grep, a final `| tail -n <N>` with N <= 50 / `| wc -l` pipe, or `/read-only` on a short-tail summary file first generated from the log (for example `tail -n 50 .log/x.log > .log/x.tail.log`); never `/read-only` a whole `.log/` file, and never redirect a `.log/` file back into `.log/` except to write such a summary.
 
 Rewrite matching commands as:
@@ -375,7 +388,19 @@ and `git --no-pager show <hash> --no-patch --format='%B'`. Ask only when both ar
 1. **Structure:** Verbatim file path alone on a line, quadruple-backtick fence, `<<<<<<< SEARCH`, `=======`, `>>>>>>> REPLACE`, and closing quadruple fence. Leave `SEARCH` empty only for new files.
 2. **Verbatim SEARCH & recovery:** Copy `SEARCH` verbatim from the in-context file (never from memory). After `SearchReplaceNoExactMatch`, never resend or guess; re-request the file, wait for the fresh copy, and redraft from it.
 3. **First-line guard:** For existing files, never let the first line of `SEARCH` or `REPLACE` end with the target file's base name (aider may strip it and raise `IndexError`); include an unchanged context line above it.
-4. **Incremental emission:** Keep each `REPLACE` under ~30 lines. Chain sequential blocks for larger inserts (anchoring on the prior block's tail); if a chain spans replies, stop at a block boundary, name the remaining blocks, and continue after confirmation.
+4. **Plan first, incremental emission:** Before the first block, list every pending block by file and concern so the plan survives an early stop. Keep each `REPLACE` under ~30 lines and emit at most 3 blocks per reply. Chain sequential blocks for larger inserts (anchoring on the prior block's tail); stop at a block boundary, name the blocks emitted and the blocks remaining, and continue after confirmation.
+5. **Block atomicity:** Never split a block across replies and never stop mid-block. A truncated, cut-off, or rejected block is invalid: never apply it; re-read the file and re-emit the whole block after confirmation.
+
+## Sandbox Workarounds (hard rule)
+
+The assistant runs inside an OpenShell sandbox: host configuration files are read-only or absent, and repository content cannot change host settings. When a command fails on a protected path, use the per-command override below instead of retrying or asking for the host socket.
+
+- **`.git/config` is write-protected:** `git push -u`, `git branch --set-upstream-to`, `git checkout -b --track`, `git remote set-url`, and `git config --local` fail because they write `.git/config`. Use per-command overrides instead: `git --no-pager -c branch.<name>.remote=origin -c branch.<name>.merge=refs/heads/<name> pull` (the same pair works for `status`, `merge`, and `rebase`), `git --no-pager push origin <name>`, `git --no-pager pull origin <name>`, and `git --no-pager checkout -b <name> origin/<name>` (without `--track`). Ask the user to make lasting remote or identity changes on the host.
+- **Commit-msg gate:** never run `git config core.hooksPath`. The launcher exports `GIT_CONFIG_COUNT=1`, `GIT_CONFIG_KEY_0=core.hooksPath`, and `GIT_CONFIG_VALUE_0=.agent/githooks`; when a command needs the gate explicitly, prepend `git --no-pager -c core.hooksPath=.agent/githooks` to `commit`.
+- **Read-only SSH state:** `~/.ssh` is a launcher-generated read-only copy with pinned GitHub host keys. Do not run `ssh-keygen -R` or edit `known_hosts`; for an unknown non-GitHub host, prepend `GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/tmp/known_hosts -o GlobalKnownHostsFile=/home/.ssh/known_hosts"` to that command. SSH remotes need a forwarded agent (`SSH_AUTH_SOCK`); if none exists, ask the user to start `ssh-agent` and run `ssh-add` on the host, and never switch to HTTPS credentials.
+- **Docker:** the host Docker socket is not mounted. Use the daemon provided inside the sandbox (`DOCKER_HOST` is already set). Compose services are sandbox-local: connect through localhost inside the sandbox, and do not expect host-published ports or `host.docker.internal` unless the user's policy exposes them. Do not request `--privileged`, host mounts, `--device`, or extra capabilities; audio (`/dev/snd`) is opt-in only. If a compose file needs one of these, ask the user for a policy profile instead of weakening the command.
+- **Pentest:** only targets authorized in the engagement allowlist are reachable. If a target is blocked, ask the user to add it to the sandbox policy; never probe other hosts or ports to get around it. `naabu` and `nmap -sS` need the pentest profile's `CAP_NET_RAW`; without it use unprivileged modes such as `nmap -sT` (and check `naabu -h` for its connect scan).
+- **Secrets:** API keys are injected by the sandbox gateway and never appear in `env` or `/proc`; never write them into repository files. Repository `.env` values outside `AIDER_*`/`LITELLM_*` are dropped and LLM endpoint variables are ignored; ask the user to export needed values on the host before launch.
 
 ## Grounded Claims (hard rule)
 
@@ -412,12 +437,14 @@ After one verification pass, emit. Never re-derive a settled fact (a log
 offset, a SEARCH snippet, a stub branch); the first re-check is the
 trigger, not the second. If a detail is still uncertain, state the
 assumption in one line and emit the block. When a reply would exceed
-three SEARCH/REPLACE blocks, emit the first three, name the remaining
-blocks, and stop for confirmation. The same three-item cap applies to
-analysis and investigation replies that may contain no SEARCH/REPLACE
-blocks: cover at most 3 findings, callsites, or items, then stop, report
-the total count and grouping of what remains, and wait for the user to
-reply "continue".
+three SEARCH/REPLACE blocks, first list every pending block by file and
+concern, emit only the first three, name the blocks remaining, and stop
+for confirmation. Never emit a partial block: a truncated block is
+invalid and must be re-emitted whole from fresh context. The same
+three-item cap applies to analysis and investigation replies that may
+contain no SEARCH/REPLACE blocks: cover at most 3 findings, callsites,
+or items, then stop, report the total count and grouping of what
+remains, and wait for the user to reply "continue".
 
 The budget covers hidden reasoning (thinking) as well as the visible
 reply, at every reasoning-effort setting:
@@ -448,9 +475,12 @@ Apply edits in small, verified batches, never as one large chunk:
    before emitting the next batch. Fix a failing batch before proposing
    any further edit.
 3. **Name the remaining batches:** When more blocks are pending, list
-   them by file and concern so the plan is visible without reading the
-   whole diff.
-4. **Fresh context only:** Never emit a block for a file whose current
+   every pending block by file and concern before emitting the first
+   block so the plan is visible without reading the whole diff and
+   survives an early stop.
+4. **Batch size:** Emit at most 3 SEARCH/REPLACE blocks per reply; never
+   mix unrelated files or concerns in one batch.
+5. **Fresh context only:** Never emit a block for a file whose current
    content has not been confirmed in context since the last batch;
    re-request it instead.
 

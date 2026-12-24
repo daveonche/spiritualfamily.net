@@ -28,6 +28,26 @@ set -euo pipefail
 # before every key-offering ssh-add and before the socket is finally
 # exported into the container.
 
+# Portable stat wrappers: GNU stat (Linux) takes -c, BSD stat (macOS)
+# takes -f with different format specifiers, so each helper tries GNU
+# first and falls back to BSD. A missing or unstatable path yields empty
+# output, and the callers fail closed on empty values.
+_file_owner_uid() {
+  stat -c %u "$1" 2>/dev/null || stat -f %u "$1" 2>/dev/null || true
+}
+
+_file_mode_string() {
+  stat -c %A "$1" 2>/dev/null || stat -f %Sp "$1" 2>/dev/null || true
+}
+
+_file_mode_octal() {
+  stat -c %a "$1" 2>/dev/null || stat -f %Lp "$1" 2>/dev/null || true
+}
+
+_file_kind() {
+  stat -c %F "$1" 2>/dev/null || stat -f %HT "$1" 2>/dev/null || true
+}
+
 # agent_socket_trusted - Verify a path is a socket owned by this uid.
 #
 # Globals: none
@@ -39,7 +59,7 @@ agent_socket_trusted() {
   local sock="${1:-}"
   local owner=""
   [[ -S "$sock" ]] || return 1
-  owner="$(stat -c %u "$sock" 2>/dev/null || true)"
+  owner="$(_file_owner_uid "$sock")"
   [[ -n "$owner" && "$owner" == "$(id -u)" ]]
 }
 
@@ -69,9 +89,9 @@ agent_socket_bootstrappable() {
   [[ -e "$sock" || -L "$sock" ]] && return 1
   dir="$(dirname -- "$sock")"
   [[ -d "$dir" ]] || return 1
-  owner="$(stat -c %u "$dir" 2>/dev/null || true)"
+  owner="$(_file_owner_uid "$dir")"
   [[ -n "$owner" && "$owner" == "$(id -u)" ]] || return 1
-  modes="$(stat -c %A "$dir" 2>/dev/null || true)"
+  modes="$(_file_mode_string "$dir")"
   [[ -n "$modes" ]] || return 1
   # Bootstrappable only when group and other lack the write bit ("w"
   # at indexes 5 and 8 of the drwxrwxrwx style mode string).
@@ -103,9 +123,9 @@ agent_cache_socket_ready() {
   sock="${dir}/ssh-agent-$(id -u).sock"
   [[ -L "$dir" ]] && return 1
   if [[ -d "$dir" ]]; then
-    owner="$(stat -c %u "$dir" 2>/dev/null || true)"
+    owner="$(_file_owner_uid "$dir")"
     [[ -n "$owner" && "$owner" == "$(id -u)" ]] || return 1
-    modes="$(stat -c %A "$dir" 2>/dev/null || true)"
+    modes="$(_file_mode_string "$dir")"
     [[ "$modes" == "drwx------" ]] || return 1
   elif [[ -e "$dir" ]]; then
     return 1
@@ -135,14 +155,14 @@ agent_socket_report_blocker() {
   local modes=""
   [[ -n "$sock" ]] || return 0
   if [[ -e "$sock" || -L "$sock" ]]; then
-    owner="$(stat -c '%u' "$sock" 2>/dev/null || true)"
-    modes="$(stat -c '%a' "$sock" 2>/dev/null || true)"
+    owner="$(_file_owner_uid "$sock")"
+    modes="$(_file_mode_octal "$sock")"
     if [[ -L "$sock" ]]; then
       printf '  blocker: symlink to %s (owner uid %s).\n' \
-        "$(readlink -- "$sock" 2>/dev/null || true)" \
+        "$(readlink "$sock" 2>/dev/null || true)" \
         "${owner:-unknown}" >&2
     else
-      kind="$(stat -c '%F' "$sock" 2>/dev/null || true)"
+      kind="$(_file_kind "$sock")"
       printf '  blocker: %s owned by uid %s (mode %s).\n' \
         "${kind:-unstatable object}" "${owner:-unknown}" \
         "${modes:-unknown}" >&2
@@ -160,8 +180,8 @@ agent_socket_report_blocker() {
   fi
   # Nothing occupies the path, so bootstrappable failed on the parent.
   dir="$(dirname -- "$sock")"
-  owner="$(stat -c '%u' "$dir" 2>/dev/null || true)"
-  modes="$(stat -c '%A' "$dir" 2>/dev/null || true)"
+  owner="$(_file_owner_uid "$dir")"
+  modes="$(_file_mode_string "$dir")"
   printf '  blocker: the path is clear, but %s is owned by uid %s ' \
     "$dir" "${owner:-unknown}" >&2
   printf '(mode %s), not solely controlled by this uid.\n' \

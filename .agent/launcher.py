@@ -929,8 +929,13 @@ HOME_FILE_SECRET_PATTERNS = (
 # Section headers whose whole body is dropped from the sanitized copy:
 # [include] and [includeIf "..."] pull in files outside the copy, so the
 # referenced content (which may carry credentials or shell helpers) would
-# otherwise be read by git inside the container.
-HOME_FILE_DROPPED_SECTIONS = re.compile(r"^\s*\[include", re.IGNORECASE)
+# otherwise be read by git inside the container. [url "..."] headers whose
+# URL embeds userinfo (https://user:token@host/) are dropped too: the
+# credential lives in the section header, not on the insteadOf line, so
+# matching the insteadOf line alone never removes it.
+HOME_FILE_DROPPED_SECTIONS = re.compile(
+    r"^\s*\[(?:include|url\s+\"[^\"]*://[^/\s\"]*@)", re.IGNORECASE
+)
 
 
 def _sanitized_home_file(source: Path, debug: bool) -> Optional[Path]:
@@ -955,14 +960,17 @@ def _sanitized_home_file(source: Path, debug: bool) -> Optional[Path]:
         kept: list[str] = []
         dropping_section = False
         for line in lines:
-            if HOME_FILE_DROPPED_SECTIONS.match(line):
-                dropping_section = True
-                continue
-            if dropping_section:
-                if line.lstrip().startswith("["):
-                    dropping_section = False
-                else:
+            # A section header both ends any previous dropped section and
+            # decides whether this new section is dropped as a whole, so
+            # consecutive dropped sections are handled correctly.
+            if line.lstrip().startswith("["):
+                dropping_section = bool(
+                    HOME_FILE_DROPPED_SECTIONS.match(line)
+                )
+                if dropping_section:
                     continue
+            elif dropping_section:
+                continue
             if any(
                 pattern.search(line) for pattern in HOME_FILE_SECRET_PATTERNS
             ):
@@ -2008,6 +2016,23 @@ def _repo_env_keys(env_file: Path) -> set[str]:
     return keys
 
 
+# Credential helper names that exist on the host only and cannot run inside
+# the Linux container. Helpers ending in ".exe" are Windows binaries (Docker
+# Desktop for Windows); "desktop" is Docker Desktop for macOS and
+# "osxkeychain" is the macOS default CLI helper. Every registry operation
+# that consults a missing helper fails inside the container, so these
+# entries are dropped from the sanitized copy (see _sanitize_docker_config).
+HOST_ONLY_CREDENTIAL_HELPERS = frozenset({"desktop", "osxkeychain"})
+
+
+def _host_only_credential_helper(helper: str) -> bool:
+    """Return True when a credential helper cannot run in the container."""
+    return (
+        helper.endswith(".exe")
+        or helper in HOST_ONLY_CREDENTIAL_HELPERS
+    )
+
+
 def _sanitize_docker_config(host_docker_dir: Path, debug: bool) -> Optional[Path]:
     """Return a Docker config directory that works inside the container.
 
@@ -2015,10 +2040,13 @@ def _sanitize_docker_config(host_docker_dir: Path, debug: bool) -> Optional[Path
     ~/.docker/config.json. That helper is a Windows binary, executable on
     the host only through WSL interop; inside the container every registry
     operation that consults it (resolving a build frontend, pulling a base
-    image) fails with "executable file not found in $PATH". Helper entries
-    ending in .exe are therefore dropped from a copy written to the
-    launcher-private cache, and that copy is mounted at /home/.docker
-    instead of the host directory. Inline "auths" credentials are dropped
+    image) fails with "executable file not found in $PATH". Docker Desktop
+    for macOS and the macOS default CLI write "desktop" and "osxkeychain"
+    respectively, which are equally missing inside the Linux container.
+    Host-only helper entries (see HOST_ONLY_CREDENTIAL_HELPERS) are
+    therefore dropped from a copy written to the launcher-private cache,
+    and that copy is mounted at /home/.docker instead of the host
+    directory. Inline "auths" credentials are dropped
     unless AIDER_FORWARD_REGISTRY_AUTH=1 opts in, and the copy contains
     only config.json (other host-side files are not carried over).
 
@@ -2050,7 +2078,9 @@ def _sanitize_docker_config(host_docker_dir: Path, debug: bool) -> Optional[Path
 
     dropped: list[str] = []
     creds_store = doc.get("credsStore")
-    if isinstance(creds_store, str) and creds_store.endswith(".exe"):
+    if isinstance(creds_store, str) and _host_only_credential_helper(
+        creds_store
+    ):
         del doc["credsStore"]
         dropped.append(creds_store)
     cred_helpers = doc.get("credHelpers")
@@ -2058,12 +2088,16 @@ def _sanitize_docker_config(host_docker_dir: Path, debug: bool) -> Optional[Path
         filtered = {
             registry: helper
             for registry, helper in cred_helpers.items()
-            if not (isinstance(helper, str) and helper.endswith(".exe"))
+            if not (
+                isinstance(helper, str)
+                and _host_only_credential_helper(helper)
+            )
         }
         dropped.extend(
             helper
             for helper in cred_helpers.values()
-            if isinstance(helper, str) and helper.endswith(".exe")
+            if isinstance(helper, str)
+            and _host_only_credential_helper(helper)
         )
         if filtered:
             doc["credHelpers"] = filtered
@@ -2120,6 +2154,77 @@ def _sanitize_docker_config(host_docker_dir: Path, debug: bool) -> Optional[Path
     return sanitized_dir
 
 
+def _host_pulse_socket() -> Optional[Path]:
+    """Return the host PulseAudio Unix socket to forward, or None.
+
+    Accepts only real Unix sockets (Path.is_socket()), because a host
+    whose PulseAudio is not running can leave a plain directory at a
+    conventional path, and mounting it would set PULSE_SERVER to a path
+    no client can connect to. Candidates, in order: the unix: entry of
+    the host PULSE_SERVER, the per-user runtime socket, the system-wide
+    socket, and the WSLg PulseAudio socket used on Windows WSL2.
+    """
+    candidates: list[Path] = []
+    for entry in os.environ.get("PULSE_SERVER", "").split():
+        if entry.startswith("unix:"):
+            path_text = entry[len("unix:"):]
+            if path_text.startswith("path="):
+                path_text = path_text[len("path="):]
+            if path_text:
+                candidates.append(Path(path_text))
+            break
+    uid = os.getuid()
+    candidates.extend([
+        Path(f"/run/user/{uid}/pulse/native"),
+        Path("/run/pulse/native"),
+        Path("/mnt/wslg/PulseServer"),
+    ])
+    return next((c for c in candidates if c.is_socket()), None)
+
+
+def _host_pulse_cookie() -> Optional[Path]:
+    """Return the host PulseAudio cookie file to mount, or None.
+
+    PulseAudio's native protocol authenticates clients with a per-user
+    cookie. WSLg accepts anonymous clients, but a desktop PulseAudio
+    server needs the cookie to be visible inside the container.
+    """
+    candidates: list[Path] = []
+    cookie_env = os.environ.get("PULSE_COOKIE")
+    if cookie_env:
+        candidates.append(Path(cookie_env))
+    home = Path.home()
+    candidates.extend([
+        home / ".config" / "pulse" / "cookie",
+        home / ".pulse-cookie",
+    ])
+    return next((c for c in candidates if c.is_file()), None)
+
+
+def _host_docker_socket() -> Optional[Path]:
+    """Return the host Docker daemon socket to mount, or None.
+
+    Docker Desktop for macOS exposes the daemon socket at
+    ~/.docker/run/docker.sock unless its optional "Allow the default
+    Docker socket to be used" setting creates /var/run/docker.sock, and
+    other managers (Colima, OrbStack, Rancher Desktop) commonly expose a
+    custom path through DOCKER_HOST. Candidates, in order: the unix:
+    entry of DOCKER_HOST, the conventional /var/run/docker.sock, and
+    ~/.docker/run/docker.sock. Only real sockets are accepted: mounting a
+    nonexistent socket path makes the daemon create an empty directory in
+    its place, which silently breaks engine access inside the container.
+    """
+    candidates: list[Path] = []
+    docker_host = os.environ.get("DOCKER_HOST", "")
+    if docker_host.startswith("unix://"):
+        path_text = docker_host[len("unix://"):]
+        if path_text:
+            candidates.append(Path(path_text))
+    candidates.append(Path("/var/run/docker.sock"))
+    candidates.append(Path.home() / ".docker" / "run" / "docker.sock")
+    return next((c for c in candidates if c.is_socket()), None)
+
+
 def run_container(
     workspace_hash: str,
     session_id: str,
@@ -2172,7 +2277,10 @@ def run_container(
 
     if docker_gid is not None:
         command.extend(["--group-add", str(docker_gid)])
-    else:
+    elif sys.platform != "darwin":
+        # macOS has no docker group: Docker Desktop sockets are owned by
+        # the launching user, so no --group-add is needed and the warning
+        # would only be misleading.
         print(
             "Warning: host 'docker' group not found; skipping --group-add. "
             "Docker commands inside the container may fail with permission "
@@ -2190,21 +2298,31 @@ def run_container(
 
     # Docker-outside-of-Docker prerequisite: mounting a nonexistent socket
     # path makes the daemon create an empty directory in its place, which
-    # silently breaks engine access inside the container.
-    if not Path("/var/run/docker.sock").exists():
+    # silently breaks engine access inside the container. The host socket
+    # is resolved first: macOS Docker Desktop, Colima, OrbStack, and
+    # Rancher Desktop commonly expose it at ~/.docker/run/docker.sock or
+    # through DOCKER_HOST instead of /var/run/docker.sock (see
+    # _host_docker_socket).
+    host_docker_socket = _host_docker_socket()
+    if host_docker_socket is None:
         print(
-            "Warning: /var/run/docker.sock does not exist on the host; "
+            "Warning: no Docker daemon socket was found on the host; "
             "Docker commands inside the container will fail (e.g. when the "
             "host reaches its daemon through DOCKER_HOST).",
             file=sys.stderr,
         )
+    else:
+        command.extend([
+            # Docker-outside-of-Docker: the CLI and compose plugin inside
+            # the container drive the host daemon through this socket, so
+            # compose stacks started for debugging are siblings, not nested
+            # containers. It is mounted at /var/run/docker.sock, the CLI's
+            # default location, wherever the socket lives on the host.
+            "-v",
+            f"{host_docker_socket}:/var/run/docker.sock",
+        ])
 
     command.extend([
-        # Docker-outside-of-Docker: the CLI and compose plugin inside the
-        # container drive the host daemon through this socket, so compose
-        # stacks started for debugging are siblings, not nested containers.
-        "-v",
-        "/var/run/docker.sock:/var/run/docker.sock",
         # Same-path bind mount is load-bearing: it gives aider access to the
         # application source code AND makes host paths in compose files and
         # aider config arguments resolve identically inside the container.
@@ -2314,13 +2432,17 @@ def run_container(
     if cache_dir is not None:
         command.extend(["-v", f"{cache_dir}:/home/.cache"])
 
-    if Path(pulse_user_dir).exists():
-        command.extend([
-            "-v",
-            f"{pulse_user_dir}:{pulse_user_dir}",
-            "-e",
-            f"PULSE_SERVER=unix:{pulse_user_dir}",
-        ])
+    pulse_socket = _host_pulse_socket()
+    pulse_cookie = (
+        _host_pulse_cookie() if pulse_socket is not None else None
+    )
+    if pulse_socket is not None:
+        command.extend(["-v", f"{pulse_socket}:{pulse_socket}"])
+        if pulse_cookie is not None:
+            command.extend([
+                "-v",
+                f"{pulse_cookie}:/home/.config/pulse/cookie:ro",
+            ])
 
     # A private tmpfs instead of the host /dev/shm: mounting the host's
     # shared memory would expose other host processes' shm segments to the
@@ -2366,6 +2488,13 @@ def run_container(
         "-e",
         "BUILDX_CONFIG=/home/.cache/buildx",
     ])
+    if pulse_socket is not None:
+        command.extend(["-e", f"PULSE_SERVER=unix:{pulse_socket}"])
+        if pulse_cookie is not None:
+            command.extend([
+                "-e",
+                "PULSE_COOKIE=/home/.config/pulse/cookie",
+            ])
     if ssh_auth_sock and Path(ssh_auth_sock).exists():
         command.extend(["-e", "SSH_AUTH_SOCK"])
 
