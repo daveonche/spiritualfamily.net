@@ -1,0 +1,213 @@
+/* Spiritual Family Theme — Tidypics gallery styling.
+ *
+ * Tidypics registers its stylesheet on the removed `css/elgg` view, so this
+ * replacement is loaded through the theme plugin and the Elgg views system.
+ */
+
+/* Gallery grids */
+.elgg-gallery.tidypics-gallery,
+.elgg-gallery.tidypics-gallery-widget {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+	grid-auto-flow: dense;
+	gap: var(--sft-space-4);
+	align-items: stretch;
+	justify-content: start;
+}
+
+.elgg-gallery.tidypics-gallery-widget {
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 96px), 1fr));
+	gap: var(--sft-space-3);
+}
+
+@supports (grid-template-rows: masonry) {
+	.elgg-gallery.tidypics-gallery,
+	.elgg-gallery.tidypics-gallery-widget {
+		grid-template-rows: masonry;
+	}
+}
+
+.elgg-gallery.tidypics-gallery > li,
+.elgg-gallery.tidypics-gallery-widget > li {
+	display: flex;
+	min-inline-size: 0;
+	margin: 0;
+	padding: 0;
+}
+
+.sft-gallery-card,
+.elgg-gallery.tidypics-gallery > li > *,
+.elgg-gallery.tidypics-gallery-widget > li > * {
+	display: flex;
+	flex-direction: column;
+	inline-size: 100%;
+	min-inline-size: 0;
+}
+
+/* Album and image cards */
+.elgg-module-tidypics-album,
+.elgg-module-tidypics-image {
+	display: flex;
+	flex-direction: column;
+	flex: 1 1 auto;
+	gap: var(--sft-space-2);
+	inline-size: 100%;
+	margin: 0;
+	padding-block: var(--sft-space-3);
+	padding-inline: var(--sft-space-3);
+	background: var(--sft-surface-raised);
+	border: 1px solid var(--sft-border);
+	border-radius: var(--sft-radius-md);
+	box-shadow: var(--sft-shadow-card);
+	text-align: start;
+}
+
+.elgg-module-tidypics-album .elgg-head,
+.elgg-module-tidypics-image .elgg-head {
+	font-family: var(--sft-font-display);
+	font-size: 1.05rem;
+	line-height: 1.2;
+	text-wrap: balance;
+}
+
+.tidypics-heading {
+	color: var(--sft-parchment);
+	text-decoration: none;
+}
+
+.tidypics-heading:hover,
+.tidypics-heading:focus-visible {
+	color: var(--sft-amber);
+}
+
+.elgg-module-tidypics-album .elgg-body a,
+.elgg-module-tidypics-image .elgg-body a {
+	display: block;
+}
+
+.elgg-module-tidypics-album .elgg-body .elgg-photo,
+.elgg-module-tidypics-image .elgg-body .elgg-photo {
+	display: block;
+	inline-size: 100%;
+	block-size: auto;
+	aspect-ratio: 1 / 1;
+	object-fit: cover;
+	border-radius: var(--sft-radius-sm);
+	background: var(--sft-indigo-900);
+}
+
+.elgg-gallery.tidypics-gallery-widget .elgg-photo {
+	display: block;
+	max-inline-size: 100%;
+	block-size: auto;
+	border-radius: var(--sft-radius-sm);
+}
+
+.elgg-module-tidypics-album .elgg-foot .elgg-listing-summary-subtitle {
+	font-family: var(--sft-font-mono);
+	font-size: 0.75rem;
+	line-height: 1.4;
+	color: rgba(245, 237, 224, 0.6);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.elgg-module-tidypics-album,
+	.elgg-module-tidypics-image {
+		transition:
+			transform var(--sft-duration) var(--sft-ease),
+			box-shadow var(--sft-duration) var(--sft-ease),
+			border-color var(--sft-duration) var(--sft-ease);
+	}
+
+	.elgg-module-tidypics-album:hover,
+	.elgg-module-tidypics-image:hover {
+		transform: translateY(-2px);
+		border-color: rgba(242, 169, 59, 0.45);
+		box-shadow: var(--sft-shadow-card), var(--sft-glow-amber);
+	}
+}
+
+/* Image navigation and full photo view */
+.tidypics-album-nav {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: var(--sft-space-2);
+	margin-block: var(--sft-space-3);
+	padding: 0;
+	list-style: none;
+	font-family: var(--sft-font-mono);
+	font-size: 0.8rem;
+	color: rgba(245, 237, 224, 0.7);
+}
+
+.tidypics-album-nav > li {
+	padding: 0;
+}
+
+.tidypics-album-nav a {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-inline-size: 44px;
+	min-block-size: 44px;
+	border: 1px solid var(--sft-border);
+	border-radius: 999px;
+	background: var(--sft-surface-glass);
+}
+
+.tidypics-photo-wrapper {
+	display: grid;
+	justify-items: center;
+	gap: var(--sft-space-3);
+	margin-block: var(--sft-space-4);
+}
+
+.tidypics-photo {
+	display: block;
+	max-inline-size: 100%;
+	block-size: auto;
+	border-radius: var(--sft-radius-md);
+	box-shadow: var(--sft-shadow-card);
+}
+
+/* Sortable album images and selector */
+#tidypics-sort {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+	gap: var(--sft-space-3);
+	margin-block: var(--sft-space-3);
+	padding: 0;
+	list-style: none;
+}
+
+#tidypics-sort > li {
+	inline-size: auto;
+	block-size: auto;
+	cursor: move;
+}
+
+.tidypics-selectalbum-lightbox {
+	max-inline-size: 100%;
+}
+
+/* Galleria slideshow */
+#galleria-slideshow {
+	block-size: 100%;
+	padding: 0 !important;
+}
+
+.galleria-theme-tidypics {
+	position: relative;
+	overflow: hidden;
+	border-radius: var(--sft-radius-md);
+}
+
+.galleria-theme-tidypics .galleria-info-text {
+	background: var(--sft-surface-raised);
+	border: 1px solid var(--sft-border);
+	border-radius: var(--sft-radius-sm);
+	box-shadow: var(--sft-shadow-card);
+	color: var(--sft-parchment);
+}

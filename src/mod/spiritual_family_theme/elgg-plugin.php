@@ -16,6 +16,10 @@ return [
 	'view_extensions' => [
 		'elgg.css' => [
 			'spiritual_family_theme/theme.css' => [],
+			'spiritual_family_theme/tidypics.css' => [],
+		],
+		'admin.css' => [
+			'spiritual_family_theme/tidypics.css' => [],
 		],
 	],
 ];
