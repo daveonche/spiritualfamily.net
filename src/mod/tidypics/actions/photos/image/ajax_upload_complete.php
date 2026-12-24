@@ -32,7 +32,7 @@ if (!($album instanceof TidypicsAlbum)) {
 
 // Create a new batch object to contain these photos
 $batch = new TidypicsBatch();
-$batch->access_id = $album->access_id;
+$batch->access_id = TidypicsTidypics::tp_get_valid_access_id($album->access_id, $album->getOwnerGUID());
 $batch->container_guid = $album->guid;
 
 if ($batch->save()) {

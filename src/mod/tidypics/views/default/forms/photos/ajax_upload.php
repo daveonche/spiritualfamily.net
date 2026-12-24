@@ -86,4 +86,6 @@ echo elgg_format_element('div', [
 	'data-client-width' => $client_image_width,
 	'data-client-height' => $client_image_height,
 	'data-allext' => $allowed_extensions,
+	'data-plupload-script' => elgg_get_simplecache_url('tidypics/js/plupload/plupload.full.min.js'),
+	'data-plupload-ui-script' => elgg_get_simplecache_url('tidypics/js/plupload/jquery.ui.plupload/jquery.ui.plupload.min.js'),
 ], $content);

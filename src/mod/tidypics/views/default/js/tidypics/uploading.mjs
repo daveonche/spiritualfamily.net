@@ -5,8 +5,27 @@ import Ajax from 'elgg/Ajax';
 import messages from 'elgg/system_messages';
 import security from 'elgg/security';
 import i18n from 'elgg/i18n';
-import '../../tidypics/js/plupload/plupload.full.min.js';
-import '../../tidypics/js/plupload/jquery.ui.plupload/jquery.ui.plupload.min.js';
+
+// Expose jQuery globally for the vendored classic plupload scripts
+window.$ = window.jQuery = $;
+
+// jQuery UI 1.14 removed the buttonset widget; minimal shim for plupload's view switcher
+if (typeof $.fn.buttonset !== 'function') {
+	$.fn.buttonset = function() {
+		return this.each(function() {
+			const $set = $(this).addClass('ui-buttonset');
+			$set.find('input[type="radio"], input[type="checkbox"]').each(function() {
+				const $input = $(this);
+				if (typeof $input.button === 'function' && typeof $.fn.checkboxradio === 'function') {
+					$input.button();
+				}
+				if (this.id) {
+					$set.find('label[for="' + this.id + '"]').addClass('ui-button');
+				}
+			});
+		});
+	};
+}
 
 	// manage Spinner manually
 	var ajax = new Ajax(false);
@@ -131,4 +150,23 @@ import '../../tidypics/js/plupload/jquery.ui.plupload/jquery.ui.plupload.min.js'
 		});
 	}
 
-	init();
+	const loadScript = (src) => new Promise((resolve, reject) => {
+		const script = document.createElement('script');
+		script.src = src;
+		script.onload = resolve;
+		script.onerror = reject;
+		document.body.appendChild(script);
+	});
+
+	const uploader = document.getElementById('uploader');
+	const pluploadScript = uploader ? uploader.dataset.pluploadScript : '';
+	const pluploadUiScript = uploader ? uploader.dataset.pluploadUiScript : '';
+
+	if (!pluploadScript || !pluploadUiScript) {
+		console.error('Tidypics: missing plupload script URLs');
+	} else {
+		loadScript(pluploadScript)
+			.then(() => loadScript(pluploadUiScript))
+			.then(() => init())
+			.catch((e) => console.error('Tidypics: failed to load plupload', e));
+	}

@@ -32,7 +32,7 @@ if ($guid) {
 			'batch' => true,
 		]);
 		foreach ($images as $image) {
-			$image->access_id = $access_id;
+			$image->access_id = TidypicsTidypics::tp_get_valid_access_id($access_id, $album->getOwnerGUID());
 			$image->save();
 		}
 		$batches = elgg_get_entities([
@@ -43,7 +43,7 @@ if ($guid) {
 			'batch' => true,
 		]);
 		foreach ($batches as $batch) {
-			$batch->access_id = $access_id;
+			$batch->access_id = TidypicsTidypics::tp_get_valid_access_id($access_id, $album->getOwnerGUID());
 			$batch->save();
 		}
 	}
@@ -53,7 +53,7 @@ if ($guid) {
 
 $album->container_guid = $container_guid;
 $album->owner_guid = elgg_get_logged_in_user_guid();
-$album->access_id = $access_id;
+$album->access_id = TidypicsTidypics::tp_get_valid_access_id($access_id, $album->getOwnerGUID());
 $album->title = $title;
 $album->description = $description;
 if ($tags) {

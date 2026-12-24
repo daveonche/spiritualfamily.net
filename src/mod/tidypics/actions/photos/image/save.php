@@ -22,6 +22,7 @@ $image = get_entity($guid);
 
 $image->title = $title;
 $image->description = $description;
+$image->access_id = TidypicsTidypics::tp_get_valid_access_id(get_input('access_id', $image->access_id), $image->getOwnerGUID());
 if ($tags) {
 	if (is_string($tags)) {
 		$image->tags = elgg_string_to_array($tags);

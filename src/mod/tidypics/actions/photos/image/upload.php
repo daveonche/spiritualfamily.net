@@ -56,7 +56,7 @@ foreach ($_FILES['images']['name'] as $index => $value) {
 	$image->title = $name;
 	$image->container_guid = $album->getGUID();
 	$image->setMimeType($mime);
-	$image->access_id = $album->access_id;
+	$image->access_id = TidypicsTidypics::tp_get_valid_access_id($album->access_id, $album->getOwnerGUID());
 
 	try {
 		$result = $image->save($data);
@@ -85,7 +85,7 @@ foreach ($_FILES['images']['name'] as $index => $value) {
 if (count($uploaded_images)) {
 	// Create a new batch object to contain these photos
 	$batch = new TidypicsBatch();
-	$batch->access_id = $album->access_id;
+	$batch->access_id = TidypicsTidypics::tp_get_valid_access_id($album->access_id, $album->getOwnerGUID());
 	$batch->container_guid = $album->getGUID();
 	if ($batch->save()) {
 		foreach ($uploaded_images as $uploaded_guid) {

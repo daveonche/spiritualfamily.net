@@ -96,6 +96,50 @@ The cutover (old site retired; VPS becomes the single live production) is
 its own future step. Until then, this note governs every dump-source
 decision in the upgrade stories and the runbook.
 
+## Legacy ACCESS_FRIENDS data migration (final cutover)
+
+The old live database still stores `access_id = -2` (`ACCESS_FRIENDS`), which
+Elgg 7 rejects on entity save/update (`ACCESS_FRIENDS is not a valid access
+level. See its documentation in constants.php`, thrown by `ElggEntity`).
+Tidypics maps an album's legacy access id to the album owner's
+`friends_collection` (falling back to private when the owner has none), so
+photo uploads work until the rows are migrated, but any other write to a
+`-2` entity still fails. On 2026-12-22 the local copy held 3301 entity rows
+(3281 `river_object`, 6 `image`, 4 `tidypics_batch`, 3 `hjwall`,
+2 `album`, 2 `file`, 1 `page_top`, 1 `videos`, 1 `page`) and 58 annotation
+rows on `-2`; 369 distinct entity owners had no `friends_collection` ACL and
+3 owners (36, 32900, 85291) had duplicate `friends_collection` rows.
+
+Run after the final production restore, with a verified backup per Step 1:
+
+1. Check the remaining legacy rows:
+
+   ```bash
+   docker exec "$DBM" sh -c 'mariadb -u root -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE" -e "SELECT COUNT(*) AS entities FROM elggjr_entities WHERE access_id = -2; SELECT COUNT(*) AS annotations FROM elggjr_annotations WHERE access_id = -2; SELECT COUNT(*) AS notifications FROM elggjr_site_notifications WHERE access_id = -2;"'
+   ```
+
+2. Migrate each owner's entity rows to their `friends_collection` ACL (lowest
+   id when duplicates exist), then set any remaining `-2` rows (owners without
+   an ACL) to `ACCESS_PRIVATE` (0):
+
+   ```bash
+   docker exec "$DBM" sh -c 'mariadb -u root -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE" -e "UPDATE elggjr_entities e JOIN (SELECT owner_guid, MIN(id) AS acl_id FROM elggjr_access_collections WHERE subtype = \"friends_collection\" GROUP BY owner_guid) a ON a.owner_guid = e.owner_guid SET e.access_id = a.acl_id WHERE e.access_id = -2; UPDATE elggjr_entities SET access_id = 0 WHERE access_id = -2;"'
+   ```
+
+3. Run the same two UPDATE statements for `elggjr_annotations` (using
+   `an.owner_guid` and `an.access_id`):
+
+   ```bash
+   docker exec "$DBM" sh -c 'mariadb -u root -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE" -e "UPDATE elggjr_annotations an JOIN (SELECT owner_guid, MIN(id) AS acl_id FROM elggjr_access_collections WHERE subtype = \"friends_collection\" GROUP BY owner_guid) a ON a.owner_guid = an.owner_guid SET an.access_id = a.acl_id WHERE an.access_id = -2; UPDATE elggjr_annotations SET access_id = 0 WHERE access_id = -2;"'
+   ```
+
+4. Verify both `-2` counts are 0, and migrate `elggjr_site_notifications`
+   the same way if it has rows (it had 0 on the local copy).
+   `elggjr_system_log*` archive tables are audit logs and are not migrated.
+
+5. Spot-check a migrated album (e.g. guid 433) in the browser, then upload a
+   photo and confirm the image is created without the access-level error.
+
 ## Pre-deploy checks
 
 - CI is green on the commit being deployed.

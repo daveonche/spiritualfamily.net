@@ -6,7 +6,7 @@
 
 use \Michelf\MarkdownExtra;
 
-$faq = elgg_get_plugins_path() . 'tidypics/CONFIG.txt';
+$faq = __DIR__ . '/../../../../CONFIG.txt';
 $text = MarkdownExtra::defaultTransform(file_get_contents($faq));
 
 $content = elgg_format_element('div', ['class' => 'elgg-markdown'], $text);

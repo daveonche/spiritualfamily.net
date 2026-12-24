@@ -42,6 +42,13 @@ if ($categories) {
 }
 
 echo elgg_view_field([
+	'#type' => 'access',
+	'#label' => elgg_echo('access'),
+	'name' => 'access_id',
+	'value' => $access_id,
+]);
+
+echo elgg_view_field([
 	'#type' => 'hidden',
 	'name' => 'guid',
 	'value' => $guid,

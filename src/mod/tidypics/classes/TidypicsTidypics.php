@@ -70,6 +70,39 @@ class TidypicsTidypics {
 	}
 
 	/**
+	* Resolve a legacy access id to a valid Elgg 7 access id.
+	*
+	* ACCESS_FRIENDS was migrated to a real friends access collection in Elgg 3 and
+	* is rejected when saving entities in Elgg 7. Map it to the owner's
+	* friends collection when available, otherwise fall back to private so
+	* content is never exposed more broadly than intended.
+	*
+	* @param mixed $access_id  Access id to normalize
+	* @param int   $owner_guid Owner guid used to find the friends collection
+	* @return int
+	*/
+	public static function tp_get_valid_access_id($access_id, $owner_guid = 0) {
+		$access_id = (int) $access_id;
+
+		if ($access_id !== ACCESS_DEFAULT && $access_id !== ACCESS_FRIENDS) {
+			return $access_id;
+		}
+
+		if ($access_id === ACCESS_FRIENDS && (int) $owner_guid > 0) {
+			$collections = elgg_get_access_collections([
+				'owner_guid' => (int) $owner_guid,
+				'subtype' => 'friends',
+			]);
+
+			if ($collections) {
+				return (int) $collections[0]->id;
+			}
+		}
+
+		return ACCESS_PRIVATE;
+	}
+
+	/**
 	* Prepare vars for a form, pulling from an entity or sticky forms.
 	*
 	* @param type $entity

@@ -26,6 +26,15 @@ foreach ($images as $image) {
 }
 echo elgg_format_element('ul', [], $img_list);
 
+$access_id = $batch->access_id ?: $album->access_id;
+
+echo elgg_view_field([
+	'#type' => 'access',
+	'#label' => elgg_echo('access'),
+	'name' => 'access_id',
+	'value' => $access_id,
+]);
+
 $footer = elgg_view_field([
 	'#type' => 'submit',
 	'text' => elgg_echo('save'),

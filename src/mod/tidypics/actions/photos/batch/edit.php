@@ -9,6 +9,7 @@
 $guids = (array) get_input('guid');
 $titles = (array) get_input('title');
 $captions = (array) get_input('caption');
+$access_id = get_input('access_id');
 $tags = (array) get_input('tags');
 
 $not_updated = [];
@@ -30,6 +31,10 @@ foreach ($guids as $key => $guid) {
 
 		// set description appropriately
 		$image->description = $captions[$key];
+
+		if ($access_id !== null && $access_id !== '') {
+			$image->access_id = TidypicsTidypics::tp_get_valid_access_id($access_id, $image->getOwnerGUID());
+		}
 
 		if (is_string($tags[$key])) {
 			$image->tags = elgg_string_to_array($tags[$key]);

@@ -3,9 +3,7 @@
  * Tidypics upgrade action
  */
 
-$plugins_path = elgg_get_plugins_path();
-
-require_once "{$plugins_path}tidypics/version.php";
+require_once __DIR__ . '/../../../version.php';
 
 $local_version = elgg_get_plugin_setting('version', 'tidypics');
 
@@ -15,7 +13,7 @@ if ($version <= $local_version) {
 
 set_time_limit(0);
 
-$base_dir = "{$plugins_path}tidypics/upgrades";
+$base_dir = __DIR__ . '/../../../upgrades';
 
 // taken from engine/lib/version.php
 if ($handle = opendir($base_dir)) {

@@ -24,7 +24,7 @@ class TidypicsBootstrap extends DefaultPluginBootstrap {
 
 	public function activate() {
 		// sets $version based on code
-		require_once elgg_get_plugins_path() . "tidypics/version.php";
+		require_once __DIR__ . "/../version.php";
 
 		$local_version = elgg_get_plugin_setting('version', 'tidypics');
 		if ($local_version === null) {

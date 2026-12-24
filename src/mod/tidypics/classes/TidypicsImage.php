@@ -315,12 +315,11 @@ class TidypicsImage extends ElggFile {
 				$imagick->setImageOrientation(imagick::ORIENTATION_TOPLEFT);
 				$imagick->writeImage($data['tmp_name']);
 				$imagick->clear();
-				$imagick->destroy();
 			} else {
 				// make sure the in memory image size does not exceed memory available
 				$imginfo = getimagesize($data['tmp_name']);
 				$requiredMemory1 = ceil($imginfo[0] * $imginfo[1] * 5.35);
-				$requiredMemory2 = ceil($imginfo[0] * $imginfo[1] * ($imginfo['bits'] / 8) * $imginfo['channels'] * 2.5);
+				$requiredMemory2 = ceil($imginfo[0] * $imginfo[1] * (($imginfo['bits'] ?? 8) / 8) * ($imginfo['channels'] ?? 3) * 2.5);
 				$requiredMemory = (int) max($requiredMemory1, $requiredMemory2);
 
 				$mem_avail = elgg_get_ini_setting_in_bytes('memory_limit');
@@ -461,7 +460,7 @@ class TidypicsImage extends ElggFile {
 		// make sure the in memory image size does not exceed memory available
 		$imginfo = getimagesize($data['tmp_name']);
 		$requiredMemory1 = ceil($imginfo[0] * $imginfo[1] * 5.35);
-		$requiredMemory2 = ceil($imginfo[0] * $imginfo[1] * ($imginfo['bits'] / 8) * $imginfo['channels'] * 2.5);
+		$requiredMemory2 = ceil($imginfo[0] * $imginfo[1] * (($imginfo['bits'] ?? 8) / 8) * ($imginfo['channels'] ?? 3) * 2.5);
 		$requiredMemory = (int) max($requiredMemory1, $requiredMemory2);
 		$image_lib = elgg_get_plugin_setting('image_lib', 'tidypics');
 		if (!TidypicsUpload::tp_upload_memory_check($image_lib, $requiredMemory)) {

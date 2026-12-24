@@ -52,7 +52,7 @@ class TidypicsWatermark {
 		}
 
 		// plugins can do their own watermark and return false to prevent this function from running
-		if (elgg_trigger_plugin_hook('tp_watermark', 'gd', $image, true) === false) {
+		if (elgg_trigger_event_results('tp_watermark', 'gd', ['image' => $image], true) === false) {
 			return;
 		}
 
@@ -65,7 +65,7 @@ class TidypicsWatermark {
 		$textcolor = imagecolorallocatealpha($image, 50, 50, 50, 60);
 
 		// font and location
-		$font = elgg_get_plugins_path() . "tidypics/fonts/LiberationSerif-Regular.ttf";
+		$font = __DIR__ . '/../fonts/LiberationSerif-Regular.ttf';
 		$bbox = imagettfbbox(20, 0, $font, $watermark_text);
 
 		$text_width = $bbox[2] - $bbox[0];
@@ -94,7 +94,7 @@ class TidypicsWatermark {
 		}
 
 		// plugins can do their own watermark and return false to prevent this function from running
-		if (elgg_trigger_plugin_hook('tp_watermark', 'imagick', $filename, true) === false) {
+		if (elgg_trigger_event_results('tp_watermark', 'imagick', ['filename' => $filename], true) === false) {
 			return true;
 		}
 
@@ -117,11 +117,11 @@ class TidypicsWatermark {
 		$img->annotateImage($draw, 0, 0, 0, $watermark_text);
 
 		if ($img->writeImage($filename) != true) {
-			$img->destroy();
+			$img->clear();
 			return false;
 		}
 
-		$img->destroy();
+		$img->clear();
 
 		return true;
 	}
@@ -138,7 +138,7 @@ class TidypicsWatermark {
 		}
 
 		// plugins can do their own watermark and return false to prevent this function from running
-		if (elgg_trigger_plugin_hook('tp_watermark', 'imagemagick', $filename, true) === false) {
+		if (elgg_trigger_event_results('tp_watermark', 'imagemagick', ['filename' => $filename], true) === false) {
 			return;
 		}
 
@@ -160,7 +160,7 @@ class TidypicsWatermark {
 			//create the watermark image if it doesn't exist
 			$commands = [];
 			$commands[] = $im_path . 'convert -size 300x50 xc:grey30 -pointsize 20 -gravity center -draw "fill grey70  text 0,0  \''. $watermark_text . '\'" "'. $user_stamp_base . '_fgnd' . $ext . '"';
-			$commands[] = $im_path . 'convert -size 300x50 xc:black -pointsize 20 -gravity center -draw "fill white  text  1,1  \''. $watermark_text . '\' text  0,0  \''. $watermark_text . '\' fill black  text -1,-1 \''. $watermark_text . '\'" +matte ' . $user_stamp_base . '_mask' . $ext;
+			$commands[] = $im_path . 'convert -size 300x50 xc:black -pointsize 20 -gravity center -draw "fill white  text  1,1  \''. $watermark_text . '\' text  0,0  \''. $watermark_text . '\' fill black  text -1,-1 \''. $watermark_text . '\'" -alpha off ' . $user_stamp_base . '_mask' . $ext;
 			$commands[] = $im_path . 'composite -compose CopyOpacity  "' . $user_stamp_base . "_mask" . $ext . '" "' . $user_stamp_base . '_fgnd' . $ext . '" "' . $user_stamp_base . $ext . '"';
 			$commands[] = $im_path . 'mogrify -trim +repage "' . $user_stamp_base . $ext . '"';
 			$commands[] = 'rm "' . $user_stamp_base . '_mask' . $ext . '"';

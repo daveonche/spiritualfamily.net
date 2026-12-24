@@ -31,7 +31,7 @@ $file = $_FILES[$file_var_name];
 $image = new TidypicsImage();
 $image->container_guid = $album->getGUID();
 $image->setMimeType($file['type']);
-$image->access_id = $album->access_id;
+$image->access_id = TidypicsTidypics::tp_get_valid_access_id($album->access_id, $album->getOwnerGUID());
 $image->batch = $batch;
 
 try {

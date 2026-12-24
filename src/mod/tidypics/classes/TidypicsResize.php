@@ -347,7 +347,7 @@ class TidypicsResize {
 			$img = $img->deconstructImages();
 
 			if (!$img->writeImages($output_name, true)) {
-				$img->destroy();
+				$img->clear();
 				return false;
 			}
 		} else {
@@ -358,12 +358,12 @@ class TidypicsResize {
 			$img->setImagePage($new_width, $new_height, 0, 0);
 
 			if (!$img->writeImage($output_name)) {
-				$img->destroy();
+				$img->clear();
 				return false;
 			}
 		}
 
-		$img->destroy();
+		$img->clear();
 
 		return true;
 	}

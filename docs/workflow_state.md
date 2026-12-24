@@ -1,9 +1,9 @@
 # Workflow State
-Last updated: 2026-12-22
+Last updated: 2026-12-24
 
 ## Active Workflow
-- Workflow: $workflows-post-scaffolding-chain (S1.17 implementation in progress at step 1)
+- Workflow: $workflows-post-scaffolding-chain (S1.17 implementation in progress at step 2)
 - Command: $workflows-post-scaffolding-chain
-- Last completed: S1.17 step 1: replaced removed Elgg 2-6 APIs in sbw_campaigns (elgg_*_entities_from_metadata, legacy access collection functions, notify_user, 4-arg elgg_send_email, order_by_metadata) and converted sbw_campaigns/elgg-plugin.php events to the Elgg 7 map shape (fixes the ElggPlugin.php:1088 foreach warning); guard suite OK (180 tests, 1725 assertions); /campaigns, /campaigns/all, /campaigns/view/70848 all return 200; no new ElggPlugin warning after 16:38:06 UTC.
-- Next: S1.17 step 2 (image watermark path) via #implement-step S1.17 2
-- Reload to resume: docs/analysis/S1.17-story-steps.md src/mod/sbw_campaigns/classes/SBW/Campaigns/Campaign.php
+- Last completed: Step 2 (image watermark path) verified: watermark renders when enabled, absent when disabled, no undefined-channels warning, access dropdown present on image edit and post-upload batch edit forms and saved access persists; fork master at c59a5a09623f24750e7136d90603fbbb180dbaac; src/mod/tidypics synced from origin/master; stray shell-mangled root files removed
+- Next: Restyle tidypics UI CSS to match spiritual_family_theme, then Step 3 (hypecountries flag SVGs) and remaining S1.17 steps. Fork is 15 upstream commits behind but history-only - do not merge upstream
+- Reload to resume: docs/analysis/S1.17-story-steps.md docs/sprints/sprint_1_stories.md docs/manual_plugins.md .agent/workflows/code/implementation/SKILL.md
