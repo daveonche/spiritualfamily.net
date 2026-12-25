@@ -3,6 +3,8 @@
 return [
 	'payments:paypal:settings' => 'Paypal Settings',
 	'payments:paypal:transactions' => 'Paypal Transactions',
+	'payments:paypal:search:invoice' => 'Invoice ID',
+	'payments:paypal:search:status' => 'Status',
 
 	'payments:paypal:setting:sandbox_account' => 'Sandbox Account (email)',
 	'payments:paypal:setting:sandbox_client_id' => 'Sandbox Client ID',

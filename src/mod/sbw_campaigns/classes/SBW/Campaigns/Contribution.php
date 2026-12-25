@@ -30,7 +30,7 @@ class Contribution extends Product {
 	/**
 	 * {@inheritdoc}
 	 */
-	public function getDisplayName() {
+	public function getDisplayName(): string {
 		if (isset($this->title)) {
 			return $this->title;
 		}
@@ -52,7 +52,7 @@ class Contribution extends Product {
 	/**
 	 * {@inheritdoc}
 	 */
-	public function save() {
+	public function save(): bool {
 		throw new LogicException(__CLASS__ . ' instances can not be saved');
 	}
 

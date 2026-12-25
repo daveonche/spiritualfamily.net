@@ -20,7 +20,7 @@ class ReliefItem extends Product {
 		$this->attributes['subtype'] = self::SUBTYPE;
 	}
 
-	public function save() {
+	public function save(): bool {
 
 		$campaign = $this->getContainerEntity();
 		$result = parent::save();
@@ -30,7 +30,7 @@ class ReliefItem extends Product {
 		return $result;
 	}
 
-	public function delete($recursive = true) {
+	public function delete(bool $recursive = true, ?bool $persistent = null): bool {
 		$campaign = $this->getContainerEntity();
 		$result = parent::delete($recursive);
 		if ($result) {

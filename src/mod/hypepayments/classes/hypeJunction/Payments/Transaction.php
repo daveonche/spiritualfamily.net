@@ -49,7 +49,7 @@ class Transaction extends ElggObject implements TransactionInterface {
 	/**
 	 * {@inheritdoc}
 	 */
-	public function save() {
+	public function save(): bool {
 		if (!isset($this->status)) {
 			$this->status = self::STATUS_NEW;
 		}
