@@ -15,8 +15,9 @@
 # - composer-install: install dependencies from the committed lock file
 #   on the pinned runtime — exactly the locked versions, no
 #   re-resolution; a missing or unusable lock file fails the job. The
-#   manifest's platform extensions (gd; intl since the elgg 6.3.10 pin)
-#   are installed first so the platform check passes.
+#   manifest's platform extensions (gd; intl since the elgg 6.3.10 pin;
+#   bcmath for moneyphp/money) are installed first so the platform
+#   check passes.
 # - composer-lock-consistency: enforce composer.json ↔ composer.lock
 #   consistency with `composer validate --strict` (lock check enabled);
 #   any divergence between the manifest and the lock file fails the
@@ -212,7 +213,9 @@ jobs:
 
       - name: Install platform extensions and composer download tools
         # The manifest requires ext-gd and — since the elgg 6.3.10 pin
-        # (Story S1.12) — ext-intl; json/pdo/xml are bundled in the
+        # (Story S1.12) — ext-intl, and moneyphp/money requires
+        # ext-bcmath (installed in docker/app/Dockerfile too);
+        # json/pdo/xml are bundled in the
         # php CLI image. Platform checks stay enforced — no
         # --ignore-platform-reqs anywhere below. The CLI image also
         # ships neither ext-zip/unzip/7z nor git, so composer cannot
@@ -275,9 +278,10 @@ jobs:
           # headers libicu-dev provides — same docker-php-ext-install
           # path as gd, so the platform check in the install step below
           # sees ext-intl satisfied for the elgg 6.3.10 pin.
-          docker-php-ext-install gd intl
+          docker-php-ext-install gd intl bcmath
           php -m | grep -qi '^gd$'
           php -m | grep -qi '^intl$'
+          php -m | grep -qi '^bcmath$'
 
       - name: Install Composer 2.2.24 (SHA-384-verified installer)
         # Same pinned version as the composer-validate job. The official
