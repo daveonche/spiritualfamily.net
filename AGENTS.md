@@ -157,6 +157,29 @@ When porting a legacy plugin to a newer Elgg major version, carry every function
 
 When an API call is removed in the target version, search the installed core source and the upgrade notes for its replacement before deleting the call. If no direct replacement exists, determine what the call did and search for a replacement for that behavior. Only remove the call when neither exists, and record the search and the reason in the step's commit body.
 
+## End-to-End Plugin Verification Probe
+
+To verify a plugin works end to end, save a real entity as a logged-in user, check it appears in the listing, the widget, and the river, then delete it and confirm the database is clean. Example for `videos` (user guid 36):
+
+```bash
+docker compose -f compose.yml -f compose.dev.yml exec -T --user www-data:www-data app sh -c 'php -r '\''require "/var/www/html/vendor/autoload.php"; $app = Elgg\Application::getInstance(); $app->start(); _elgg_services()->session_manager->setLoggedInUser(get_entity(36)); $v = new ElggVideos(); $v->owner_guid = 36; $v->container_guid = 36; $v->access_id = 2; $v->title = "Verification probe video"; $v->description = "probe"; $v->video_url = "https://www.youtube.com/watch?v=nomxXk6Q1rk"; $v->variant = "embed"; echo "SAVED=" . ($v->save() ? "yes" : "no") . " GUID=" . ($guid = $v->guid) . "\n"; $river = elgg_create_river_item(["view" => "river/object/videos/create", "action_type" => "create", "subject_guid" => 36, "object_guid" => $guid]); echo "IN_LISTING=" . (strpos(elgg_list_entities(["type" => "object", "subtype" => "videos", "container_guid" => 36, "limit" => 20, "pagination" => false]), "Verification probe video") !== false ? "yes" : "no") . "\n"; elgg_set_page_owner_guid(36); $w = new ElggWidget(); $w->owner_guid = 36; echo "IN_WIDGET=" . (strpos(elgg_view("widgets/videos/content", ["entity" => $w]), "Verification probe video") !== false ? "yes" : "no") . "\n"; echo "IN_RIVER=" . (strpos(elgg_view("river/object/videos/create", ["item" => $river]), "embedvideo") !== false ? "yes" : "no") . "\n"; echo "DELETE=" . ($v->delete() ? "yes" : "no") . "\n"; elgg_delete_river(["object_guid" => $guid]); echo "CLEANED\n";'\'' 2>&1
+```
+
+Confirm the entity and river row are gone (substitute the printed GUID), and check the log for new entries:
+
+```bash
+docker compose -f compose.yml -f compose.dev.yml exec -T dbm sh -c 'mariadb -u root -p"$MYSQL_ROOT_PASSWORD" -N -e "SELECT COUNT(*) FROM mysqldb.elggjr_entities WHERE guid IN (<guid1>, <guid2>); SELECT COUNT(*) FROM mysqldb.elggjr_river WHERE object_guid IN (<guid1>, <guid2>);"' 2>&1 | grep -v Warning
+```
+
+Expected: `SAVED=yes`, `IN_LISTING=yes`, `IN_WIDGET=yes`, `IN_RIVER=yes`, `DELETE=yes`, `CLEANED`, both counts `0`, and no new log lines.
+
+- Always boot with `Elgg\Application::getInstance()` then `$app->start()`; `require vendor/autoload.php` alone has no core lib functions, and `Elgg\Application::loadCore()` leaves `_elgg_services()` null.
+- Log in with `_elgg_services()->session_manager->setLoggedInUser(get_entity(<guid>))` (property `session_manager`, not `sessionManager`); without a logged-in user `$entity->save()` throws `InvalidArgumentException: User 0 tried to create ... wasn't permitted to write to the owner's container`.
+- `elgg_create_river_item()` returns an `ElggRiverItem` object, not an integer id.
+- `Elgg\Database::deleteData()` and `getDataRow()` require a `QueryBuilder`, not a SQL string; use `elgg_delete_river(['object_guid' => $guid])` and `$entity->delete()`, and read the table prefix from `_elgg_services()->config->dbprefix`.
+- HTTP page checks must send `-H "Host: <ELGG_WWWROOT host:port>"` (e.g. `v2.sfnapp.local:3010`), otherwise Elgg returns `400`.
+- For other plugins, replace the entity class, the listing options, and the widget/river view names with the plugin's own (for example `SBW\Campaigns\Campaign` in `sbw_campaigns`).
+
 ## Commit Guard for Tracked Trees
 
 `src/vendor/` and `src/mod/` are tracked. When a step regenerates them (for example `composer update`), include both in the expected file set for the commit guard. Verify the full status with `git --no-pager status --porcelain | wc -l` and compare against the expected count, not a truncated tail.

@@ -14,7 +14,7 @@ elgg_register_title_button();
 $title = elgg_echo('videos:owner', array($page_owner->name));
 
 $offset = (int)get_input('offset', 0);
-$content .= elgg_list_entities(array(
+$content = elgg_list_entities(array(
 	'type' => 'object',
 	'subtype' => 'videos',
 	'container_guid' => $page_owner->guid,

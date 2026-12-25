@@ -4,7 +4,7 @@
  *      @package Videos
  *      Licence : GNU2
  */
-elgg_load_library('elgg:videos');
+require_once __DIR__ . '/../../../../lib/videos.php';
 
 $page_owner = elgg_get_page_owner_entity();
 $max = "10";
@@ -13,7 +13,7 @@ if($page_owner->name !== elgg_get_site_entity()->name){
 	$options = array(
 	        'type' => 'object',
 	        'subtype' => 'videos',
-        	'container_guid' => $container_guid,
+        	'container_guid' => $page_owner->guid,
 	        'limit' => $max,
        		'full_view' => FALSE,
         	'pagination' => FALSE,
@@ -31,7 +31,7 @@ if($page_owner->name !== elgg_get_site_entity()->name){
 	);
 }
 
-$content = elgg_list_entities_from_metadata($options);
+$content = elgg_list_entities($options);
 
 echo $content;
 if ($content) {
