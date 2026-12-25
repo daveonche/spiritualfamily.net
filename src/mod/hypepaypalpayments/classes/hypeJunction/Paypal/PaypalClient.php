@@ -32,21 +32,21 @@ class PaypalClient {
 	 */
 	public function setup() {
 
-		$this->environment = elgg_get_plugin_setting('environment', 'hypePayments');
+		$this->environment = elgg_get_plugin_setting('environment', 'hypepayments');
 
 		switch ($this->environment) {
 			default :
-				$this->account = elgg_get_plugin_setting('sandbox_account', 'hypePaypalPayments');
-				$this->client_id = elgg_get_plugin_setting('sandbox_client_id', 'hypePaypalPayments');
-				$this->secret = elgg_get_plugin_setting('sandbox_secret', 'hypePaypalPayments');
-				$this->webhook_id = elgg_get_plugin_setting('sandbox_webhook_id', 'hypePaypalPayments');
+				$this->account = elgg_get_plugin_setting('sandbox_account', 'hypepaypalpayments');
+				$this->client_id = elgg_get_plugin_setting('sandbox_client_id', 'hypepaypalpayments');
+				$this->secret = elgg_get_plugin_setting('sandbox_secret', 'hypepaypalpayments');
+				$this->webhook_id = elgg_get_plugin_setting('sandbox_webhook_id', 'hypepaypalpayments');
 				break;
 
 			case 'production' :
-				$this->account = elgg_get_plugin_setting('production_account', 'hypePaypalPayments');
-				$this->client_id = elgg_get_plugin_setting('production_client_id', 'hypePaypalPayments');
-				$this->secret = elgg_get_plugin_setting('production_secret', 'hypePaypalPayments');
-				$this->webhook_id = elgg_get_plugin_setting('production_webhook_id', 'hypePaypalPayments');
+				$this->account = elgg_get_plugin_setting('production_account', 'hypepaypalpayments');
+				$this->client_id = elgg_get_plugin_setting('production_client_id', 'hypepaypalpayments');
+				$this->secret = elgg_get_plugin_setting('production_secret', 'hypepaypalpayments');
+				$this->webhook_id = elgg_get_plugin_setting('production_webhook_id', 'hypepaypalpayments');
 				break;
 		}
 	}
