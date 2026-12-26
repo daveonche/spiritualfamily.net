@@ -14,7 +14,7 @@
 class PluginProvisioningRecognitionTest extends \PHPUnit\Framework\TestCase
 {
 	/** Composer packages of type elgg-plugin recorded in the lock file. */
-	const EXPECTED_COMPOSER_PLUGINS = 10;
+	const EXPECTED_COMPOSER_PLUGINS = 8;
 
 	/** Manual plugins listed in the Provisioned table of the manifest (3 from S1.14, 3 added in S1.16 Step 2). */
 	const EXPECTED_MANUAL_PLUGINS = 6;
@@ -180,19 +180,6 @@ class PluginProvisioningRecognitionTest extends \PHPUnit\Framework\TestCase
 		}
 
 		$this->assertTrue(true);
-	}
-
-	/**
-	 * Regression: the data_views static config added in this step returns an array.
-	 */
-	public function testDataViewsStaticConfigReturnsArray()
-	{
-		$file = $this->srcDir() . '/mod/data_views/elgg-plugin.php';
-		$this->assertFileExists($file, 'data_views has no elgg-plugin.php');
-
-		$config = include $file;
-		$this->assertTrue(is_array($config), 'data_views elgg-plugin.php did not return an array');
-		$this->assertArrayHasKey('plugin', $config, 'data_views elgg-plugin.php has no plugin section');
 	}
 
 	/**

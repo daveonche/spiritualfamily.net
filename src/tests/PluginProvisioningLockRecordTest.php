@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Guard: the committed lock record resolves each of the ten packaged feature
+ * Guard: the committed lock record resolves each of the eight packaged feature
  * plugins at the exact version declared in composer.json.
  */
 class PluginProvisioningLockRecordTest extends \PHPUnit\Framework\TestCase {
@@ -17,8 +17,6 @@ class PluginProvisioningLockRecordTest extends \PHPUnit\Framework\TestCase {
 		'coldtrick/blog_tools',
 		'coldtrick/profile_manager',
 		'coldtrick/widget_manager',
-		'coldtrick/analytics',
-		'elgg/data_views',
 	];
 
 	private function srcDir(): string {

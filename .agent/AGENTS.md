@@ -89,6 +89,8 @@ never execute them yourself.
 13. **Stop on oversized output (hard rule):** Output over roughly 50 lines or 8 KB is a stop signal: never re-run the same probe; refine it first (filters, counts, head/tail, cut).
 14. **Database probes (hard rule):** Start with an aggregate/count or a filtered query using `WHERE` and `LIMIT`; never `SELECT` an entire table or list all rows of a large table (e.g. access collections). Cap returned rows (e.g. `LIMIT 50`).
 15. **Log reads (hard rule):** Tail only the relevant message class/level and strip or truncate the structured payload (e.g. `grep -E 'ERROR|WARNING' | cut -c1-300`); keep `N <= 20`.
+16. **Gitignored files (hard rule):** `/read-only` can load gitignored files (for example `tmp/<plugin>-fork/` checkouts) and they can be dropped later; `/add` cannot add them. To inspect a gitignored file, request `/read-only <path>` instead of printing it with shell commands (`cat`, `nl`, `sed -n`, `head`, `tail`), whose output stays in context and cannot be dropped.
+17. **Long-running task working plan (hard rule):** When a task will span multiple `/clear` cycles or about 10+ atomic steps (a story implementation, multi-plugin migration, fork rewrite), maintain a temporary working plan at `docs/tmp/<task-id>-plan.md` as the resumable source of truth, and delete it when the task completes. The plan records: (a) every verified fact with `file:line` evidence and the exact command that verified it, grouped by concern, so nothing is re-investigated after `/clear`; (b) every remaining action as numbered atomic batches, each listing the files to edit, the exact change, and the Verify command, with `[ ]`/`[x]` status; (c) any staging files under `docs/tmp/<plugin>/...` holding complete new file bodies when aider cannot edit gitignored targets (copy them into the fork with one shell command and delete them when applied). On every checkpoint set `docs/workflow_state.md` `Next:` to the exact next batch and list the plan file in `Reload to resume:`. Delete the plan file and staging files before the task's closing commit and remove the plan file from `Reload to resume:`.
 
 ## Command Syntax and Mappings
 
@@ -113,6 +115,14 @@ still missing after one re-request, emit a bounded listing of
 `.agent/workflows/documentation/framework-docs/references/` to locate the
 actual file name; if the listing is empty, report the gap and stop.
 Detection is read only and never modifies or generates files.
+
+**Before inspecting framework source or drafting framework code (hard rule):**
+When a project's framework is already known or detected (including on
+session resume from `docs/workflow_state.md`), first verify
+`.agent/specs/<framework>/SKILL.md` and
+`.agent/specs/<framework>/rules/index.md` are loaded via `/read-only`, and
+quote one distinctive line from each before reading core source or emitting
+code. If missing, request them and wait.
 
 ## Forked Third-Party Code
 

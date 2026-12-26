@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Guard: the ten packaged feature plugins are declared at the exact
+ * Guard: the eight packaged feature plugins are declared at the exact
  * versions recorded in the tech-stack compatibility matrix.
  */
 class PluginProvisioningExactPinTest extends \PHPUnit\Framework\TestCase {
@@ -17,8 +17,6 @@ class PluginProvisioningExactPinTest extends \PHPUnit\Framework\TestCase {
 		'coldtrick/blog_tools',
 		'coldtrick/profile_manager',
 		'coldtrick/widget_manager',
-		'coldtrick/analytics',
-		'elgg/data_views',
 	];
 
 	private function srcDir(): string {
@@ -57,14 +55,14 @@ class PluginProvisioningExactPinTest extends \PHPUnit\Framework\TestCase {
 		return $data['require'];
 	}
 
-	public function testCompatibilityMatrixRecordsAllTenPlugins(): void {
+	public function testCompatibilityMatrixRecordsAllEightPlugins(): void {
 		$matrix = $this->matrixVersions();
 		foreach (self::PLUGINS as $plugin) {
 			$this->assertArrayHasKey($plugin, $matrix, "Compatibility Matrix does not record {$plugin}");
 		}
 	}
 
-	public function testTenPluginsDeclaredAtExactRecordedVersions(): void {
+	public function testEightPluginsDeclaredAtExactRecordedVersions(): void {
 		$matrix = $this->matrixVersions();
 		$require = $this->composerRequire();
 		foreach (self::PLUGINS as $plugin) {
@@ -73,7 +71,7 @@ class PluginProvisioningExactPinTest extends \PHPUnit\Framework\TestCase {
 		}
 	}
 
-	public function testTenPluginConstraintsContainNoRangeOperators(): void {
+	public function testEightPluginConstraintsContainNoRangeOperators(): void {
 		$require = $this->composerRequire();
 		foreach (self::PLUGINS as $plugin) {
 			$this->assertArrayHasKey($plugin, $require, "composer.json does not declare {$plugin}");

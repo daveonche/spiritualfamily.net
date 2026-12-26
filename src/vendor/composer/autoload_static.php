@@ -113,6 +113,14 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
     );
 
     public static $prefixLengthsPsr4 = array (
+        'a' =>
+        array (
+            'apimatic\\jsonmapper\\' => 20,
+        ),
+        'U' =>
+        array (
+            'Unirest\\' => 8,
+        ),
         'S' =>
         array (
             'Symfony\\Polyfill\\Php80\\' => 23,
@@ -155,6 +163,7 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
             'PhpParser\\' => 10,
             'Phinx\\' => 6,
             'Pelago\\Emogrifier\\' => 18,
+            'PaypalServerSdkLib\\' => 19,
         ),
         'M' =>
         array (
@@ -221,6 +230,8 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
         'C' =>
         array (
             'Cron\\' => 5,
+            'Core\\' => 5,
+            'CoreInterfaces\\' => 15,
             'Composer\\Semver\\' => 16,
             'Composer\\Installers\\' => 20,
             'Cake\\Utility\\' => 13,
@@ -234,6 +245,14 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
     );
 
     public static $prefixDirsPsr4 = array (
+        'apimatic\\jsonmapper\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/apimatic/jsonmapper/src',
+        ),
+        'Unirest\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/apimatic/unirest-php/src',
+        ),
         'Symfony\\Polyfill\\Php80\\' =>
         array (
             0 => __DIR__ . '/..' . '/symfony/polyfill-php80',
@@ -371,6 +390,10 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
         array (
             0 => __DIR__ . '/..' . '/pelago/emogrifier/src',
         ),
+        'PaypalServerSdkLib\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/paypal/paypal-server-sdk/src',
+        ),
         'Monolog\\' =>
         array (
             0 => __DIR__ . '/..' . '/monolog/monolog/src/Monolog',
@@ -503,6 +526,14 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
         array (
             0 => __DIR__ . '/..' . '/dragonmantank/cron-expression/src/Cron',
         ),
+        'Core\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/apimatic/core/src',
+        ),
+        'CoreInterfaces\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/apimatic/core-interfaces/src',
+        ),
         'Composer\\Semver\\' =>
         array (
             0 => __DIR__ . '/..' . '/composer/semver/src',
@@ -538,6 +569,16 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
         'Cake\\Chronos\\' =>
         array (
             0 => __DIR__ . '/..' . '/cakephp/chronos/src',
+        ),
+    );
+
+    public static $prefixesPsr0 = array (
+        'R' =>
+        array (
+            'Rs\\Json' =>
+            array (
+                0 => __DIR__ . '/..' . '/php-jsonpointer/php-jsonpointer/src',
+            ),
         ),
     );
 
@@ -1943,6 +1984,7 @@ class ComposerStaticInitcbafba48efac99853cd7937b1163a173
         return \Closure::bind(function () use ($loader) {
             $loader->prefixLengthsPsr4 = ComposerStaticInitcbafba48efac99853cd7937b1163a173::$prefixLengthsPsr4;
             $loader->prefixDirsPsr4 = ComposerStaticInitcbafba48efac99853cd7937b1163a173::$prefixDirsPsr4;
+            $loader->prefixesPsr0 = ComposerStaticInitcbafba48efac99853cd7937b1163a173::$prefixesPsr0;
             $loader->classMap = ComposerStaticInitcbafba48efac99853cd7937b1163a173::$classMap;
 
         }, null, ClassLoader::class);

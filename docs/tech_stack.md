@@ -57,18 +57,6 @@
   - Purpose: Widget layout management
   - Chosen because: verified Elgg 7.1 compatible (`conflict: elgg/elgg <7.1`); no PHP constraint declared; replaces `src/mod/widget_manager`
 
-### Analytics
-
-- coldtrick/analytics v5.0
-  - Purpose: Analytics tracking
-  - Chosen because: verified compatible (requires Elgg >= 5.1); replaces `src/mod/analytics`
-
-### Data Views (REQ-FR-PS-8)
-
-- elgg/data_views 1.0.0
-  - Purpose: Views for web services
-  - Chosen because: same version already locked in the current composer.lock
-
 ### Input Filtering (REQ-FR-PS-9)
 
 - htmlawed/htmlawed 1.2.15.1
