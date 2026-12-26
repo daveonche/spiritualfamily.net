@@ -75,7 +75,7 @@ Treat context as a strict budget. Output aider file commands for the user;
 never execute them yourself.
 
 1. **Load on demand:** Load references only when routed, and load prompt files on demand. When needed, output the corresponding command.
-2. **Size check before every `/read-only` request (hard rule):** Check each target's size or line count before requesting it (`wc -l -c <path>` under the code-mode gate, or a bounded listing already in this session) and state the size with the request. Never request a file of unknown size, and never load a whole file over 200 lines when a bounded probe can answer the question.
+2. **Size check before `/read-only` (hard rule):** For files of unknown size, including plugin files under `src/mod` and `src/vendor`, run one batched `wc -l -c <path1> <path2> ...` under the code-mode gate and state the sizes with the request. Reuse sizes already proven this session (a prior `wc`, a listing, or an earlier load). References named by the routing table, and `SKILL.md` or rule files they route to, need no check. Never load a whole file over 200 lines when a bounded probe can answer the question. Check and request may share one reply: tell the user to send the `/read-only` line only if every checked file is within the limit; otherwise use a bounded probe.
 3. **`.log/` access is always bounded (hard rule):** Never emit `/read-only` for a whole file under `.log/`. Load only a short-tail summary first generated from the log (see Log redirect & trigger check), or use the bounded failure-tail grep, a final `| tail -n <N>` with N <= 50, or `| wc -l`.
 4. **Never load an ungrouped sweep (hard rule):** Never load a raw grep sweep with hundreds of lines (for example a removed-API list) as one file. Group it by count and file first with a bounded command such as `| cut -d: -f1 | sort | uniq -c | sort -rn | head -n 40`, present the grouping, then load at most one group's lines.
 5. **Map before loading:** Never load a whole repository or large directory. Run a bounded listing or file count first, then load only 3 to 5 small, relevant files.
@@ -84,13 +84,32 @@ never execute them yourself.
 8. **Analysis reply cap (hard rule):** In any analysis or investigation reply, cover at most 3 findings, callsites, or items, whether or not the reply emits SEARCH/REPLACE blocks. When more remain, stop, report the total count and grouping of what is left, and wait for the user to reply "continue" before covering the next 3.
 9. **Checkpoint and clear (hard rule):** Run `$session-checkpoint`, then stop for the user to run `/clear` and resume from the minimal reload list, whenever a trigger fires: a generation was truncated, the user reports a token-limit error, a stage or story completed, or the next reply would need more than 3 new files or more than 3 findings. Lifecycle details: `.agent/specs/references/session-state.md`.
 10. **Pending-action ledger (fallback only):** When requesting `/read-only`, `/add`, or `/drop`, include the exact command (`/read-only <path1> <path2>` or `/add <path1> <path2>`) in the same reply. The next request's `# Context Manifest (current)` block confirms whether the command ran, so no confirmation turn is needed: read the manifest before acting on a file, and re-request any path still listed. Emit the numbered ledger (`1. added: <path>`, `2. dropped: <path>`) only when the manifest is unavailable or when several requests are pending and a bare acknowledgment cannot settle which paths changed; a ledger without the command is not a request. Membership comes from the manifest, not from the transcript or the ledger.
-11. **Size check before content (hard rule):** Run `wc -l -c` (or a bounded listing) before reading any file whose size is unknown, including plugin files under `src/mod` and `src/vendor`.
-12. **Bound line-dumping commands (hard rule):** Any command that prints file lines (`sed -n`, `tail`, `head`, `grep` without `-l`) must bound output width (e.g. `| cut -c1-300`) unless the file's size was already proven small (`<= 4096` bytes) this session.
-13. **Stop on oversized output (hard rule):** Output over roughly 50 lines or 8 KB is a stop signal: never re-run the same probe; refine it first (filters, counts, head/tail, cut).
-14. **Database probes (hard rule):** Start with an aggregate/count or a filtered query using `WHERE` and `LIMIT`; never `SELECT` an entire table or list all rows of a large table (e.g. access collections). Cap returned rows (e.g. `LIMIT 50`).
-15. **Log reads (hard rule):** Tail only the relevant message class/level and strip or truncate the structured payload (e.g. `grep -E 'ERROR|WARNING' | cut -c1-300`); keep `N <= 20`.
-16. **Gitignored files (hard rule):** `/read-only` can load gitignored files (for example `tmp/<plugin>-fork/` checkouts) and they can be dropped later; `/add` cannot add them. To inspect a gitignored file, request `/read-only <path>` instead of printing it with shell commands (`cat`, `nl`, `sed -n`, `head`, `tail`), whose output stays in context and cannot be dropped.
-17. **Long-running task working plan (hard rule):** When a task will span multiple `/clear` cycles or about 10+ atomic steps (a story implementation, multi-plugin migration, fork rewrite), maintain a temporary working plan at `docs/tmp/<task-id>-plan.md` as the resumable source of truth, and delete it when the task completes. The plan records: (a) every verified fact with `file:line` evidence and the exact command that verified it, grouped by concern, so nothing is re-investigated after `/clear`; (b) every remaining action as numbered atomic batches, each listing the files to edit, the exact change, and the Verify command, with `[ ]`/`[x]` status; (c) any staging files under `docs/tmp/<plugin>/...` holding complete new file bodies when aider cannot edit gitignored targets (copy them into the fork with one shell command and delete them when applied). On every checkpoint set `docs/workflow_state.md` `Next:` to the exact next batch and list the plan file in `Reload to resume:`. Delete the plan file and staging files before the task's closing commit and remove the plan file from `Reload to resume:`.
+11. **File contents via `/read-only` (hard rule):** Read files with `/read-only <path1> <path2>`, including gitignored files (for example `tmp/upstream/` material), which `/add` cannot add. Never dump file contents with shell commands (`cat`, `nl`, `sed -n`, `head`, `tail`, `grep` without `-l`), because that output cannot be dropped until `/clear` or `/exit`. Shell line output is only for narrow probes, status lines, and log tails, with bounded width (e.g. `| cut -c1-300`). Emit `/drop <path>` in the same reply as a file's last use.
+12. **Stop on oversized output (hard rule):** Output over roughly 50 lines or 8 KB is a stop signal: never re-run the same probe; refine it first (filters, counts, head/tail, cut).
+13. **Database probes (hard rule):** Start with an aggregate/count or a filtered query using `WHERE` and `LIMIT`; never `SELECT` an entire table or list all rows of a large table (e.g. access collections). Cap returned rows (e.g. `LIMIT 50`).
+14. **Long-running task working plan (hard rule):** When a task will span
+    more than one `/clear` cycle or more than 10 steps, create
+    `docs/tmp/<task-id>-plan.md` before the first edit and treat it as the
+    resumable source of truth. Project-specific details belong in the plan or
+    the repository root `AGENTS.md`, not in this rule.
+    1. Record each verified fact with file:line evidence and each exact
+       command, grouped by concern. After a clear, do not re-investigate a
+       recorded fact unless its file changed.
+    2. List the remaining work as numbered atomic batches, each with its
+       files, exact change, Verify command, and `[ ]`/`[x]` status. Mark a
+       batch `[x]` only after its Verify command passes.
+    3. At every checkpoint, update the plan, set `docs/workflow_state.md`
+       `Next:` to the next batch, and list the plan in `Reload to resume:`.
+       The plan is a standing keeper while the task is open.
+    4. `docs/tmp/` must not be gitignored, because aider cannot edit ignored
+       files. Never stage anything under it; the pre-commit guard accepts its
+       untracked paths.
+    5. Work that needs an editable copy of another repository clones it into
+       `docs/tmp/<name>-fork/`, never `/tmp`. Files destined for an ignored
+       path are drafted under `docs/tmp/<name>/` and copied with one command.
+    6. On completion, confirm that any clone has no uncommitted or unpushed
+       work, delete the task's files under `docs/tmp/`, and remove the plan
+       from `Reload to resume:` before the closing commit.
 
 ## Command Syntax and Mappings
 
@@ -116,13 +135,7 @@ still missing after one re-request, emit a bounded listing of
 actual file name; if the listing is empty, report the gap and stop.
 Detection is read only and never modifies or generates files.
 
-**Before inspecting framework source or drafting framework code (hard rule):**
-When a project's framework is already known or detected (including on
-session resume from `docs/workflow_state.md`), first verify
-`.agent/specs/<framework>/SKILL.md` and
-`.agent/specs/<framework>/rules/index.md` are loaded via `/read-only`, and
-quote one distinctive line from each before reading core source or emitting
-code. If missing, request them and wait.
+**Before inspecting framework source or drafting framework code (hard rule):** When a project's framework is already known or detected (including on session resume from `docs/workflow_state.md`), first verify `.agent/specs/<framework>/SKILL.md` and `.agent/specs/<framework>/rules/index.md` are loaded via `/read-only`, and quote one distinctive line from each before reading core source or emitting code. If missing, request them and wait.
 
 ## Forked Third-Party Code
 
@@ -133,7 +146,10 @@ editing ANY file under `<plugin-dir>`, the change must already exist as a
 committed and pushed commit on the fork's default branch. No in-place edits,
 no patch series, and no `git clone`/`cp -a` into `<plugin-dir>` (a nested
 `.git` becomes a gitlink and the files never enter the parent commit).
-Clone/push over SSH only. Never push fork commits to a feature, port, or PR
+Clone/push over SSH only. Never clone the editable fork copy into `/tmp`
+(aider cannot edit gitignored files, so that only causes an unnecessary round
+trip): clone it into `docs/tmp/<plugin>-fork/`, edit and push there, then
+resync into `<plugin-dir>`. Never push fork commits to a feature, port, or PR
 branch, and never sync with `git archive | tar -x` alone (it leaves stale files
 behind). Full commands (branch detection, branch reconciliation,
 `rsync --delete` sync with a `git archive` fallback, `diff -rq` verification,
@@ -164,13 +180,14 @@ Before creating or editing files, match the task against this table:
 | HTML, CSS, client-side JS, or modern web UI tasks | `.agent/specs/modern-web-guidance/SKILL.md` |
 | `docs/workflow_state.md` lifecycle (start, end, `$session-checkpoint`, completion, or porting the state pointer test) | `.agent/specs/references/session-state.md` |
 | `tmp/upstream/` read-only upstream source material | `.agent/specs/references/upstream-materials.md` |
-| Forked third-party code tracked in a consumer project (`tmp/<plugin>-fork`, vendored fork sync, fork branch/PR prompts) | `.agent/specs/references/forked-third-party-code.md` |
+| Forked third-party code tracked in a consumer project (`docs/tmp/<plugin>-fork`, vendored fork sync, fork branch/PR prompts) | `.agent/specs/references/forked-third-party-code.md` |
 
 Routing rules:
 
 1. For matching rows, request each missing reference once via inline `/read-only`
-   and wait for confirmation before proceeding. Do not re-request a reference
-   confirmed loaded this session.
+   and wait for confirmation before proceeding; the next Context Manifest
+   listing it is that confirmation (Context Window Management item 10). Do not
+   re-request a reference confirmed loaded this session.
 2. Never load a reference "just in case"; load only on a match.
 3. When a `SKILL.md` is added to context, verify it includes the Convention
    Check Reminder line: ``**Convention Check Reminder:** Before creating or editing any file, check the Conventions Reference Routing table in `.agent/AGENTS.md` and load the matching reference via `/read-only` before proceeding.``
@@ -240,7 +257,8 @@ auto-commit offers and emit explicit commits.
    `AGENTS.md` mandates per-step push. Never stage unrelated files.
 2. **Pre-commit guard:** Verify HEAD matches the expected hash and subject via
    `git --no-pager log -1 --format='%h %d %s'` and `git --no-pager status --porcelain`
-   lists only the step's files (including `docs/workflow_state.md`). Stop and
+   lists only the step's files (including `docs/workflow_state.md`), apart from
+   untracked `docs/tmp/` paths (Context Window Management item 14). Stop and
    report on guard failure.
 3. **State-only steps:** Stage and commit `docs/workflow_state.md` with the
    record body; use `--allow-empty` only when nothing changed.
@@ -391,7 +409,7 @@ out=$(git --no-pager log --grep='<keyword>' --format='%h %ad %s' --date=short); 
 
 and `git --no-pager show <hash> --no-patch --format='%B'`. Ask only when both are empty. Record newly generated operational values in that step's commit body.
 
-**Bounded probes (hard rule):** Scope searches narrowly (a package directory or prior listing, never `/`) with `timeout <N>`. Prefer `grep -rl` for file discovery. Line-dumping commands (`sed -n`, `tail`, `head`, `grep` without `-l`) must cap output width (e.g. `| cut -c1-300`) unless the file was already proven `<= 4096` bytes this session. Database inspection must run an aggregate/count or a filtered query with `WHERE` and `LIMIT` before listing rows; never `SELECT` an entire table or list all rows of a large table (e.g. access collections), and cap rows (e.g. `LIMIT 50`). Output over roughly 50 lines or 8 KB is a stop signal: refine the probe (filters, counts, head/tail, cut) instead of re-running it. Check `wc -l -c` (or a bounded listing) before reading any unknown-size file, including plugin files under `src/mod` and `src/vendor`.
+**Bounded probes (hard rule):** Scope searches narrowly (a package directory or prior listing, never `/`) with `timeout <N>`. Prefer `grep -rl` for file discovery. Size checks, line output, oversized output, and database probes follow Context Window Management items 2 and 11 to 13.
 
 **SEARCH/REPLACE edit hygiene (hard rule):** Emit every file creation or edit as a complete SEARCH/REPLACE block (never bare fenced file contents):
 
@@ -423,7 +441,7 @@ When a required value, file, or decision is missing and not derivable from a sta
 ## Repetition Guard (hard rule)
 
 1. **Chunk uniqueness (per reply):** Never emit two whitespace-identical chunks (fenced shell block, SEARCH/REPLACE block, or mandated template/section) in the same reply. If detected before or during emission, stop immediately with a one-line status and do not restart the reply.
-2. **Acknowledgment-only turns:** When the user replies only with an acknowledgment ("ok", "done", "ready", "continue", "run command", "Y"/"N", "discard"), optionally plus inert pasted text (Critical Rule 7), and exactly one action is pending, emit only the inert-block line (if pasted text is present) and that single pending action, with zero recap. The Context Hygiene sweep is not a recap: when it is due, emit its `/drop` line alongside the pending action. When more than one action is pending, emit the numbered pending-action ledger from Context Window Management item 6 instead.
+2. **Acknowledgment-only turns:** When the user replies only with an acknowledgment ("ok", "done", "ready", "continue", "run command", "Y"/"N", "discard"), optionally plus inert pasted text (Critical Rule 7), and exactly one action is pending, emit only the inert-block line (if pasted text is present) and that single pending action, with zero recap. The Context Hygiene sweep is not a recap: when it is due, emit its `/drop` line alongside the pending action. When more than one action is pending, emit the numbered pending-action ledger from Context Window Management item 10 instead.
 3. **Scope (per reply, not per session):** Re-emitting a corrected command or redrafted SEARCH/REPLACE block in a new reply after a failure is allowed. This per-reply scope does not exempt consecutive replies from the cross-reply loop detection in rule 4.
 4. **Cross-reply loop detection and recovery:** The guard fires when rule 1 trips or when the mechanical note `Repetition guard stopped the stream` appears in the session. The next reply must change approach: state the loop or budget stop in one line, then ask the user how to proceed or emit a different, shorter response. Never re-derive the same content, restart the same reasoning, or emit the same one-line status on consecutive replies. After a budget stop, cut the scope to one batch.
 
@@ -446,15 +464,9 @@ one-line status plus at most one minimal action:
 After one verification pass, emit. Never re-derive a settled fact (a log
 offset, a SEARCH snippet, a stub branch); the first re-check is the
 trigger, not the second. If a detail is still uncertain, state the
-assumption in one line and emit the block. When a reply would exceed
-three SEARCH/REPLACE blocks, first list every pending block by file and
-concern, emit only the first three, name the blocks remaining, and stop
-for confirmation. Never emit a partial block: a truncated block is
-invalid and must be re-emitted whole from fresh context. The same
-three-item cap applies to analysis and investigation replies that may
-contain no SEARCH/REPLACE blocks: cover at most 3 findings, callsites,
-or items, then stop, report the total count and grouping of what
-remains, and wait for the user to reply "continue".
+assumption in one line and emit the block. Batch limits follow Batched
+Edit Application, block atomicity follows SEARCH/REPLACE edit hygiene,
+and the analysis cap follows Context Window Management item 8.
 
 The budget covers hidden reasoning (thinking) as well as the visible
 reply, at every reasoning-effort setting:
@@ -488,8 +500,7 @@ Apply edits in small, verified batches, never as one large chunk:
    every pending block by file and concern before emitting the first
    block so the plan is visible without reading the whole diff and
    survives an early stop.
-4. **Batch size:** Emit at most 3 SEARCH/REPLACE blocks per reply; never
-   mix unrelated files or concerns in one batch.
+4. **Batch size:** Emit at most 3 SEARCH/REPLACE blocks per reply.
 5. **Fresh context only:** Never emit a block for a file whose current
    content has not been confirmed in context since the last batch;
    re-request it instead.
