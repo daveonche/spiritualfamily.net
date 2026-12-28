@@ -34,6 +34,10 @@ and flag the gap rather than guessing current API details.
 - modern-property-hooks: distilled
 - modern-asymmetric-visibility: distilled
 - modern-pipe-operator: distilled
+- modern-partial-application: distilled
+- modern-readonly-defaults: distilled
+- modern-clamp: distilled
+- modern-time-duration: distilled
 
 ## PSR Standards
 
@@ -59,6 +63,7 @@ and flag the gap rather than guessing current API details.
 - error-try-catch-specific: distilled
 - error-finally-cleanup: distilled
 - error-never-suppress: distilled
+- error-stream-errors: distilled
 
 ## Performance
 
@@ -75,3 +80,4 @@ and flag the gap rather than guessing current API details.
 - sec-password-hashing: distilled
 - sec-sql-prepared: distilled
 - sec-file-uploads: distilled
+- sec-session-defaults: distilled

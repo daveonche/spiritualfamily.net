@@ -1,6 +1,6 @@
 # MCP › Setup
 
-Source: coollabsio/coolify-docs `content/docs/mcp/setup.mdx` @ main `4445fa9a`.
+Source: coollabsio/coolify-docs `content/docs/mcp/setup.mdx` @ main `7494fb3b`.
 
 ## Before you begin
 
@@ -41,7 +41,7 @@ curl --fail-with-body --request POST \
 
 - Create a token from **Keys & Tokens > API Tokens** while the required team is active.
 - Coolify displays the complete token only once — copy it into the client's secret configuration before you close the **Copy your token** window.
-- Use `read` for inventory and inspection; add `read:sensitive` only for supported sensitive data or log summaries; add `deploy` for deploy, start, stop, restart, cancel, and rollback operations; add `write` to create or update resources with the `create_*` and `manage_*` tools; add `delete` to delete resources, environment variables, storages, backups, scheduled tasks, or tags (`write` does not include it); do not use `root` for normal MCP clients.
+- Use `read` for inventory and inspection; add `read:sensitive` only for supported sensitive data or log summaries; add `deploy` for deploy, start, stop, restart, cancel, and rollback operations; add `write` to create or update resources with the `create_*` and `manage_*` tools; add `delete` to delete resources, environment variables, storages, backups, scheduled tasks, or tags (`write` does not include it; if you upgraded from before v4.6.0, review existing tokens for workflows that need to delete); do not use `root` for normal MCP clients.
 - A token can never do more than its owner can do in the team. MCP hides the deployment tools, `get_logs`, and the `create_*` and `manage_*` actions that the token's permissions do not allow; most read tools are listed also for a token without `read`, but they need `read` to run.
 - MCP endpoint URL: `https://app.coolify.io/mcp`.
 

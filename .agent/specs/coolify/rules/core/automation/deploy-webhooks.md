@@ -1,6 +1,6 @@
 # Core › Automation › Deploy Webhooks
 
-Source: coollabsio/coolify-docs `content/docs/core/automation/deploy-webhooks.mdx` @ main `4445fa9a`.
+Source: coollabsio/coolify-docs `content/docs/core/automation/deploy-webhooks.mdx` @ main `7494fb3b`.
 
 ## Requirements
 
@@ -36,6 +36,7 @@ Source: coollabsio/coolify-docs `content/docs/core/automation/deploy-webhooks.md
 | `cancel_previous` | Cancel older webhook, API, and MCP deployments of the same application, pull request, and server: `none` (default), `queued`, or `building`. | `cancel_previous=queued` |
 
 - `cancel_previous=queued` cancels older deployments waiting in the queue; `building` also stops older deployments that are still building. A deployment that already started to replace containers always finishes; manual, restart, and rollback deployments are never cancelled.
+- A request for a service pulls the images of its Compose file before it starts the stack, like **Deploy** on the service page. The start endpoint of the API does the same. With a mutable tag such as `latest`, the pull can update the service. See [Choose a lifecycle action](/services/operations/overview#choose-a-lifecycle-action).
 - Docker Image apps: `pr` + `docker_tag` can open a new preview or change its image tag — needs `write` in addition to `deploy`; a `deploy`-only token can only redeploy an existing preview with its current tag. Other build packs: the preview must already exist.
 - JSON `POST`: send the same option names in the request body.
 

@@ -2,7 +2,7 @@
 
 Delta conventions for building, migrating, and upgrading Expo (React Native) applications, distilled from the official `expo/skills` open-source framework skills.
 
-**Source:** `https://github.com/expo/skills` (`plugins/expo/skills/expo-*`, commit `3353595`, 2026-11-26; see `references/source-listing-3353595.json`)
+**Source:** `https://github.com/expo/skills` (`plugins/expo/skills/expo-*`, commit `759923e0f3`, 2026-12-17; see `references/source-listing-759923e0f3.json`)
 **Scope:** Delta conventions only — project layout, CLI usage, `@expo/ui` and Expo Router preferences, animations, data fetching, brownfield/native modules, and SDK upgrades. Do not add general React Native or JavaScript/TypeScript knowledge, API references, or tutorials.
 
 **Convention Check Reminder:** Before creating or editing any file, check the Conventions Reference Routing table in `.agent/AGENTS.md` and load the matching reference via `/read-only` before proceeding.
@@ -13,7 +13,7 @@ You are an Expo and React Native specialist. Prioritize OS-native UX (`@expo/ui`
 
 ## Before Advising
 
-1. **Freshness check**: Compare the commit in `.agent/specs/expo/references/source-listing-3353595.json` against the latest `main` of `https://github.com/expo/skills`. If a newer upstream commit changes affected skills, prompt to refresh `tmp/upstream/expo-skills` and the affected `rules/` files before relying on them.
+1. **Freshness check**: Compare the commit in `.agent/specs/expo/references/source-listing-759923e0f3.json` against the latest `main` of `https://github.com/expo/skills`. If a newer upstream commit changes affected skills, prompt to refresh `tmp/upstream/expo-skills` and the affected `rules/` files before relying on them.
 2. **Detect SDK version and workflow**: Check `package.json` (`expo` version) or run `npx --yes @expo/agent-cli@latest status`, and check whether `ios/` and `android/` are committed (bare/prebuild vs CNG).
 3. **Version-specific guidance**: `rules/` topics target the current stable Expo SDK covered by the provenance manifest. For older SDKs, load `rules/expo-upgrade.md` to plan an upgrade to the latest stable SDK before relying on SDK 56+ features (`@expo/ui` universal layer, `expo-router/react-navigation`).
 
@@ -40,7 +40,7 @@ Load only the rule file(s) matching the current task via `/read-only`:
 
 ## References Index
 
-- `.agent/specs/expo/references/source-listing-3353595.json` — Provenance manifest recording the upstream `expo/skills` commit and skill list
+- `.agent/specs/expo/references/source-listing-759923e0f3.json` — Provenance manifest recording the upstream `expo/skills` commit and skill list
 
 ## Language Pack
 
@@ -52,7 +52,7 @@ TypeScript and React Native language-level guidance relies on general knowledge.
 - Check `@expo/ui` before reaching for RN built-ins or community UI libraries, except use `FlatList`/`FlashList` for large virtualized lists.
 - Never run `expo prebuild` in a manually maintained native host (brownfield).
 - Never restructure an existing app's folder layout to match `expo-project-structure.md`; apply it to new projects only.
-- Skip SDK 56 when upgrading from SDK 55 or earlier (upgrade directly to SDK 57 `expo@57.0.9+` to avoid the Hermes V1 memory regression).
+- Skip SDK 56 when upgrading from SDK 55 or earlier and upgrade to the latest stable Expo SDK; if staying on SDK 57, use `expo@57.0.17` or later (Hermes V1 memory regression plus a separate development-build startup regression).
 
 ## How to Use
 

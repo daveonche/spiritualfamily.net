@@ -7,9 +7,9 @@ from scratch, editing or optimizing an existing skill, running evals,
 benchmarking skill performance with variance analysis, or optimizing a
 description for triggering accuracy.
 
-**Source:** upstream `skill-creator` skill pinned at `dbd4588f`
-(2026-10-09); provenance manifest
-`references/source-listing-dbd4588f.json`. All upstream content is
+**Source:** upstream `skill-creator` skill pinned at `719bc4d770`
+(2026-12-22); provenance manifest
+`references/source-listing-719bc4d770.json`. All upstream content is
 distilled into `rules/`; the upstream `agents/`, `assets/`,
 `eval-viewer/`, and `scripts/` trees are deliberately not copied —
 this repo's workflow approach needs the conventions, not the bundled
@@ -37,7 +37,7 @@ bundled tooling into target skills unless the user asks.
 ## Before advising
 
 1. Freshness check: compare the pin in
-   `references/source-listing-dbd4588f.json` against the latest stable
+   `references/source-listing-719bc4d770.json` against the latest stable
    upstream `skill-creator` release. If a newer stable exists, prompt
    to fetch it and refresh the affected `rules/` files before relying
    on them (Source freshness in
@@ -64,7 +64,7 @@ bundled tooling into target skills unless the user asks.
 
 ## References index
 
-- `references/source-listing-dbd4588f.json` — provenance manifest; input to the freshness check. `references/` otherwise holds upgrade notes as they land (per `spec-pack-standard.md`).
+- `references/source-listing-719bc4d770.json` — provenance manifest; input to the freshness check. `references/` otherwise holds upgrade notes as they land (per `spec-pack-standard.md`).
 
 ## Gotchas
 

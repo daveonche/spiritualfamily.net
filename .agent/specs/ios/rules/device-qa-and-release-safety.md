@@ -12,6 +12,9 @@ bugs, or guarding Release builds against debug instrumentation.
   mutation before applying the smallest possible fix.
 - Verify the fix on device against the captured state and add a
   regression test that skips cleanly when no device is connected.
+- If the bug visibly persists after a fix, revert the change, return to
+  root cause analysis and try the next root cause. With none left to
+  try, stop and report the current best hypothesis to the user.
 
 ## Build isolation and Release guards
 

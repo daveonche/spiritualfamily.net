@@ -1,6 +1,6 @@
 # Core › Networking › Proxy › Traefik › Protect with Authentik
 
-Source: coollabsio/coolify-docs `content/docs/core/networking/proxy/traefik/protect-services-with-authentik.mdx` @ main `4445fa9a`.
+Source: coollabsio/coolify-docs `content/docs/core/networking/proxy/traefik/protect-services-with-authentik.mdx` @ main `7494fb3b`.
 
 ## How it works
 
@@ -74,7 +74,7 @@ http:
 ## Attach the middleware
 
 - Standard application: **General > Container labels** → **Label management** → **Managed manually (edit labels yourself)** → append to the existing HTTPS router:
-  - `traefik.http.routers.https-0-<resource-id>.middlewares=gzip` → `gzip,authentik-forward-auth@file`
+  - `traefik.http.routers.https-0-<resource-id>.middlewares=gzip-no-media` → `gzip-no-media,authentik-forward-auth@file`
   - Save and redeploy.
 - Docker Compose or service: add the Coolify shorthand to the service receiving the domain: `coolify.traefik.middlewares=authentik-forward-auth@file`. Save and redeploy.
 - A label such as `traefik.http.middlewares.authentik-forward-auth@file` without a value does NOT attach the middleware to a router.

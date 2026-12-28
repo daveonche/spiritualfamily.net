@@ -1,6 +1,6 @@
 # Core › Instance Management › Update
 
-Source: coollabsio/coolify-docs `content/docs/core/instance-management/update.mdx` @ main `4445fa9a`.
+Source: coollabsio/coolify-docs `content/docs/core/instance-management/update.mdx` @ main `7494fb3b`.
 
 ## Scope
 
@@ -17,7 +17,7 @@ Source: coollabsio/coolify-docs `content/docs/core/instance-management/update.md
 
 ## Back up before an update
 
-- **Settings > Backup > Backup before update > Database backup** (enabled by default) runs the instance backup before dashboard-triggered and automatic updates once a backup is configured; the update waits for the result, and a failed backup prevents the update from starting. Review the failed execution in **Settings > Backup**, fix it, and retry — an S3 upload warning can still leave a successful local backup. Without a configured instance backup the update proceeds without this step; a direct `upgrade.sh` run always needs a manual backup (see the instance-backup rule). Keep the instance `APP_KEY` separately.
+- **Settings > Backup > Backup before update > Database backup** (enabled by default) runs the instance backup before dashboard-triggered and automatic updates when the recurring instance backup is configured and enabled; the update waits for the result, and a failed backup prevents the update from starting. Review the failed execution in **Settings > Backup**, fix it, and retry — an S3 upload warning can still leave a successful local backup. A paused backup is skipped even when this option is enabled; if the instance backup is missing or paused, the update proceeds without this step. Create a separate backup and verify you can retrieve it before updating. A direct `upgrade.sh` run always needs a manual backup (see the instance-backup rule). Keep the instance `APP_KEY` separately.
 
 ## Choose an update channel
 
@@ -42,6 +42,7 @@ Source: coollabsio/coolify-docs `content/docs/core/instance-management/update.md
 - An update can take longer while the configured pre-update backup runs; otherwise it depends on network conditions and server resources. Coolify restarts while applying the update, so the dashboard may be unavailable briefly. If the update fails before the upgrade script starts (e.g. the database backup fails), the modal shows the error.
 - If the progress modal remains on **Restart** for more than five minutes, refresh the page — Coolify may have finished updating but failed to reload the page automatically. On **Gateway Timeout** or **Bad Gateway**, wait two minutes before refreshing; if the error remains after refreshing, check the update logs under `/data/coolify/source/upgrade-*`.
 - When all update stages are complete, Coolify confirms the new version and reloads the page; if the page does not reload automatically, click **Reload now**.
+- The page waits until the database migrations of the new version finish. Until then, the health endpoint `/api/health` returns `503` with `Database migrations are running.`, so a monitor or load balancer that checks it also sees the instance as not ready during the update.
 
 ## Manual update via terminal
 

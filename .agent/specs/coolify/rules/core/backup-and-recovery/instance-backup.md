@@ -1,6 +1,6 @@
 # Core › Backup and Recovery › Instance Backup
 
-Source: coollabsio/coolify-docs `content/docs/core/backup-and-recovery/instance-backup.mdx` @ main `4445fa9a`.
+Source: coollabsio/coolify-docs `content/docs/core/backup-and-recovery/instance-backup.mdx` @ main `7494fb3b`.
 
 ## Scope
 
@@ -44,7 +44,7 @@ test -s /data/backups/coolify-db-manual-backup.dmp \
 
 ## Back up before Coolify updates
 
-- **Settings > Backup > Backup before update > Database backup** is enabled by default once an instance backup is configured: Coolify runs it before dashboard-triggered and automatic updates, even outside the normal backup schedule. The update waits for the result — a failed database backup prevents the update from starting; correct the failure in **Executions**, then retry. Requires an existing backup configuration and does not cover a direct `upgrade.sh` run.
+- **Settings > Backup > Backup before update > Database backup** is enabled by default once the recurring instance backup is configured and enabled: Coolify runs it before dashboard-triggered and automatic updates, even outside the normal backup schedule. The update waits for the result — a failed database backup prevents the update from starting; correct the failure in **Executions**, then retry. A paused backup is skipped even when **Backup before update** is enabled; if the backup is paused or you run `upgrade.sh` directly, create a separate backup and verify you can retrieve it before updating.
 
 ## Save the instance encryption key
 
@@ -81,5 +81,5 @@ grep '^APP_KEY=' /data/coolify/source/.env
 
 - **Executions** shows status, database name, size, location, and storage availability for each backup — each S3 destination has its own upload status and error message; a usable backup shows **Success** with at least one storage location available.
 - Local instance backups are stored under `/data/coolify/backups/coolify/coolify-db-<server-ip>/` — use the exact **Location** shown in the execution to find a specific file.
-- Actions: **Download** (saves a local backup or redirects to an available S3 copy; on instances using S3 for file downloads, wait while Coolify prepares the local file), **Delete** (removes the local backup and can also remove its copies from every S3 destination when selected), **Clean failed backups** (removes failed execution records), **Clean deleted entries** (removes records already marked deleted — it does not delete backup files).
+- Actions: **Download** (saves a local backup or redirects to an available S3 copy; on instances using S3 for file downloads, wait while Coolify prepares the local file), **Delete** (removes the local backup and can also remove its copies from every S3 destination when selected), **Clean failed backups** (removes failed execution records), **Clean deleted entries** (removes records already marked deleted, including S3-only backups after **Delete after S3 upload** — the remote files remain in storage, but the dashboard can no longer download them through the removed records; retrieve them directly from the storage destination if needed).
 - Periodically confirm the off-server copies are accessible and the saved `APP_KEY` is still available; to test or perform recovery, follow the instance-restore rule.

@@ -1,6 +1,6 @@
 # Core › Security › Credentials › API Tokens
 
-Source: coollabsio/coolify-docs `content/docs/core/security/credentials/api-tokens.mdx` @ main `4445fa9a`.
+Source: coollabsio/coolify-docs `content/docs/core/security/credentials/api-tokens.mdx` @ main `7494fb3b`.
 
 ## Scope
 
@@ -34,8 +34,9 @@ Source: coollabsio/coolify-docs `content/docs/core/security/credentials/api-toke
 | `deploy` | Trigger deployments, restarts, stops, cancellations, and deploy webhooks (`/api/v1/deploy`). | With `write`, it also applies changes that run on servers at once, such as scheduled tasks, proxy configuration, and imports. |
 | `root` | Bypass the `read`, `write`, `delete`, and `deploy` permission checks on API endpoints. | Instance-wide **API access** and IP allowlist controls and the token's access still apply. Only team administrators and owners can create this token. Selecting it removes the other permissions because they are unnecessary. |
 
+- If an integration depended on `write` for deletes before v4.6.0, edit its token to add `delete`. Verify the owner's role and resource access for those operations.
 - Use `read` for inventory and monitoring, `deploy` for a deployment-only workflow, and `write` only when the caller must change configuration. Add `delete` only when the caller must delete, and `read:sensitive` only when redacted values are insufficient.
-- Team administrators and owners can select every permission; a member can select only the permissions their own team access includes. Most sensitive values are returned only when the token owner is a team administrator or owner; container logs need only `read:sensitive`.
+- Team administrators and owners can select every permission; a member can select only the permissions their own team access includes. Most sensitive values are returned only when the token owner is a team administrator or owner. The token of a Member gets the secrets of an application, service, database, or environment variable when the access of the Member includes **Read secrets** on that resource. Team credentials and server secrets stay hidden from Members. Container logs need only `read:sensitive`.
 - A `root` token still belongs to one team and its owner must remain a member of that team — it does not provide cross-team access.
 
 ## Token access
@@ -95,6 +96,6 @@ curl --fail-with-body \
 
 - 401 Unauthenticated → confirm the complete, current token appears after `Bearer` (a roll replaces the value), has not expired, been paused, or been revoked, and still belongs to a user who is a member of the token's team. A password change, team removal, or team deletion can revoke or invalidate the token.
 - 403 Forbidden → self-hosted: confirm **API access** is enabled and the caller's IP matches **Allowed IPs**. Then check the endpoint's required permission and the token's access — a token limited to selected projects, environments, or resources cannot use team-level endpoints; if the message says the token has more access than you have, the token owner lost access: edit the token or revoke it.
-- Sensitive values are redacted → create or use a token with both `read` and `read:sensitive`, or a `root` token only when full administrative access is required; the token owner must be a team administrator or owner, and server secrets also need a token with **All resources in the team**; locked environment variable values are never returned.
+- Sensitive values are redacted → create or use a token with both `read` and `read:sensitive`, or a `root` token only when full administrative access is required; the token owner must be a team administrator or owner, or a Member with **Read secrets** on the resource (team credentials and server secrets stay hidden from Members), and server secrets also need a token with **All resources in the team**; locked environment variable values are never returned.
 - The expected resource is missing → it may be outside the token's access: edit the token and add the resource, or select **All resources in the team**. It may also belong to another team — switch to that team and create a separate token; an issued token's team cannot be changed.
 - The token value is no longer visible → Coolify displays the complete token only in the **Copy your token** window after you create or roll it; if the value was not saved, roll the token and store the new value.

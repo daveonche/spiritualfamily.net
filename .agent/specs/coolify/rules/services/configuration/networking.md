@@ -1,6 +1,6 @@
 # Services › Configuration › Networking
 
-Source: coollabsio/coolify-docs `content/docs/services/configuration/networking.mdx` @ main `3b7c416`.
+Source: coollabsio/coolify-docs `content/docs/services/configuration/networking.mdx` @ main `7494fb3b`.
 
 ## The two networks
 
@@ -15,6 +15,8 @@ Source: coollabsio/coolify-docs `content/docs/services/configuration/networking.
 ## Coolify network (cross-resource, same server)
 
 1. Both resources on the same server → 2. other resource attached to `coolify` → 3. Service's predefined destination is `coolify` → 4. **Configuration > General** → 5. enable **Connect To Predefined Network** → 6. restart/deploy → 7. use the other resource's internal hostname + port → 8. test from the calling component.
+
+Each component joins only the networks that it declares, plus the Service network. In a Compose file that declares `existing-shared-network` for only one service, only that service joins it.
 
 - Coolify adds an alias of Compose service name + Service UUID; use the deployed container name/alias shown by Coolify — never assume the unsuffixed service name is unique outside the stack. Standalone Database: use its **Internal URL**.
 - Domains do NOT require this setting: the proxy joins the Service network when the stack starts. Enable it for private cross-resource communication only.

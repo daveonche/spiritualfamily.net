@@ -6,7 +6,7 @@ records only what general iOS knowledge cannot supply.
 
 **Source:** distilled from upstream `gstack` iOS skills
 (`ios-design-review`, `ios-qa`, `ios-fix`, `ios-clean`, `ios-sync`),
-gstack VERSION 1.107.0.0.
+gstack VERSION 1.116.0.0.
 
 **Scope:** delta guidance only — local deviations, project constraints, and
 pointers into this pack. General iOS practices and API knowledge are
@@ -31,7 +31,7 @@ general iOS knowledge; project deltas recorded here take precedence.
    package files (e.g., `project.pbxproj`, `Package.resolved`).
 3. Load only the rule files the current task touches (index below).
 4. Freshness check: before using any `rules/` topic, compare the version
-   in `references/source-listing-1.107.0.0.json` against the latest
+   in `references/source-listing-1.116.0.0.json` against the latest
    stable upstream `gstack` release; if a newer stable exists, prompt to
    fetch that release's source listing and refresh the affected files
    before relying on them.
@@ -48,7 +48,7 @@ general iOS knowledge; project deltas recorded here take precedence.
 
 ## References index
 
-- `references/source-listing-1.107.0.0.json` — provenance manifest
+- `references/source-listing-1.116.0.0.json` — provenance manifest
   naming the upstream `gstack` version this pack distills; input to the
   freshness check in Before advising.
 

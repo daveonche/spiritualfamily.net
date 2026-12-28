@@ -1,6 +1,6 @@
 # Applications › Builds › Dockerfile
 
-Source: coollabsio/coolify-docs `content/docs/applications/builds/dockerfile.mdx` @ main `4445fa9a`.
+Source: coollabsio/coolify-docs `content/docs/applications/builds/dockerfile.mdx` @ main `7494fb3b`.
 
 ## Where the Dockerfile lives
 
@@ -20,7 +20,7 @@ Source: coollabsio/coolify-docs `content/docs/applications/builds/dockerfile.mdx
 
 - Under **Advanced > Build > Build arguments**, select **Managed manually in Dockerfile** when the Dockerfile declares and consumes every `ARG` itself.
 - `SOURCE_COMMIT` is excluded from Git-based builds by default (cache reuse across commits); set **Source commit availability** to **Available during build** only when the image contents need it.
-- Sensitive build-time values: **Build secrets > Docker BuildKit secrets** (requires BuildKit) — read the upstream environment-variables guide (build and runtime scope) before passing credentials to a build.
+- Sensitive build-time values: **Build secrets > Docker BuildKit secrets** (requires BuildKit) — read the upstream environment-variables guide (build and runtime scope) before passing credentials to a build. Example: a build-only `NPM_TOKEN` referenced from `.npmrc` as `${NPM_TOKEN}`; with BuildKit secrets enabled, Coolify makes the token available to `RUN npm ci` while it installs private packages. Keep the token out of command output and generated files.
 
 ## Health checks
 

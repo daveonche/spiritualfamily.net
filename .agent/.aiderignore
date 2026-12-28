@@ -59,4 +59,6 @@ Thumbs.db
 # Project Specific
 
 # Scratch clone area for external reference material
+# docs/tmp/ must stay editable (fork clones and task plans live there)
 tmp/
+!docs/tmp/

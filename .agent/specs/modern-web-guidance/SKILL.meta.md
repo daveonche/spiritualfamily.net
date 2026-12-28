@@ -2,7 +2,7 @@
 
 ## Description
 
-Lightweight, CLI-backed spec pack for modern web platform best practices (HTML, CSS, client-side JS), distilled from `GoogleChrome/modern-web-guidance` (`v1.0.2`).
+Lightweight, CLI-backed spec pack for modern web platform best practices (HTML, CSS, client-side JS), distilled from `GoogleChrome/modern-web-guidance` (`v1.0.5`).
 
 ## SDLC Phase
 
@@ -21,18 +21,18 @@ Lightweight, CLI-backed spec pack for modern web platform best practices (HTML, 
 
 ## Gotchas / Sync Notes
 
-- Keep `references/source-listing-1.0.2.json` and the `--skill-version` flag in `rules/cli-workflow.md` aligned with the upstream `package.json` and `skills/modern-web-guidance/SKILL.md`.
+- Keep `references/source-listing-1.0.5.json` and the `--skill-version` flag in `rules/cli-workflow.md` aligned with the upstream `package.json` and `skills/modern-web-guidance/SKILL.md`.
 - Do not duplicate `SKILL.md` content here; increment Version and Last Updated after `SKILL.md` changes.
 
 ## Version
 
-- Current Version: 1.0.0
-- Last Updated: 2026-11-27
+- Current Version: 1.0.1
+- Last Updated: 2026-12-28
 - Stability: Active
 
 ## Validation Checklist
 
 - [ ] `SKILL.md` carries the Convention Check Reminder line and `<!-- sentinel: specs/modern-web-guidance -->`
 - [ ] `SKILL.md` declares delta-only scope, version-specific guidance handling, and general knowledge fallback
-- [ ] `references/source-listing-1.0.2.json` matches the upstream version and commit
+- [ ] `references/source-listing-1.0.5.json` matches the upstream version and commit
 - [ ] `python3 -m pytest tests/test_s4_2_step1.py` passes

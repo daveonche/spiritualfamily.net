@@ -1,13 +1,13 @@
 # MCP › Capabilities › Services
 
-Source: coollabsio/coolify-docs `content/docs/mcp/capabilities/services.mdx` @ main `4445fa9a`.
+Source: coollabsio/coolify-docs `content/docs/mcp/capabilities/services.mdx` @ main `7494fb3b`.
 
 ## Tools
 
 | Tool | Purpose |
 | --- | --- |
 | `list_services` | List multi-container services with project, environment, server, status, and name filters. |
-| `get_service` | Inspect one service by UUID. |
+| `get_service` | Inspect one service by UUID. With `read:sensitive` and a token of a team admin or owner, it also returns the Compose files `docker_compose_raw` and `docker_compose`. Locked values in `docker_compose` show as `<locked>`, as in the API. |
 | `list_service_applications` | List application components in a service. |
 | `get_service_application` | Inspect one service application component. |
 | `list_service_databases` | List database components in a service. |

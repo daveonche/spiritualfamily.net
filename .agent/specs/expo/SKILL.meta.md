@@ -20,14 +20,14 @@ Medium — 16 atomic rule files under `rules/` covering project setup, routing, 
 
 ## Gotchas and Sync Notes
 
-- Upstream source is tracked in `.agent/specs/expo/references/source-listing-3353595.json`.
+- Upstream source is tracked in `.agent/specs/expo/references/source-listing-759923e0f3.json`.
 - When refreshing from `expo/skills`, update affected `rules/` files and replace the provenance manifest in the same change.
 - Keep `SKILL.md` and `SKILL.meta.md` compliant with `tests/test_s4_2_step1.py` and `.agent/specs/references/github-flavored-markdown.md`.
 
 ## Version
 
-- **Current Version:** 1.0.0
-- **Last Updated:** 2026-11-27
+- **Current Version:** 1.0.1
+- **Last Updated:** 2026-12-28
 - **Stability:** Stable
 
 ## Validation Checklist

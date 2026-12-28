@@ -75,7 +75,7 @@ Treat context as a strict budget. Output aider file commands for the user;
 never execute them yourself.
 
 1. **Load on demand:** Load references only when routed, and load prompt files on demand. When needed, output the corresponding command.
-2. **Size check before `/read-only` (hard rule):** For files of unknown size, including plugin files under `src/mod` and `src/vendor`, run one batched `wc -l -c <path1> <path2> ...` under the code-mode gate and state the sizes with the request. Reuse sizes already proven this session (a prior `wc`, a listing, or an earlier load). References named by the routing table, and `SKILL.md` or rule files they route to, need no check. Never load a whole file over 200 lines when a bounded probe can answer the question. Check and request may share one reply: tell the user to send the `/read-only` line only if every checked file is within the limit; otherwise use a bounded probe.
+2. **Size check before `/read-only` (hard rule):** For files of unknown size, including files in vendored or third-party package directories, run one batched `wc -l -c <path1> <path2> ...` under the code-mode gate and state the sizes with the request. Reuse sizes already proven this session (a prior `wc`, a listing, or an earlier load). References named by the routing table, and `SKILL.md` or rule files they route to, need no check. Never load a whole file over 200 lines when a bounded probe can answer the question. Check and request may share one reply: tell the user to send the `/read-only` line only if every checked file is within the limit; otherwise use a bounded probe.
 3. **`.log/` access is always bounded (hard rule):** Never emit `/read-only` for a whole file under `.log/`. Load only a short-tail summary first generated from the log (see Log redirect & trigger check), or use the bounded failure-tail grep, a final `| tail -n <N>` with N <= 50, or `| wc -l`.
 4. **Never load an ungrouped sweep (hard rule):** Never load a raw grep sweep with hundreds of lines (for example a removed-API list) as one file. Group it by count and file first with a bounded command such as `| cut -d: -f1 | sort | uniq -c | sort -rn | head -n 40`, present the grouping, then load at most one group's lines.
 5. **Map before loading:** Never load a whole repository or large directory. Run a bounded listing or file count first, then load only 3 to 5 small, relevant files.
@@ -139,21 +139,20 @@ Detection is read only and never modifies or generates files.
 
 ## Forked Third-Party Code
 
-When a consumer project tracks forked third-party code (a forked plugin,
-package, or vendor tree), the fork's default branch is the single source of
-truth and the tracked `<plugin-dir>` is a synced mirror. Before creating or
-editing ANY file under `<plugin-dir>`, the change must already exist as a
-committed and pushed commit on the fork's default branch. No in-place edits,
-no patch series, and no `git clone`/`cp -a` into `<plugin-dir>` (a nested
-`.git` becomes a gitlink and the files never enter the parent commit).
-Clone/push over SSH only. Never clone the editable fork copy into `/tmp`
-(aider cannot edit gitignored files, so that only causes an unnecessary round
-trip): clone it into `docs/tmp/<plugin>-fork/`, edit and push there, then
-resync into `<plugin-dir>`. Never push fork commits to a feature, port, or PR
-branch, and never sync with `git archive | tar -x` alone (it leaves stale files
-behind). Full commands (branch detection, branch reconciliation,
-`rsync --delete` sync with a `git archive` fallback, `diff -rq` verification,
-and how to adapt the placeholders for a project):
+For tracked forked third-party code, the fork's default branch is the single
+source of truth and `<plugin-dir>` is a synced mirror. Before editing any file
+under `<plugin-dir>`, commit and push the change to the fork's default branch
+over SSH (never a feature, port, or PR branch), then resync with
+`rsync --delete` (never `git archive | tar -x` alone, in-place edits, patch
+series, or `git clone`/`cp -a` into `<plugin-dir>`, which leaves a gitlink).
+
+Clone the editable fork into `docs/tmp/<plugin>-fork/`, never `/tmp`. Keep
+`docs/tmp/` unignored in both `.gitignore` and `.agent/.aiderignore` via `tmp/`
+followed by `!docs/tmp/`. Add untracked fork files directly with `/add <path>`
+(never `/read-only` first); if a `/read-only` file fails to promote with
+"not part of the repository", recover with `/drop <path>` then `/add <path>`.
+
+Full commands and placeholder guidance:
 `.agent/specs/references/forked-third-party-code.md`.
 
 ## Conventions Reference Routing
@@ -197,7 +196,7 @@ Routing rules:
    and only the topic rule files it lists that the current task touches; never
    request the whole rules directory.
 5. For architecture diagrams, regenerate the PNG only with the in-container
-   command `mmdc -p /home/puppeteer-config.json -i docs/architecture/diagrams/architecture-overview.mmd -o docs/architecture/diagrams/architecture-overview.png`;
+   command `mmdc -p /home/puppeteer-config.json -i <diagram>.mmd -o <diagram>.png`;
    never pull or run an external mermaid-cli image.
 
 ## Session State Persistence

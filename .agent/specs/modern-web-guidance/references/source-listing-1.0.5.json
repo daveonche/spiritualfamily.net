@@ -1,9 +1,9 @@
 {
   "upstream": "https://github.com/GoogleChrome/modern-web-guidance",
-  "version": "1.0.2",
-  "commit": "2b4aa13",
-  "skill_version": "2026_11_16-268fb9ea",
-  "distilled_at": "2026-11-27",
+  "version": "1.0.5",
+  "commit": "f86bda7",
+  "skill_version": "2026_12_03-43a3eefc",
+  "distilled_at": "2026-12-28",
   "mode": "cli-backed",
   "sources": [
     "package.json",

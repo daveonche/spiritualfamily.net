@@ -1,12 +1,13 @@
 # Services › Configuration › Docker Compose
 
-Source: coollabsio/coolify-docs `content/docs/services/configuration/docker-compose.mdx` @ main `4445fa9a`. Canonical reference for `SERVICE_*` magic variables — `rules/applications/builds/docker-compose.md` defers to this table.
+Source: coollabsio/coolify-docs `content/docs/services/configuration/docker-compose.mdx` @ main `7494fb3b`. Canonical reference for `SERVICE_*` magic variables — `rules/applications/builds/docker-compose.md` defers to this table.
 
 ## Source vs deployable
 
 - Every Service stores a Compose definition: one-click = copied template, user-defined = entered via **Docker Compose Empty**. Edit under **Configuration > General > Edit Compose File**.
 - **Source Compose**: editable, reparsed on save. **Deployable Compose**: generated, read-only — Coolify may add/normalize container names, labels, volume names, networks, environment references, proxy configuration. Troubleshoot: confirm the setting in source, then read the deployable view for the actual Docker Compose input.
-- Edit flow: edit source → **Validate** (user-defined only) → **Save** → review component cards, env vars, storage, deployable → deploy/restart → verify every component.
+- Edit flow: edit source → **Validate** (user-defined only) → **Save changes** → review component cards, env vars, storage, deployable → deploy/restart → verify every component.
+- **Save changes** checks the generated file with `docker compose config` on the server. When Docker Compose rejects the file, for example because a service is indented under another service, Coolify does not save it and shows `Docker Compose rejected the file, so Coolify did not save it.` with the error of Docker Compose. Coolify skips the check when the server is not reachable. The services API runs the same check for `docker_compose_raw`.
 - Saving reparses; removing/renaming a Compose service changes component identification — back up data and inspect storage names first.
 
 ## Removed Compose services
@@ -14,6 +15,12 @@ Source: coollabsio/coolify-docs `content/docs/services/configuration/docker-comp
 - Removing a Compose service from the definition keeps its component (application or database): its card shows **Not in Compose file** and it does not count in the Service status.
 - Coolify keeps the component's settings — re-adding the Compose service under the same name reuses them. To remove the component, delete it in its settings.
 - A component removed before Coolify v4.7.0 gets the **Not in Compose file** mark at the next deployment or save of the Service.
+
+## Duplicate components
+
+- Coolify uses one component for each Compose service. Older versions could save a Compose service twice, as an application and as a database — the database then showed `Exited` while its container ran, or showed twice after an image change.
+- Coolify uses the component that matches the image, or the one you converted with **Convert to Database** or **Convert to Application**, and marks the other copy with **Not in Compose file**. Delete that copy, then redeploy the Service once to show the correct status.
+- An image change does not replace an existing component: a database component keeps its settings and backups, also when its new image is not detected as a database.
 
 ## Environment references
 
@@ -54,4 +61,4 @@ Source: coollabsio/coolify-docs `content/docs/services/configuration/docker-comp
 ## Update a one-click Service
 
 - The template is copied at creation; Coolify never merges later template changes. Before updating: read release notes + service guide → back up data + test restore → compare current source vs newer template → apply image/variable/mount/migration changes deliberately → save, review deployable, deploy in a maintenance window → verify every component.
-- **Pull Latest Images & Restart** only pulls tags already stored in Compose; pin production images when upstream offers versioned tags.
+- **Pull latest and restart** only pulls tags already stored in Compose; pin production images when upstream offers versioned tags.

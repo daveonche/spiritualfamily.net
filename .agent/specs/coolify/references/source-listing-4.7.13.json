@@ -2,32 +2,32 @@
   {
     "name": "api",
     "path": "content/docs/api",
-    "sha": "3601b7424235b01fe0947791fe346a0c49f79fff",
+    "sha": "f4421241163d2e6bab4cffb89ae1cc28b28d845e",
     "size": 0,
     "url": "https://api.github.com/repos/coollabsio/coolify-docs/contents/content/docs/api?ref=main",
     "html_url": "https://github.com/coollabsio/coolify-docs/tree/main/content/docs/api",
-    "git_url": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/3601b7424235b01fe0947791fe346a0c49f79fff",
+    "git_url": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/f4421241163d2e6bab4cffb89ae1cc28b28d845e",
     "download_url": null,
     "type": "dir",
     "_links": {
       "self": "https://api.github.com/repos/coollabsio/coolify-docs/contents/content/docs/api?ref=main",
-      "git": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/3601b7424235b01fe0947791fe346a0c49f79fff",
+      "git": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/f4421241163d2e6bab4cffb89ae1cc28b28d845e",
       "html": "https://github.com/coollabsio/coolify-docs/tree/main/content/docs/api"
     }
   },
   {
     "name": "applications",
     "path": "content/docs/applications",
-    "sha": "0b6d75e654afb49728f0475bd3e654cf15b464af",
+    "sha": "fea01babf1ce61b8b7239b63a554c515e3488d41",
     "size": 0,
     "url": "https://api.github.com/repos/coollabsio/coolify-docs/contents/content/docs/applications?ref=main",
     "html_url": "https://github.com/coollabsio/coolify-docs/tree/main/content/docs/applications",
-    "git_url": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/0b6d75e654afb49728f0475bd3e654cf15b464af",
+    "git_url": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/fea01babf1ce61b8b7239b63a554c515e3488d41",
     "download_url": null,
     "type": "dir",
     "_links": {
       "self": "https://api.github.com/repos/coollabsio/coolify-docs/contents/content/docs/applications?ref=main",
-      "git": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/0b6d75e654afb49728f0475bd3e654cf15b464af",
+      "git": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/fea01babf1ce61b8b7239b63a554c515e3488d41",
       "html": "https://github.com/coollabsio/coolify-docs/tree/main/content/docs/applications"
     }
   },
@@ -50,16 +50,16 @@
   {
     "name": "cli",
     "path": "content/docs/cli",
-    "sha": "5628a40521e096cd791cf207030b23643ab7f080",
+    "sha": "40240ee8d5074e3617bb3604eee2fe47100da517",
     "size": 0,
     "url": "https://api.github.com/repos/coollabsio/coolify-docs/contents/content/docs/cli?ref=main",
     "html_url": "https://github.com/coollabsio/coolify-docs/tree/main/content/docs/cli",
-    "git_url": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/5628a40521e096cd791cf207030b23643ab7f080",
+    "git_url": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/40240ee8d5074e3617bb3604eee2fe47100da517",
     "download_url": null,
     "type": "dir",
     "_links": {
       "self": "https://api.github.com/repos/coollabsio/coolify-docs/contents/content/docs/cli?ref=main",
-      "git": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/5628a40521e096cd791cf207030b23643ab7f080",
+      "git": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/40240ee8d5074e3617bb3604eee2fe47100da517",
       "html": "https://github.com/coollabsio/coolify-docs/tree/main/content/docs/cli"
     }
   },
@@ -82,48 +82,48 @@
   {
     "name": "contribute",
     "path": "content/docs/contribute",
-    "sha": "674a98ab32617342cf74a698bb77d5537b516ebd",
+    "sha": "f4e9b37013d6880985dc25d8805668d9781ed41e",
     "size": 0,
     "url": "https://api.github.com/repos/coollabsio/coolify-docs/contents/content/docs/contribute?ref=main",
     "html_url": "https://github.com/coollabsio/coolify-docs/tree/main/content/docs/contribute",
-    "git_url": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/674a98ab32617342cf74a698bb77d5537b516ebd",
+    "git_url": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/f4e9b37013d6880985dc25d8805668d9781ed41e",
     "download_url": null,
     "type": "dir",
     "_links": {
       "self": "https://api.github.com/repos/coollabsio/coolify-docs/contents/content/docs/contribute?ref=main",
-      "git": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/674a98ab32617342cf74a698bb77d5537b516ebd",
+      "git": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/f4e9b37013d6880985dc25d8805668d9781ed41e",
       "html": "https://github.com/coollabsio/coolify-docs/tree/main/content/docs/contribute"
     }
   },
   {
     "name": "core",
     "path": "content/docs/core",
-    "sha": "6df6eba6b2166581a64617e9bd27018d96b2395f",
+    "sha": "ab3a9f876c5bb4ecb167f68d372eda83f53cbde0",
     "size": 0,
     "url": "https://api.github.com/repos/coollabsio/coolify-docs/contents/content/docs/core?ref=main",
     "html_url": "https://github.com/coollabsio/coolify-docs/tree/main/content/docs/core",
-    "git_url": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/6df6eba6b2166581a64617e9bd27018d96b2395f",
+    "git_url": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/ab3a9f876c5bb4ecb167f68d372eda83f53cbde0",
     "download_url": null,
     "type": "dir",
     "_links": {
       "self": "https://api.github.com/repos/coollabsio/coolify-docs/contents/content/docs/core?ref=main",
-      "git": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/6df6eba6b2166581a64617e9bd27018d96b2395f",
+      "git": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/ab3a9f876c5bb4ecb167f68d372eda83f53cbde0",
       "html": "https://github.com/coollabsio/coolify-docs/tree/main/content/docs/core"
     }
   },
   {
     "name": "databases",
     "path": "content/docs/databases",
-    "sha": "c8c14ed757815a2025367f8356645a401fa1f7a4",
+    "sha": "960e62ef6dad15ba95acf5cd83a0ec5187714304",
     "size": 0,
     "url": "https://api.github.com/repos/coollabsio/coolify-docs/contents/content/docs/databases?ref=main",
     "html_url": "https://github.com/coollabsio/coolify-docs/tree/main/content/docs/databases",
-    "git_url": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/c8c14ed757815a2025367f8356645a401fa1f7a4",
+    "git_url": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/960e62ef6dad15ba95acf5cd83a0ec5187714304",
     "download_url": null,
     "type": "dir",
     "_links": {
       "self": "https://api.github.com/repos/coollabsio/coolify-docs/contents/content/docs/databases?ref=main",
-      "git": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/c8c14ed757815a2025367f8356645a401fa1f7a4",
+      "git": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/960e62ef6dad15ba95acf5cd83a0ec5187714304",
       "html": "https://github.com/coollabsio/coolify-docs/tree/main/content/docs/databases"
     }
   },
@@ -210,48 +210,48 @@
   {
     "name": "integrations",
     "path": "content/docs/integrations",
-    "sha": "6289b27fc91597bf221eb6e7cb8f28230f1e45a4",
+    "sha": "589c5a7f5909ce732e33c71aadc242764f7d6844",
     "size": 0,
     "url": "https://api.github.com/repos/coollabsio/coolify-docs/contents/content/docs/integrations?ref=main",
     "html_url": "https://github.com/coollabsio/coolify-docs/tree/main/content/docs/integrations",
-    "git_url": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/6289b27fc91597bf221eb6e7cb8f28230f1e45a4",
+    "git_url": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/589c5a7f5909ce732e33c71aadc242764f7d6844",
     "download_url": null,
     "type": "dir",
     "_links": {
       "self": "https://api.github.com/repos/coollabsio/coolify-docs/contents/content/docs/integrations?ref=main",
-      "git": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/6289b27fc91597bf221eb6e7cb8f28230f1e45a4",
+      "git": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/589c5a7f5909ce732e33c71aadc242764f7d6844",
       "html": "https://github.com/coollabsio/coolify-docs/tree/main/content/docs/integrations"
     }
   },
   {
     "name": "knowledge-base",
     "path": "content/docs/knowledge-base",
-    "sha": "7bc56e093d4a026ba909552bb896bd6af4c12153",
+    "sha": "f22c7c31f2e9f6218ec723592a75ba2dd6de734b",
     "size": 0,
     "url": "https://api.github.com/repos/coollabsio/coolify-docs/contents/content/docs/knowledge-base?ref=main",
     "html_url": "https://github.com/coollabsio/coolify-docs/tree/main/content/docs/knowledge-base",
-    "git_url": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/7bc56e093d4a026ba909552bb896bd6af4c12153",
+    "git_url": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/f22c7c31f2e9f6218ec723592a75ba2dd6de734b",
     "download_url": null,
     "type": "dir",
     "_links": {
       "self": "https://api.github.com/repos/coollabsio/coolify-docs/contents/content/docs/knowledge-base?ref=main",
-      "git": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/7bc56e093d4a026ba909552bb896bd6af4c12153",
+      "git": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/f22c7c31f2e9f6218ec723592a75ba2dd6de734b",
       "html": "https://github.com/coollabsio/coolify-docs/tree/main/content/docs/knowledge-base"
     }
   },
   {
     "name": "mcp",
     "path": "content/docs/mcp",
-    "sha": "73e93a3559d4e094594c566820db8682511b7f73",
+    "sha": "02f769b35fe185579507ec2909dcc0cbc810c95c",
     "size": 0,
     "url": "https://api.github.com/repos/coollabsio/coolify-docs/contents/content/docs/mcp?ref=main",
     "html_url": "https://github.com/coollabsio/coolify-docs/tree/main/content/docs/mcp",
-    "git_url": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/73e93a3559d4e094594c566820db8682511b7f73",
+    "git_url": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/02f769b35fe185579507ec2909dcc0cbc810c95c",
     "download_url": null,
     "type": "dir",
     "_links": {
       "self": "https://api.github.com/repos/coollabsio/coolify-docs/contents/content/docs/mcp?ref=main",
-      "git": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/73e93a3559d4e094594c566820db8682511b7f73",
+      "git": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/02f769b35fe185579507ec2909dcc0cbc810c95c",
       "html": "https://github.com/coollabsio/coolify-docs/tree/main/content/docs/mcp"
     }
   },
@@ -306,16 +306,16 @@
   {
     "name": "services",
     "path": "content/docs/services",
-    "sha": "e49af6b66e20bf5492b2981102e1c343ddb7fa67",
+    "sha": "cf0383562c21c3771612e0adc790d84e693af0d7",
     "size": 0,
     "url": "https://api.github.com/repos/coollabsio/coolify-docs/contents/content/docs/services?ref=main",
     "html_url": "https://github.com/coollabsio/coolify-docs/tree/main/content/docs/services",
-    "git_url": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/e49af6b66e20bf5492b2981102e1c343ddb7fa67",
+    "git_url": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/cf0383562c21c3771612e0adc790d84e693af0d7",
     "download_url": null,
     "type": "dir",
     "_links": {
       "self": "https://api.github.com/repos/coollabsio/coolify-docs/contents/content/docs/services?ref=main",
-      "git": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/e49af6b66e20bf5492b2981102e1c343ddb7fa67",
+      "git": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/cf0383562c21c3771612e0adc790d84e693af0d7",
       "html": "https://github.com/coollabsio/coolify-docs/tree/main/content/docs/services"
     }
   },
@@ -354,16 +354,16 @@
   {
     "name": "start-with-self-hosted.mdx",
     "path": "content/docs/start-with-self-hosted.mdx",
-    "sha": "4f5b1edef5519632974e51cb4cd662f1b6639d61",
-    "size": 33921,
+    "sha": "396d8fc11bc00379aebafd38d1eb3c7d60b8edb4",
+    "size": 35788,
     "url": "https://api.github.com/repos/coollabsio/coolify-docs/contents/content/docs/start-with-self-hosted.mdx?ref=main",
     "html_url": "https://github.com/coollabsio/coolify-docs/blob/main/content/docs/start-with-self-hosted.mdx",
-    "git_url": "https://api.github.com/repos/coollabsio/coolify-docs/git/blobs/4f5b1edef5519632974e51cb4cd662f1b6639d61",
+    "git_url": "https://api.github.com/repos/coollabsio/coolify-docs/git/blobs/396d8fc11bc00379aebafd38d1eb3c7d60b8edb4",
     "download_url": "https://raw.githubusercontent.com/coollabsio/coolify-docs/main/content/docs/start-with-self-hosted.mdx",
     "type": "file",
     "_links": {
       "self": "https://api.github.com/repos/coollabsio/coolify-docs/contents/content/docs/start-with-self-hosted.mdx?ref=main",
-      "git": "https://api.github.com/repos/coollabsio/coolify-docs/git/blobs/4f5b1edef5519632974e51cb4cd662f1b6639d61",
+      "git": "https://api.github.com/repos/coollabsio/coolify-docs/git/blobs/396d8fc11bc00379aebafd38d1eb3c7d60b8edb4",
       "html": "https://github.com/coollabsio/coolify-docs/blob/main/content/docs/start-with-self-hosted.mdx"
     }
   },
@@ -402,16 +402,16 @@
   {
     "name": "troubleshoot",
     "path": "content/docs/troubleshoot",
-    "sha": "6729852902557bfb762abfd2349efdc831fe5569",
+    "sha": "0043103b89a537a0b66576e9aabecfb56241cfcc",
     "size": 0,
     "url": "https://api.github.com/repos/coollabsio/coolify-docs/contents/content/docs/troubleshoot?ref=main",
     "html_url": "https://github.com/coollabsio/coolify-docs/tree/main/content/docs/troubleshoot",
-    "git_url": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/6729852902557bfb762abfd2349efdc831fe5569",
+    "git_url": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/0043103b89a537a0b66576e9aabecfb56241cfcc",
     "download_url": null,
     "type": "dir",
     "_links": {
       "self": "https://api.github.com/repos/coollabsio/coolify-docs/contents/content/docs/troubleshoot?ref=main",
-      "git": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/6729852902557bfb762abfd2349efdc831fe5569",
+      "git": "https://api.github.com/repos/coollabsio/coolify-docs/git/trees/0043103b89a537a0b66576e9aabecfb56241cfcc",
       "html": "https://github.com/coollabsio/coolify-docs/tree/main/content/docs/troubleshoot"
     }
   },

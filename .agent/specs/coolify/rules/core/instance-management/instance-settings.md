@@ -1,6 +1,6 @@
 # Core › Instance Management › Instance Settings
 
-Source: coollabsio/coolify-docs `content/docs/core/instance-management/instance-settings.mdx` @ main `4445fa9a`.
+Source: coollabsio/coolify-docs `content/docs/core/instance-management/instance-settings.mdx` @ main `7494fb3b`.
 
 ## Scope
 
@@ -103,9 +103,9 @@ Source: coollabsio/coolify-docs `content/docs/core/instance-management/instance-
   - **Timezone**: read-only — the timezone set for Coolify's localhost server, or the instance timezone if no server timezone is set.
   - **Timeout**: maximum backup runtime in seconds (`60`–`36000`); exceeding it marks that execution failed.
   - **Missing backup alert after**: days without a backup execution before an alert is sent through backup-failure notification channels — `0` disables, otherwise `1`–`365`.
-- **S3 storage**: keeps a remote copy of each instance backup — set up and validate an S3 storage destination first. Click **Enable S3**, select the **S3 storage** destination, choose whether **Local copy** should **Keep local backup** or **Delete after S3 upload**, and **Save changes**. The storage selector is unavailable until a validated destination exists.
+- **S3 storage**: keeps a remote copy of each instance backup — set up and validate an S3 storage destination first. Click **Enable S3**, select one or more validated **S3 storages** destinations, choose whether **Local copy** should **Keep local backup** or **Delete after S3 upload**, and **Save changes**. The storage selector is unavailable until a validated destination exists. If any selected upload fails, Coolify keeps the local file.
 - **Retention**: separate limits for **Local backups** and **S3 backups** — **Backups to keep**, **Days to keep**, **Maximum storage (GB)** (decimals accepted). The first limit reached removes the oldest backup; `0` means unlimited for that limit.
-- **Executions**: shows status, database, file path, finish time, duration, size, and local/S3 availability. Delete (trash icon) removes the local backup file if still present and the execution from the list — whether a password confirmation is asked depends on **Destructive action confirmation**. Download icon on a successful run downloads the backup. **Clean failed backups** removes rows for unsuccessful runs; **Clean deleted entries** removes rows whose local files are already deleted (it does not delete files).
+- **Executions**: shows status, database, file path, finish time, duration, size, and local/S3 availability. Delete (trash icon) removes the local backup file if still present and the execution from the list — whether a password confirmation is asked depends on **Destructive action confirmation**. Download icon on a successful run downloads the backup. **Clean failed backups** removes rows for unsuccessful runs; **Clean deleted entries** removes rows whose local files are already deleted, including S3-only backups — remote files remain in storage, so retrieve them directly from storage if the execution no longer appears in the dashboard.
 
 ## Email
 

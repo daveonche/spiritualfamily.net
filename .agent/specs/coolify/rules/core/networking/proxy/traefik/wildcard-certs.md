@@ -1,6 +1,6 @@
 # Core › Networking › Proxy › Traefik › Wildcard certificates
 
-Source: coollabsio/coolify-docs `content/docs/core/networking/proxy/traefik/wildcard-certs.mdx` @ main `3b7c416`.
+Source: coollabsio/coolify-docs `content/docs/core/networking/proxy/traefik/wildcard-certs.mdx` @ main `7494fb3b`.
 
 ## Coverage
 
@@ -43,7 +43,7 @@ http:
 ## Use the certificate
 
 - **Individual resource domains**: set a normal HTTPS domain (`https://app.example.com`) on each application/service — Coolify generates the resource router and Traefik selects the matching wildcard certificate from its store. Redeploy each changed resource; verify the presented certificate.
-- **One application for every subdomain** (only when one application handles arbitrary tenant subdomains): keep the wildcard DNS + certificate configuration; set **Label management** → **Managed manually**; match the Traefik image version shown in **Proxy > Configuration**.
+- **One application for every subdomain** (only when one application handles arbitrary tenant subdomains): keep the wildcard DNS + certificate configuration; set **Label management** → **Managed manually**; match the Traefik image version shown in **Proxy > Configuration**. New Coolify proxy configurations use Traefik v3.8.
   - Traefik v3: `tenant-http` rule `HostRegexp(`[a-z0-9-]+\.example\.com`)` + entryPoints `http` + middlewares `redirect-to-https`; `tenant-https` same rule + entryPoints `https` + `tls=true` + `tls.certresolver=letsencrypt` + `service=tenant-service`; `traefik.http.services.tenant-service.loadbalancer.server.port=<application-port>`.
   - Traefik v2: rule `HostRegexp(`{subdomain:[a-zA-Z0-9-]+}.example.com`)` instead.
 - `letsencrypt` must match the certificate resolver name in the proxy configuration; `<application-port>` = the port the application listens on inside its container.

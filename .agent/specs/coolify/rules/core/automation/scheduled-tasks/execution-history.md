@@ -1,10 +1,11 @@
 # Core › Automation › Scheduled Tasks › Execution History
 
-Source: coollabsio/coolify-docs `content/docs/core/automation/scheduled-tasks/execution-history.mdx` @ main `4445fa9a`.
+Source: coollabsio/coolify-docs `content/docs/core/automation/scheduled-tasks/execution-history.mdx` @ main `7494fb3b`.
 
 ## Open execution history
 
 - Coolify records each scheduled and manual task run under **Recent executions** — use the records to confirm a command finished and to inspect its output when it fails.
+- An overlapping run that reaches the worker while the same task holds its lock is dropped without an execution record, including runs started with **Execute now**. **Skipped** is a recorded run, for example when Coolify cannot find a running target container.
 - Open the application or service > **Scheduled Tasks** > select the task; in the task modal select **Executions**, then inspect **Recent executions**.
 - Coolify shows the 20 most recent execution records, newest first.
 

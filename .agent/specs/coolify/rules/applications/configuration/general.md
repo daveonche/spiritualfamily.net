@@ -1,6 +1,6 @@
 # Applications › Configuration › General
 
-Source: coollabsio/coolify-docs `content/docs/applications/configuration/general.mdx` @ main `4445fa9a`.
+Source: coollabsio/coolify-docs `content/docs/applications/configuration/general.mdx` @ main `7494fb3b`.
 
 ## Settings by deployment method
 
@@ -20,9 +20,9 @@ Source: coollabsio/coolify-docs `content/docs/applications/configuration/general
 - Nixpacks/Railpack: Install/Build/Start commands detected; override only when unsuitable and keep the pack config consistent. **Base Directory** `/` or `/apps/api` (monorepo). Static site type: **SPA** for client-route fallback; **Publish Directory** required; optional **Custom Nginx configuration**.
 - Static: web server image `nginx:alpine`; **Generate default** overwrites the custom Nginx config.
 - Dockerfile: resolved path = Base Directory + Dockerfile Location (both begin `/`); Base Directory defines the build context for `COPY`/`ADD`; **Docker Build Stage Target** empty = final stage.
-- Docker Compose: **Load/Reload Compose File** parses; raw vs deployable content is read-only — edit in Git; **Preserve repository during deployment** for runtime repo-relative files; Custom Build/Start Command: Coolify adds `-f`/`--env-file` unless the command supplies its own; keep paths relative to Base Directory and use the parsed file.
+- Docker Compose: **Load/Reload Compose File** parses; raw vs deployable content is read-only — edit in Git; **Preserve repository during deployment** for runtime repo-relative files; Custom Build/Start Command: Coolify adds `-f`/`--env-file` unless the command supplies its own, and for a deployment without build cache adds `--no-cache` to a custom build command that does not have it; keep paths relative to Base Directory and use the parsed file.
 - Docker Image: **Image** (`ghcr.io/example/api`), **Tag** (pin a version/digest for immutability), **Custom Docker Options**. One image name per team application — duplicates rejected (UI + API); a shared name risks one app running the other's image.
-- Builder selection (non-Compose source builds): a dedicated build server pushes to the registry; a registry image name is required.
+- Builder selection (non-Compose source builds): a dedicated build server pushes to the registry; a registry image name is required. Docker Compose and Docker Image applications always use the deployment server, also when **Builder selection** was set before the build strategy changed.
 - **Watch Paths**: Git App sources or deploy keys (not public repository URLs); one pattern per line — commas do NOT separate patterns (`apps/api/**,packages/shared/**` is one pattern matching neither); patterns evaluated in order, support `*`, `**`, `?`, `!`, last match wins.
 - Registry output: source builds push **Image** (+ **Tag** in addition to the commit-based tag); output image required for Swarm, additional deployment servers, separate build servers.
 

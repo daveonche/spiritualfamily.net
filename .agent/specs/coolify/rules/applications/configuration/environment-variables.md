@@ -1,22 +1,22 @@
 # Applications › Configuration › Environment Variables
 
-Source: coollabsio/coolify-docs `content/docs/applications/configuration/environment-variables.mdx` @ main `4445fa9a`.
+Source: coollabsio/coolify-docs `content/docs/applications/configuration/environment-variables.mdx` @ main `7494fb3b`.
 
 ## Views
 
 - **Normal view**: one variable at a time (Name, Value, scope, value settings).
-- **Developer view**: `.env` format; `#` lines ignored except `# coolify:` flag lines; `# Compose default:` lines are ignored on save; saving creates/updates/removes entries to match. Locked secrets and multiline values cannot be edited here — use Normal view.
+- **Developer view**: `.env` format; `#` lines ignored except `# coolify:` flag lines; `# Compose default:` lines are ignored on save; saving creates/updates/removes entries to match and sets the variable order to the line order. As in a `.env` file, spaces around an unquoted value are removed — quote the value to keep spaces, e.g. `GREETING=" hello "`. Locked secrets and multiline values cannot be edited here — use Normal view.
 - `# coolify:` flags on the line DIRECTLY above a variable: `literal` (default false), `buildtime` (default true), `runtime` (default true) — bare name = true, or `=true`/`=false`. No line = flags unchanged on save (new variables get the defaults). A blank line, another comment, or a second `# coolify:` line between them, an unknown flag, or a non-boolean value stops the save with an error — nothing changes. No effect above locked/multiline variables. Shown only when flags differ from the defaults.
 - Compose apps: an empty variable with a default in the Compose file gets a `# Compose default: <value>` line above it — the default applies while the value is empty; ignored on save.
 
 ## Scope
 
-- **Build time** and **Runtime** are independent dropdowns; new variables default to available during build AND in the container.
-- Sensitive build-time values: **Build secrets → Docker BuildKit secrets** (fallback: plain build arguments, which can remain visible in image metadata).
+- **Build time** and **Runtime** are independent dropdowns; new variables default to **Available during build (a change needs a rebuild)** and **Available in the container**.
+- Sensitive build-time values: **Build secrets → Docker BuildKit secrets** (fallback: plain build arguments, which can remain visible in image metadata). BuildKit mounts are temporary, but a build command can still print a secret or write it to an image file or build artifact; for example, Next.js can embed statically referenced `NEXT_PUBLIC_*` values in browser JavaScript.
 
 ## Value types
 
-- **Multiline** for line-break values (keys, certificates, config files). Saved exactly as entered (UI + API), including a trailing newline; single-line values are trimmed. Pre-v4.7.0 values lost the trailing newline (e.g. OpenSSH rejects such a private key with `error in libcrypto`) — re-enter and save to restore it.
+- **Multiline** for line-break values (keys, certificates, config files). Saved exactly as entered (UI + API), including a trailing newline. For a single-line value, only the line breaks around it are removed: leading and trailing spaces and tabs are kept, and the **Value** field shows a warning when the value starts or ends with a space. Coolify refuses a value with a NUL character on save because a container cannot start with one. Pre-v4.7.0 values lost the trailing newline (e.g. OpenSSH rejects such a private key with `error in libcrypto`) — re-enter and save to restore it.
 - **Interpolation → Literal (keep $ characters as-is)** when `$` must stay unchanged; multiline values are already literal.
 
 ## References
@@ -36,9 +36,15 @@ Source: coollabsio/coolify-docs `content/docs/applications/configuration/environ
 
 ## Apply and naming
 
-- Save, then redeploy (build-time values changed) or restart (runtime-only).
+- Save, then redeploy (build-time values changed) or restart (runtime-only). A change to a variable available during the build needs a new build because it can change the image; the **Changes pending** popover marks such changes, and the **Restart** dialog tells you when a restart builds a new image and why.
 - Names: `[A-Za-z_][A-Za-z0-9_.]*`. Invalid runtime-only names deploy with a warning + suggested name; invalid build-time names stop the build.
 - Copy button resolves shared-variable and `$SERVICE_*` references; locked variables have no copy button; references to locked shared variables stay references.
+
+## Variable order
+
+- **Environment variable order** sets the order of the list and of the `.env` file that a deployment writes: **Creation order** writes the variables in the order of the **Environment Variables** page (change it in **Developer view**); **Alphabetical** sorts them by name.
+- A variable can reference a variable that comes before it in the `.env` file — keep the referenced variable above the variable that uses it.
+- Docker Compose applications do not show this setting.
 
 ## Lock a variable
 

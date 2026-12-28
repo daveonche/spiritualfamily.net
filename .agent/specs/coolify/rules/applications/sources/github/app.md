@@ -1,6 +1,6 @@
 # Applications › Sources › GitHub › App
 
-Source: coollabsio/coolify-docs `content/docs/applications/sources/github/app.mdx` @ main `4445fa9a`.
+Source: coollabsio/coolify-docs `content/docs/applications/sources/github/app.mdx` @ main `7494fb3b`.
 
 ## Method choice
 
@@ -11,9 +11,9 @@ Source: coollabsio/coolify-docs `content/docs/applications/sources/github/app.md
 
 1. **Sources > New source > GitHub App**: name; **Organization** empty for a personal account; **Use this App for > Pull request previews** when previews are needed. Self-hosted GHE: expand **Self-hosted / Enterprise GitHub** (HTML URL, API URL, Git user, Git port).
 2. **System wide** (self-hosted only) exposes the app to every team on the instance — leave disabled for team-only use; Coolify Cloud does not offer it.
-3. **Webhook endpoint**: instance endpoint or custom endpoint (e.g., a tunnel domain). Enter the BASE URL only — never append `/webhooks`. GitHub must reach it: repo access can work while automatic and preview deployments fail when it cannot.
+3. **Webhook endpoint**: instance endpoint or custom endpoint (e.g., a tunnel domain). Enter the BASE URL only — never append `/webhooks`. GitHub must reach it: repo access can work while automatic and preview deployments fail when it cannot. When the instance has no domain and no public IP, Coolify warns **No public endpoint** — set **URL** or **Instance public IPv4** in **Settings**, or use a custom endpoint.
 4. **Preview deployment access > Read and update pull requests** grants read-write PR access. Mandatory permissions: contents, metadata, email addresses (read).
-5. **Register with GitHub** → unique app name → **Create GitHub App** → GitHub returns to Coolify, which stores App ID, client credentials, webhook secret, and private key.
+5. **Register with GitHub** → unique app name → **Create GitHub App** → GitHub returns to Coolify, which stores App ID, client credentials, webhook secret, and private key. GitHub registers the app on the account that its form shows: if you entered an **Organization** but your GitHub user cannot manage that organization's GitHub Apps, GitHub registers it on your personal account and Coolify shows an error naming the account. Make sure you are an owner or GitHub App manager of the organization, then delete the GitHub App on GitHub and in Coolify and create it again.
 6. **Install repositories**: All repositories or Only select repositories; confirm the source shows installation + repository-management actions.
 7. Create the application: **+ New > Private Repository (with GitHub App)**; server; the GitHub App source; repo + **Load Repository**; branch, Build pack, base directory, internal port (Smart Scan detects build files and environment-template imports — set **Base directory** before scanning a monorepo); deploy; confirm clone + commit in **Deployment Logs**.
 
@@ -32,6 +32,10 @@ Source: coollabsio/coolify-docs `content/docs/applications/sources/github/app.md
 
 - **Sources > [app] > General > Repositories** → change the installation's repository access on GitHub → return and refresh the repository list before creating another application.
 - Removing repository access prevents new clones AND webhook deployments for applications using that repository.
+
+## Install the app on another account
+
+- One GitHub App can be installed on more than one account or organization. Select **Repositories** and install the app on the other account; Coolify adds a new source for each account that installs the app, and source lists show the account of each installation. Applications of the first account keep their source and repository access.
 
 ## GitHub deployments (v4.7.0+)
 

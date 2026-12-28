@@ -1,3 +1,16 @@
+# Switch with /model Mastermind
+- name: openrouter/anthropic/claude-opus-5.6
+  edit_format: diff
+  extra_params:
+    extra_body:
+      # Forces maximum brilliant thinking when invoked
+      # reasoning_effort: "max"
+      provider:
+        sort: "price"
+        # ignore: ["OpenInference", "InferenceNet"]
+        allow_fallbacks: false
+        data_collection: "deny"
+
 # Switch with /model Genius
 - name: openrouter/anthropic/claude-sonnet-5.6
   edit_format: diff
@@ -51,14 +64,14 @@
         data_collection: "deny"
 
 # Switch with /model Helper
-- name: openrouter/z-ai/glm-5.3-flash
+- name: openrouter/deepseek/deepseek-v4.1-flash-1214
   edit_format: diff
   extra_params:
     extra_body:
       # reasoning_effort: "max"
       provider:
         sort: "price"
-        only: ["Together", "DeepInfra", "Baseten", "Novita", "Relace", "Sail Research", "Wafer", "Reka"]
+        # only: ["Together", "DeepInfra", "Baseten", "Novita", "Relace", "Sail Research", "Wafer", "Reka"]
         allow_fallbacks: true
         data_collection: "deny"
     temperature: 0.1

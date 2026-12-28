@@ -54,6 +54,9 @@ $price = $order
 
 - The right side must be a callable; use first-class callable syntax
   or a closure when the call needs extra arguments.
+- PHP 8.6+: partial function application leaves the slot open with no
+  wrapper, `$input |> str_replace(' ', '-', ?)`; see
+  `modern-partial-application`.
 - Pipes are expressions: each stage's return value feeds the next stage.
 - Requires PHP 8.5+; check the project version before suggesting.
 

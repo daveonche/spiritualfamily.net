@@ -23,7 +23,12 @@ adapt the placeholders to the project.
 
 The local fork clone lives at `docs/tmp/<plugin>-fork/`. Never clone the
 editable fork copy into `/tmp`: aider cannot edit gitignored files, so use
-`docs/tmp/`, edit and push there, then resync into `<plugin-dir>`.
+`docs/tmp/`, edit and push there, then resync into `<plugin-dir>`. Keep
+`docs/tmp/` unignored in both `.gitignore` and `.agent/.aiderignore` using
+`tmp/` followed by `!docs/tmp/`. Add untracked fork files directly with
+`/add <path>` (never `/read-only` first); if promoting a `/read-only` file
+fails with "not part of the repository", recover with `/drop <path>` then
+`/add <path>`.
 
 ## Rule 1: The fork's default branch is the single source of truth
 
@@ -106,6 +111,11 @@ Before creating or editing ANY file under `<plugin-dir>`:
   gitlink, so its files never appear in the parent commit.
 - Keeping two branches as sources of truth causes edits to land on the branch
   that is not synced into the consumer repository.
+- Unanchored `tmp/` without `!docs/tmp/` in `.gitignore` or
+  `.agent/.aiderignore` makes aider skip `docs/tmp/` files on `/add`.
+- Untracked files under `docs/tmp/<plugin>-fork/` cannot be promoted from
+  `/read-only` to `/add` ("not part of the repository"); run fresh
+  `/add <path>`, or `/drop <path>` then `/add <path>` to recover.
 
 ## Adapting this rule to a consumer project (for LLMs)
 
@@ -113,10 +123,12 @@ Before creating or editing ANY file under `<plugin-dir>`:
    `<manifest-doc>` with the project's real paths and values.
 2. Name the project's manifest document (`<manifest-doc>`) and keep the fork
    URL, default branch, and full commit hash in it.
-3. Keep framework-specific details (Elgg, Rails, WordPress, and so on) out of
-   the generic pack text; put them in the consumer project's root `AGENTS.md`.
-4. Keep the Rule 4 hard gate verbatim in the consumer project's root
-   `AGENTS.md`.
+3. Keep general fork rules (including Rule 4, `docs/tmp/` rules, and aider
+   access rules) in `.agent/AGENTS.md` only; do not duplicate them into the
+   consumer project's root `AGENTS.md`.
+4. Put only project-specific paths, the fork manifest/registry, framework
+   details, runnable commands (using `git --no-pager`), and AFM-required
+   `Element reasons:` in the consumer project's root `AGENTS.md`.
 
 ## Concrete example
 

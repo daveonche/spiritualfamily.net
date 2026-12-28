@@ -1,12 +1,12 @@
 # Integrations › Networking › Cloudflare › Tunnels › Single resource
 
-Source: coollabsio/coolify-docs `content/docs/integrations/networking/cloudflare/tunnels/single-resource.mdx` @ main `4445fa9a`.
+Source: coollabsio/coolify-docs `content/docs/integrations/networking/cloudflare/tunnels/single-resource.mdx` @ main `7494fb3b`.
 
 ## Prepare the app
 
 1. Remove all domains from the **Domains** field.
 2. Set **Ports Exposed** to the app's internal port.
-3. Set **Port Mappings** `host:container` (example `4477:80`).
+3. Set **Port Mappings** to `127.0.0.1:4477:80` for this example. The stock Cloudflared template uses host networking, so it can reach the published port on loopback.
 4. **Deploy**.
 
 ## Create the tunnel and deploy cloudflared
@@ -14,13 +14,14 @@ Source: coollabsio/coolify-docs `content/docs/integrations/networking/cloudflare
 - Cloudflare **Networking > Tunnels > Create tunnel** > Docker option > copy the token (`eyJ...`).
 - Coolify project > **+ New** > **Cloudflared** > Environment Variables > token > deploy; confirm the connector is healthy.
 
-## TLS
+## Choose the origin protocol
 
-- Cloudflare **SSL/TLS > Overview > Configure** → **Full (Strict)** → **Save**.
+- Cloudflare serves the public hostname over HTTPS. The example below connects from `cloudflared` to the app over HTTP on host loopback. The zone's **Full (Strict)** setting does not change an HTTP tunnel service URL into HTTPS.
+- If you need TLS on the tunnel-to-origin hop, configure an HTTPS listener, use an `https://` service URL, and verify the origin certificate. See [Full TLS for Cloudflare Tunnels](/integrations/networking/cloudflare/tunnels/full-tls).
 
 ## Configure the route
 
-- Tunnel > **Configure** > **Routes** > **Add route** > **Published Application**: subdomain (e.g. `helixa`), domain, path empty, **Service URL** `http://localhost:4477` — the HOST port from the port mapping, not the container port.
+- Tunnel > **Configure** > **Routes** > **Add route** > **Published Application**: subdomain (e.g. `helixa`), domain, path empty, **Service URL** `http://127.0.0.1:4477` — the HOST port from the port mapping, not the container port.
 
 ## Tunnel multiple resources
 
@@ -34,7 +35,7 @@ Source: coollabsio/coolify-docs `content/docs/integrations/networking/cloudflare
   5. Switching from separate routes: remove obsolete `PUSHER_*`/`TERMINAL_*` overrides from `/data/coolify/source/.env` (they take precedence over automatic detection), then restart Coolify (`curl -fsSL https://cdn.coollabs.io/coolify/install.sh | bash`).
   6. Verify: dashboard loads; `https://coolify.example.com/realtime` shows a test event; network tab shows realtime/terminal WebSockets on the dashboard hostname.
   - Legacy separate routes still work: `/terminal/ws` → `127.0.0.1:6002`, realtime hostname → `127.0.0.1:6001`, dashboard → `127.0.0.1:8000`; keep the path-specific terminal route ABOVE the dashboard route. A separate realtime hostname needs `PUSHER_HOST=<realtime domain>` + `PUSHER_PORT=443` in `.env` (browser-facing; do NOT set `PUSHER_BACKEND_HOST` to it).
-- Ports 8000/6001/6002 stay internal — the tunnel connects from inside the server; no public exposure needed.
+- Ports 8000/6001/6002 stay internal — the tunnel connects from inside the server; no public exposure needed. To stop them from answering on the server's public IP, bind them to localhost with a Compose override, as shown in the **Change port binding** example of the upstream self-hosted guide.
 
 ## Known issues
 

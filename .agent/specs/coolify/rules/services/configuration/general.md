@@ -1,6 +1,6 @@
 # Services › Configuration › General
 
-Source: coollabsio/coolify-docs `content/docs/services/configuration/general.mdx` @ main `4445fa9a`.
+Source: coollabsio/coolify-docs `content/docs/services/configuration/general.mdx` @ main `7494fb3b`.
 
 ## Service Stack tabs
 
@@ -22,7 +22,7 @@ Source: coollabsio/coolify-docs `content/docs/services/configuration/general.mdx
 ## Database component
 
 - **General**: name, description, image; **Make it publicly available** + **Public Port** (TCP proxy). Keep private by default: expose only for outside clients, restrict via firewall, use engine encryption, never reuse generated credentials across environments.
-- **Advanced/data**: exclude from aggregate status, log drain; a **Backups** page when the engine is supported — restore a backup file via **Import backup** on that page (opens in a dialog).
+- **Advanced/data**: exclude from aggregate status, log drain (set **Log drain** to **Send logs to drain**, then restart the Service — the database container gets the log drain driver at the restart, like an application component); a **Backups** page when the engine is supported — restore a backup file via **Import backup** on that page (opens in a dialog).
 - Changing a database image tag is NOT an upgrade procedure — create and verify a compatible backup before changing a production image.
 
 ## Classification

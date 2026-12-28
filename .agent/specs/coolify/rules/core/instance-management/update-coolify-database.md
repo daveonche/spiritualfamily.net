@@ -1,12 +1,13 @@
 # Core › Instance Management › Update Coolify Database
 
-Source: coollabsio/coolify-docs `content/docs/core/instance-management/update-coolify-database.mdx` @ main `3b7c416`.
+Source: coollabsio/coolify-docs `content/docs/core/instance-management/update-coolify-database.mdx` @ main `7494fb3b`.
 
 ## Scope
 
 - Coolify stores its projects, resources, settings, and deployment history in an internal PostgreSQL database. The database runs in the `coolify-db` container.
 - WARNING: self-hosted instances only — Coolify Cloud users cannot access the internal Coolify database; contact the Coolify team for `500` status code errors on Coolify Cloud.
 - A normal Coolify update (see the update rule) does not migrate this database to a newer PostgreSQL major version — major-version changes require the migration script described here.
+- Patch releases within the current major version need no separate step. `coolify-db` uses a floating tag such as `postgres:15-alpine`, so each Coolify update pulls the newest patch release and recreates the container with the existing data volume.
 - This procedure does not apply to PostgreSQL databases deployed as project resources — back up and upgrade those separately.
 
 ## Before you update

@@ -1,6 +1,6 @@
 # Core › Instance Management › Uninstallation
 
-Source: coollabsio/coolify-docs `content/docs/core/instance-management/uninstallation.mdx` @ main `4445fa9a`.
+Source: coollabsio/coolify-docs `content/docs/core/instance-management/uninstallation.mdx` @ main `7494fb3b`.
 
 ## Scope
 
@@ -67,7 +67,7 @@ docker rmi redis:7-alpine
 ```
 
 - If you removed a `coolify-realtime` container, remove its image too: `docker rmi coollabsio/coolify-realtime:1.0.16`.
-- If you used the default Traefik proxy, remove its image too: `docker rmi traefik:v3.7`; for Caddy instead: `docker rmi lucaslorentz/caddy-docker-proxy`.
+- If you used the default Traefik proxy, remove its image too: `docker rmi traefik:v3.8`; for Caddy instead: `docker rmi lucaslorentz/caddy-docker-proxy`.
 
 ## Verify the self-hosted removal
 
@@ -107,7 +107,7 @@ fi
 rm -rf /data/coolify
 ```
 
-- Remove the default images (same tag caveat — run `docker images` first): `docker rmi coollabsio/coolify-helper:latest` and `docker rmi coollabsio/sentinel:1.1.5`; plus `docker rmi traefik:v3.7` for the default Traefik proxy or `docker rmi lucaslorentz/caddy-docker-proxy` for Caddy.
+- Remove the default images (same tag caveat — run `docker images` first): `docker rmi coollabsio/coolify-helper:latest` and `docker rmi coollabsio/sentinel:1.1.5`; plus `docker rmi traefik:v3.8` for the default Traefik proxy or `docker rmi lucaslorentz/caddy-docker-proxy` for Caddy.
 
 ## Verify the Cloud removal
 

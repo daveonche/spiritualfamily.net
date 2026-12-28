@@ -1,6 +1,6 @@
 # Applications › Configuration › Persistent Storage
 
-Source: coollabsio/coolify-docs `content/docs/applications/configuration/persistent-storage.mdx` @ main `3b7c416`.
+Source: coollabsio/coolify-docs `content/docs/applications/configuration/persistent-storage.mdx` @ main `7494fb3b`.
 
 - Containers are replaceable; data written only to the container filesystem disappears on redeploy/removal. Mounts attach data outside the container at the path the application expects.
 
@@ -20,6 +20,8 @@ Source: coollabsio/coolify-docs `content/docs/applications/configuration/persist
 ## Compose
 
 - The Compose file is the source of truth for volumes/bind mounts; change it there and reload; Coolify only displays parsed mounts (no mount editor).
+- The **Delete** action of a volume that the Compose file still defines is disabled; remove the volume from the Compose file first, then delete its entry on **Persistent Storage**.
+- Variables in the host path of a short-syntax volume use the values from **Environment Variables**; see `rules/applications/builds/docker-compose.md` for how Coolify resolves such a path and how storage from before Coolify v4.7.7 keeps its data.
 
 ## Boundaries
 

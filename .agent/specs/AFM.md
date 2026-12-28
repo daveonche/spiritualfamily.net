@@ -123,6 +123,13 @@ authoring rule verbatim; strip redundant prose and flag-by-flag tutorials,
 never substance. Detailed rationale lives in referenced files (progressive
 disclosure above), not duplicated in the root file.
 
+For consumer projects using `.agent/`, keep general rules (such as fork
+workflows, `docs/tmp/` scratch rules, `.agent/` overwrite warnings, SSH auth,
+and generic dash/log rationale) in `.agent/AGENTS.md` only. The consumer
+project's root `AGENTS.md` should carry only project-specific paths,
+registries, runnable commands (using `git --no-pager`), and the AFM-required
+`Element reasons:` for the bounded test command.
+
 ## Bounded Test-Command Format (hard rule)
 
 When generating or revising the test-suite command documented in a project's

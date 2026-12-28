@@ -1,10 +1,11 @@
 # Services › Configuration › Persistent Storage
 
-Source: coollabsio/coolify-docs `content/docs/services/configuration/persistent-storage.mdx` @ main `3b7c416`.
+Source: coollabsio/coolify-docs `content/docs/services/configuration/persistent-storage.mdx` @ main `7494fb3b`.
 
 ## Compose is the source of truth
 
 - Storage parsed from a Service is READ-ONLY on **Configuration > Persistent Storages** (grouped by component). Add/change/remove mounts in **Configuration > General > Edit Compose File**, save, review the parsed result.
+- The **Delete** action of a volume stays disabled while the volume is in the Compose file; remove the volume from the Compose file first, then delete it here.
 
 ## Mount choice
 
@@ -20,6 +21,8 @@ Source: coollabsio/coolify-docs `content/docs/services/configuration/persistent-
 
 - Named volume: `volumes: [database-data:/var/lib/postgresql/data]` + top-level `volumes: { database-data: }`; Coolify prefixes the deployed name with a resource identifier — check **Show Deployable Compose**/**Persistent Storages** for the actual name.
 - Relative bind sources live under the Service configuration directory. Coolify extensions: `is_directory: true` pre-creates a directory; `content: |` pre-creates a file with managed content.
+- A bind with `is_directory: false` and no `content:` is an empty file; Coolify creates it before `docker compose up`, so Docker does not create a directory at its path. Fill it in on the Persistent Storages page.
+- The host path of a short-syntax volume can use variables, such as `${DATA}/config:/config`; the path uses the value from **Environment Variables**, or the default of `${VAR:-default}`. See `rules/applications/builds/docker-compose.md` for how Coolify keeps the data of a storage that existed before Coolify v4.7.7.
 - Absolute source paths only when deliberately depending on that exact server path; it must exist with permissions suitable for the container user.
 
 ## Change a mount safely

@@ -1,6 +1,6 @@
 # Core › Networking › Proxy › Traefik › Custom SSL certificates
 
-Source: coollabsio/coolify-docs `content/docs/core/networking/proxy/traefik/custom-ssl-certs.mdx` @ main `4445fa9a`.
+Source: coollabsio/coolify-docs `content/docs/core/networking/proxy/traefik/custom-ssl-certs.mdx` @ main `7494fb3b`.
 
 ## When
 
@@ -20,9 +20,20 @@ Source: coollabsio/coolify-docs `content/docs/core/networking/proxy/traefik/cust
   - `tls.certificates`: `- certFile: /traefik/certs/example.com.crt`, `keyFile: /traefik/certs/example.com.key`
 - Save. Traefik watches the dynamic configuration directory and selects a matching certificate by subject alternative names when a request arrives.
 
+## Renew a custom certificate
+
+- Stage the renewed certificate chain and its matching private key under new filenames. Update the watched dynamic TLS YAML once so that `certFile` and `keyFile` both point to the staged pair.
+- If you keep the filenames, replace both files first and then touch the dynamic YAML on the host so Traefik reloads it. Keep the old pair available until verification succeeds.
+
 ## Verify
 
-- Open the HTTPS domain; inspect issuer, SANs, expiration. Terminal check: `openssl s_client -connect example.com:443 -servername example.com </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -dates`.
+- Check each origin directly. Replace the example IP with the origin address and send the actual domain as the TLS server name (SNI). Compare the SHA-256 fingerprint and expiry to the renewed certificate:
+
+```bash
+openssl s_client -connect 192.0.2.10:443 -servername example.com </dev/null 2>/dev/null \
+  | openssl x509 -noout -fingerprint -sha256 -dates -ext subjectAltName
+```
+
 - If Traefik serves another certificate: confirm the certificate covers the requested hostname; inspect **Proxy > Logs** for file/key parsing errors.
 
 ## Stop Let's Encrypt requests

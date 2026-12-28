@@ -11,7 +11,7 @@ sufficient.
 ## Comparator pass (blind)
 
 Run a comparator agent in a separate aider process with the upstream
-`agents/comparator.md` brief (pinned at dbd4588f), giving it: output
+`agents/comparator.md` brief (pinned at 719bc4d770), giving it: output
 A path, output B path, the eval prompt, and the expectations list
 (optional). The brief instructs it to:
 

@@ -1,6 +1,6 @@
 # Applications › Sources › Gitea and Forgejo
 
-Source: coollabsio/coolify-docs `content/docs/applications/sources/gitea.mdx` @ main `4445fa9a`.
+Source: coollabsio/coolify-docs `content/docs/applications/sources/gitea.mdx` @ main `7494fb3b`.
 
 - Gitea, Forgejo, and Codeberg (Forgejo) via three methods: public HTTPS URL; SSH deploy key; **Gitea / Forgejo App** (OAuth2 — repository browsing, private clones over HTTPS, push + PR events). The steps are identical for Gitea and Forgejo.
 - Version gates: Gitea App v4.5.0+; Codeberg/Forgejo provider selection and the Gitea App API v4.7.0+.
@@ -9,7 +9,7 @@ Source: coollabsio/coolify-docs `content/docs/applications/sources/gitea.mdx` @ 
 
 1. **Sources > New source > Gitea / Forgejo App**; **Provider**: Gitea.com (default) / Codeberg (Forgejo) / Self-hosted (enter **Instance URL**; **API URL** auto-fills `<instance>/api/v1`; adjust **Custom Git user/port** when not `git`/`22`). **Name**; optional comma-separated **Organization** limits listed repos. **System wide** (self-hosted Coolify only) only when every team may use it. **Continue** shows the redirect URI.
 2. In Gitea/Forgejo **Settings > Applications > Manage OAuth2 Applications** (an org owner or site admin can create it at org/instance level): exact redirect URI + **Confidential client**; copy **Client ID** + **Client secret**.
-3. Back in Coolify: enter ID + Secret → **Save** → **Connect to Gitea / Forgejo** → authorize scopes `read:user`, `read:repository`, `read:organization` → **Test connection**.
+3. Back in Coolify: enter ID + Secret → **Save** → **Connect to Gitea / Forgejo** → authorize scopes `read:user`, `read:repository`, `read:organization` → **Test connection**. **Test connection** tests the saved settings and is disabled while the form has unsaved changes — save first.
 4. Webhooks: copy **Webhook URL** + **Webhook secret**; add a **Gitea**/**Forgejo**-type webhook at user, org, or repo level (user/org webhooks cover all that owner's repos): Target URL, `POST` + `application/json`, secret, **Push** + **Pull Request** events. Coolify accepts `X-Gitea-*` and `X-Forgejo-*` headers; rejects missing/mismatched signatures.
 5. Deploy: project > **+ New** > **Git Repository (with Gitea / Forgejo App)**; server + app; select repo → **Load repository** → branch → configure → deploy; verify clone + commit in the log.
 

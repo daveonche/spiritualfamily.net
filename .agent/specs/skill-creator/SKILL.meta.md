@@ -10,7 +10,7 @@ content; the entry file and `rules/` carry the conventions themselves.
 
 - Tested With:
   - Aider
-  - LLM: GLM 5.3 Flash (August 27, 2026 release)
+  - LLM: SubQ Savant 1.5
 - Last Validated Model: Claude 3.5 Sonnet
 - Potential Compatible Assistants:
   - Other Claude models
@@ -34,7 +34,7 @@ content; the entry file and `rules/` carry the conventions themselves.
 - Requires:
   - Target skill directory (new or existing)
   - Test prompts (drafted during the loop)
-  - Upstream tooling for benchmarking/packaging (pinned at dbd4588f)
+  - Upstream tooling for benchmarking/packaging (pinned at 719bc4d770)
 - Advisory pack: walk the loop phases via the Rules index; no [STOP] gates
 
 ## Prompt Characteristics
@@ -69,13 +69,13 @@ content; the entry file and `rules/` carry the conventions themselves.
 ## Gotchas / Sync Notes
 
 - `rules/` filenames mirror upstream page structure so upstream diffs map mechanically onto updates
-- Refresh `rules/` against `references/source-listing-dbd4588f.json` whenever the upstream pin moves
+- Refresh `rules/` against `references/source-listing-719bc4d770.json` whenever the upstream pin moves
 - Grading field names (`text`, `passed`, `evidence`) are load-bearing downstream; do not rename them in rules prose
 
 ## Version
 
-- Current Version: 1.0.2
-- Last Updated: 2026-10-11
+- Current Version: 1.0.3
+- Last Updated: 2026-12-28
 - Stability: Experimental
 
 ## Validation Checklist

@@ -1,6 +1,6 @@
 # Core › Notifications › Channels › Webhook › Payload reference
 
-Source: coollabsio/coolify-docs `content/docs/core/notifications/channels/webhook/payload-reference.mdx` @ main `4445fa9a`.
+Source: coollabsio/coolify-docs `content/docs/core/notifications/channels/webhook/payload-reference.mdx` @ main `7494fb3b`.
 
 ## Common fields (every payload)
 
@@ -21,8 +21,16 @@ Source: coollabsio/coolify-docs `content/docs/core/notifications/channels/webhoo
 
 ## Database backups
 
-- `backup_success` / `backup_failed`: + `database_name`, `database_uuid`, `database_type`, `frequency`, `url`; failed adds `error_output`.
-- `backup_success_with_s3_warning`: local backup succeeded, S3 upload failed — `success: true` + `s3_error`, `s3_storage_url` (only when available), `url`.
+- `trigger` tells what started the backup: `scheduled`, `manual` (**Back up now**), or `before_update` (the backup before a Coolify update).
+- `backup_success` / `backup_failed`: + `database_name`, `database_uuid`, `database_type`, `frequency`, `trigger`, `url`; failed adds `error_output`.
+- `backup_success_with_s3_warning`: local backup succeeded, S3 upload failed — `success: true` + `database_name`, `database_uuid`, `database_type`, `frequency`, `trigger`, `s3_error`, `s3_storage_url` (only when available), `url`.
+
+## Storage backups
+
+- `volume_backup_success`: sent when a storage backup creates its archive — `success: true`, `message: "Storage backup successful"`, `resource_name`, `storage`, `frequency`, `warning` (`null` or the warning text), `upload_failed`, `url`.
+  - `upload_failed` is `true` when the archive was created on the server but the upload to the backup storage failed: the local archive is kept, `message` is `Storage backup upload failed`, and `warning` contains the error. For another warning, `message` is `Storage backup succeeded with a warning`.
+  - A storage backup with a warning, or whose upload to the backup storage failed, uses the **Backup failure** selection instead of **Backup success**.
+- `volume_backup_failed`: sent when a storage backup fails — `success: false`, `message: "Storage backup failed"`, `resource_name`, `storage`, `frequency`, `error_output`, `url`.
 
 ## Scheduled tasks
 

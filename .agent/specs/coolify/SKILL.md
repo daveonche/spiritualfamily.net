@@ -10,7 +10,7 @@ documentation when needed. Database resources are out of scope: the
 upstream `databases/` section was not distilled.
 
 **Source:** Coolify documentation — coollabsio/coolify-docs `content/docs`
-@ main `4445fa9a` (distilled alongside Coolify app v4.7.6), upstream docs at
+@ main `7494fb3b` (distilled alongside Coolify app v4.7.13), upstream docs at
 [coolify.io/docs](https://coolify.io/docs).
 
 **Scope:** Coolify administration tasks in this repository — instance
@@ -45,12 +45,13 @@ in order:
    networking, notifications, security, MCP, or integrations. Detection is
    read-only; it never modifies project files.
 2. Freshness check: before using any `rules/` topic, compare the version
-   in `references/source-listing-4.7.6.json` against the latest stable
+   in `references/source-listing-4.7.13.json` against the latest stable
    Coolify release; if a newer stable exists, prompt to fetch that
    release's source listing and refresh the affected
    `references/upgrade-notes/` and `rules/` files before relying on
-   them. `references/upgrade-notes/v4.4.6-to-v4.7.6.md` records the
-   distilled deltas of the completed v4.4.6 → v4.7.6 refresh.
+   them. `references/upgrade-notes/v4.7.6-to-v4.7.13.md` records the
+   distilled deltas of the completed v4.7.6 → v4.7.13 refresh; the
+   previous refresh is in `references/upgrade-notes/v4.4.6-to-v4.7.6.md`.
 3. Load the task-matched rule files from the index below before giving
    guidance.
 
@@ -62,8 +63,8 @@ in order:
 - `rules/applications/builds/docker-registries.md` — Docker Image applications take a registry ref or digest (`@sha256:<digest>`); a digest pins content.
 - `rules/applications/builds/railpack.md` — Railpack is Railway's Nixpacks successor; Git-based apps only; **Beta** — validate the generated image before production.
 - `rules/applications/builds/static.md` — the **Static** build pack packages already-committed files into an Nginx image; it runs no build command.
-- `rules/applications/configuration/advanced.md` — build cache modes (**Rebuild from scratch every time** vs **Use Docker build cache** default) and other advanced settings.
-- `rules/applications/configuration/environment-variables.md` — environment-variable views — Normal view edits one variable at a time (Name, Value, scope, value settings).
+- `rules/applications/configuration/advanced.md` — build cache modes (**Rebuild from scratch every time** vs **Use Docker build cache** default, plus Deploy/Redeploy without cache) and other advanced settings.
+- `rules/applications/configuration/environment-variables.md` — environment-variable views, `# coolify:` flags, build/runtime scope, variable order, and env-values-in-logs redaction.
 - `rules/applications/configuration/general.md` — per-build-pack general settings: Nixpacks/Railpack build commands, repo paths, static-site controls, publish directory, domains, registry output.
 - `rules/applications/configuration/health-checks.md` — HTTP or CMD healthchecks configured without image changes (Nixpacks, Railpack, Static, Dockerfile, Docker Image apps).
 - `rules/applications/configuration/persistent-storage.md` — containers are replaceable — data written only to the container filesystem disappears on redeploy/removal; mount persistent storage.
@@ -170,8 +171,11 @@ in order:
 
 ## References index
 
-- `references/source-listing-4.7.6.json` — upstream source manifest for
+- `references/source-listing-4.7.13.json` — upstream source manifest for
   the distilled version; freshness-check input.
+- `references/upgrade-notes/v4.7.6-to-v4.7.13.md` — version-specific
+  guidance for the v4.7.6 → v4.7.13 refresh: method, per-area status,
+  distilled deltas.
 - `references/upgrade-notes/v4.4.6-to-v4.7.6.md` — version-specific
   guidance for the v4.4.6 → v4.7.6 refresh: method, per-area status,
   distilled deltas, new upstream pages.

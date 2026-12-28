@@ -43,19 +43,19 @@ conventions, role, detection steps, indexes, and load procedure live in
   copies of the entry file.
 - Keep workflow instructions and indexes in `SKILL.md`; do not duplicate
   them here.
-- Distilled from upstream gstack VERSION 1.107.0.0 (ios-design-review,
+- Distilled from upstream gstack VERSION 1.116.0.0 (ios-design-review,
   ios-qa, ios-fix, ios-clean, ios-sync); provenance in
-  `references/source-listing-1.107.0.0.json`.
+  `references/source-listing-1.116.0.0.json`.
 
 ## AI Assistant Compatibility
 
-- LLM: GLM 5.3 Flash
+- LLM: SubQ Savant 1.5
 - Tested With: Aider
 
 ## Version
 
-- Current Version: 0.3.1
-- Last Updated: 2026-12-04
+- Current Version: 0.3.2
+- Last Updated: 2026-12-28
 - Stability: Active
 
 ## Sync / Validation Checklist

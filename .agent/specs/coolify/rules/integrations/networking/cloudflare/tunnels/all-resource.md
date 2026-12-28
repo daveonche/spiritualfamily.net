@@ -1,6 +1,6 @@
 # Integrations › Networking › Cloudflare › Tunnels › All resources
 
-Source: coollabsio/coolify-docs `content/docs/integrations/networking/cloudflare/tunnels/all-resource.mdx` @ main `3b7c416`.
+Source: coollabsio/coolify-docs `content/docs/integrations/networking/cloudflare/tunnels/all-resource.mdx` @ main `7494fb3b`.
 
 ## Who this is for
 
@@ -25,8 +25,7 @@ Source: coollabsio/coolify-docs `content/docs/integrations/networking/cloudflare
 ## Configure the tunnel route
 
 1. Tunnel > **Configure** > **Routes** > **Add route** > **Published Application**.
-2. **Subdomain** `*` (wildcard), **Domain** = your domain, **Path** empty, **Service URL** `http://localhost:80`.
-3. If `localhost` selects an IPv6 address the origin cannot accept, use `http://127.0.0.1:80`.
+2. **Subdomain** `*` (wildcard), **Domain** = your domain, **Path** empty, **Service URL** `http://localhost:80` when `cloudflared` runs with host networking, as in the stock template. In a bridge-network container, `localhost` refers to that container. If `localhost` selects an IPv6 address the origin cannot accept, use `http://127.0.0.1:80`.
 
 - The Coolify proxy on `http://localhost:80` routes to every app on the server — no new tunnel routes per deployment.
 

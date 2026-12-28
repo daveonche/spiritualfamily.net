@@ -57,9 +57,14 @@ in `SKILL.md`; nothing here duplicates them.
 
 ## Version
 
-- Current Version: 1.4.0
-- Last Updated: 2026-11-23
+- Current Version: 1.5.0
+- Last Updated: 2026-12-28
 - Stability: Stable
+
+## AI Assistant Compatibility
+
+- LLM: SubQ Savant 1.5
+- Tested With: Aider
 
 ## Sync / Validation Checklist
 
@@ -68,4 +73,5 @@ Before considering this metadata file current, verify:
 - [ ] Scope description matches `SKILL.md`
 - [ ] Gotchas / Sync Notes reflect the current `SKILL.md` gotchas
 - [ ] Version and Last Updated are incremented after `SKILL.md` changes
+- [ ] AI Assistant Compatibility records the current LLM and `Tested With: Aider`
 - [ ] No rules, indexes, or role text are duplicated here

@@ -1,7 +1,7 @@
 {
-  "upstream": "skill-creator (anthropics/skills), path tmp/skills/skills/skill-creator",
-  "pin": "dbd4588f",
-  "pin_date": "2026-10-09",
+  "upstream": "skill-creator (anthropics/skills), path skills/skill-creator",
+  "pin": "719bc4d770",
+  "pin_date": "2026-12-22",
   "distilled": [
     "SKILL.md",
     "agents/",

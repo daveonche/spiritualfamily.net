@@ -1,6 +1,6 @@
 # Applications › Configuration › Health Checks
 
-Source: coollabsio/coolify-docs `content/docs/applications/configuration/health-checks.mdx` @ main `4445fa9a`.
+Source: coollabsio/coolify-docs `content/docs/applications/configuration/health-checks.mdx` @ main `7494fb3b`.
 
 ## Where checks live
 
@@ -13,9 +13,9 @@ Source: coollabsio/coolify-docs `content/docs/applications/configuration/health-
 ## HTTP check
 
 - Runs INSIDE the container — the final image must contain `curl` or `wget` (installing on the server is not enough).
-- Method GET/POST; Scheme http/https; Host normally `localhost`; Port empty = first **Ports Exposes** value; static apps use port 80; Path e.g. `/health`.
+- Method GET, HEAD, POST, or OPTIONS; Scheme http/https; Host normally `localhost`; Port empty = first **Ports Exposes** value; static apps use port 80; Path e.g. `/health`.
 - Verify: `command -v curl || command -v wget`, then `curl --fail http://localhost:3000/health` (exit 0).
-- Response validation: a `2xx`/`3xx` code always passes; a `4xx`/`5xx` (e.g. `401` behind authentication) passes only when **Expected code** lists that code. With **Expected response text** set, the body must also contain it (a `HEAD` check has no body to compare); the `https` scheme does not verify the certificate.
+- Response validation: a `2xx`/`3xx` code always passes; a `4xx`/`5xx` (e.g. `401` behind authentication) passes only when **Expected code** lists that code. With **Expected response text** set, the body must also contain it (a `HEAD` check has no body to compare); the `https` scheme does not verify the certificate (so self-signed certificates work). The upgrade to Coolify v4.7.7 cleared previously saved **Expected response text** because older versions did not check it — set it again to use the check.
 
 ## CMD check
 
@@ -38,6 +38,7 @@ Source: coollabsio/coolify-docs `content/docs/applications/configuration/health-
 ## Rolling updates
 
 - The check lets Coolify wait for the replacement before removing the current container; a failed replacement is removed and the healthy version keeps running.
+- **Rolling update drain time (seconds)** waits after the replacement is healthy before stopping the old container, so the proxy starts sending requests to the replacement. Default `5`, range `0`–`300`, `0` turns the wait off.
 
 ## Troubleshoot
 

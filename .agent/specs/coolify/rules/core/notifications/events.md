@@ -1,6 +1,6 @@
 # Core › Notifications › Events
 
-Source: coollabsio/coolify-docs `content/docs/core/notifications/events.mdx` @ main `4445fa9a`.
+Source: coollabsio/coolify-docs `content/docs/core/notifications/events.mdx` @ main `7494fb3b`.
 
 ## Selection model
 
@@ -43,7 +43,8 @@ Source: coollabsio/coolify-docs `content/docs/core/notifications/events.mdx` @ m
 | Backup success | A scheduled database backup or storage backup completes successfully. |
 | Backup failure | A scheduled database backup or storage backup fails, the local backup succeeds but its S3 upload fails, an enabled backup schedule has no recent run, or a storage backup recovery fails. |
 
-- S3 upload warnings use **Backup failure**: when Coolify creates the local backup but cannot upload its S3 copy, it sends a warning through channels that have **Backup failure** selected — while the upload keeps failing, at most once a day.
+- S3 upload warnings use **Backup failure**: when Coolify creates the local backup but cannot upload its S3 copy, it sends a warning through channels that have **Backup failure** selected — while the upload keeps failing, at most once a day. For a storage backup, the notification says that the upload to the backup storage failed and that the local archive is kept.
+- Database backup notifications show what started the backup in **Trigger**: **Scheduled**, **Manual** (**Back up now**), or **Before Coolify update**. Webhooks get it in the `trigger` field.
 - See Repeated failures for how often Coolify sends backup failures.
 
 ## Scheduled tasks
@@ -77,6 +78,7 @@ Source: coollabsio/coolify-docs `content/docs/core/notifications/events.mdx` @ m
   1. A notification for the first failure.
   2. At most one failure notification per day while it keeps failing.
   3. The first successful run after a failure notification sends one "works again" notification to the channels that have the failure event selected (e.g. **Backup failure**).
+- A failure that Coolify does not send, because no enabled channel has its event selected, does not count toward this limit. After you turn on a channel or an event, the next failure sends a notification.
 - Coolify never disables backups or Docker cleanup automatically — they start again by themselves after an outage; only scheduled tasks can be disabled automatically.
 
 ## Notifications that are always sent

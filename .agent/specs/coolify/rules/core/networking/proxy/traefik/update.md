@@ -1,10 +1,11 @@
 # Core › Networking › Proxy › Traefik › Update Traefik
 
-Source: coollabsio/coolify-docs `content/docs/core/networking/proxy/traefik/update.mdx` @ main `4445fa9a`.
+Source: coollabsio/coolify-docs `content/docs/core/networking/proxy/traefik/update.mdx` @ main `7494fb3b`.
 
 ## Trigger
 
 - Coolify shows **Traefik patch update available** / **New Traefik minor version available** → update by changing the image version in the UI, saving the configuration, and restarting the proxy.
+- New proxy configurations use `traefik:v3.8`. Existing proxies keep the image saved in their configuration, so Coolify does not update them by itself. On servers with an older version, **New Traefik minor version available** offers Traefik 3.8.
 
 ## Check compatibility first
 
@@ -20,7 +21,7 @@ Source: coollabsio/coolify-docs `content/docs/core/networking/proxy/traefik/upda
 ```yaml
 services:
   traefik:
-    image: traefik:v3.7.17
+    image: traefik:v3.8.0
     # Keep the rest of your existing configuration.
 ```
 
@@ -30,4 +31,5 @@ services:
 ## Save and restart
 
 - **Save changes** → **Restart Proxy** → wait for the proxy to report running → check **Proxy > Logs** for startup/configuration errors → open application domains and verify HTTPS + any custom routing or middleware.
+- Coolify pulls the new image before it stops the running proxy. If the pull fails, for example because the tag does not exist, the restart fails and the old proxy keeps running.
 - New version fails → restore the previous image tag + configuration in the UI, save, restart the proxy again.

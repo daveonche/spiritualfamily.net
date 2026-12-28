@@ -30,7 +30,7 @@ them.
 - Requires:
   - The pack entry `.agent/specs/php-best-practices/SKILL.md`
   - Task-matched rule files from `rules/`, loaded on demand
-  - `references/source-listing-2.1.0.json` for provenance and the
+  - `references/source-listing-2.2.0.json` for provenance and the
     freshness check
 
 ## Prompt Characteristics
@@ -53,9 +53,14 @@ them.
 
 ## Version
 
-- Current Version: 1.0.0
-- Last Updated: 2026-10-09
+- Current Version: 1.0.1
+- Last Updated: 2026-12-28
 - Stability: Stable
+
+## AI Assistant Compatibility
+
+- LLM: SubQ Savant 1.5
+- Tested With: Aider
 
 ## Sync / Validation Checklist
 
@@ -64,4 +69,5 @@ Before considering this metadata file current, verify:
 - [ ] Scope description matches `SKILL.md`
 - [ ] Gotchas / Sync Notes reflect the current `SKILL.md` gotchas
 - [ ] Version and Last Updated are incremented after `SKILL.md` changes
+- [ ] AI Assistant Compatibility records the current LLM and `Tested With: Aider`
 - [ ] No rules, indexes, or role text are duplicated here

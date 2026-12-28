@@ -1,6 +1,6 @@
 # Core › Networking › Proxy › Traefik › Custom middlewares
 
-Source: coollabsio/coolify-docs `content/docs/core/networking/proxy/traefik/custom-middlewares.mdx` @ main `4445fa9a`.
+Source: coollabsio/coolify-docs `content/docs/core/networking/proxy/traefik/custom-middlewares.mdx` @ main `7494fb3b`.
 
 ## Scope
 
@@ -21,8 +21,9 @@ Source: coollabsio/coolify-docs `content/docs/core/networking/proxy/traefik/cust
 ## Attach — standard application
 
 - **General > Container labels** → **Managed manually** → append middleware names to the existing HTTPS router label:
-  - `traefik.http.routers.https-0-<resource-id>.middlewares=gzip` → `gzip,app-rate-limit@file,security-headers@file`
+  - `traefik.http.routers.https-0-<resource-id>.middlewares=gzip-no-media` → `gzip-no-media,app-rate-limit@file,security-headers@file`
 - Keep every existing middleware name. Save + redeploy.
+- `gzip-no-media` is the compression middleware that Coolify adds when **Gzip compression** is enabled. It does not compress video, audio, images, PDF, and archive files, so `Accept-Ranges` stays and video seeking works. Since Coolify v4.7.7, generated labels use `gzip-no-media`; a resource deployed by an older version uses the new middleware after its next redeploy.
 - If the route breaks: **Reset to defaults**, set **Label management** back to **Managed by Coolify (auto-generated)**, redeploy before trying again.
 
 ## Attach — Docker Compose or service
@@ -60,5 +61,5 @@ Source: coollabsio/coolify-docs `content/docs/core/networking/proxy/traefik/cust
 - Traefik cannot find the middleware → name + provider suffix must match exactly (`@file` for file-provider); inspect **Proxy > Logs** for missing-middleware/YAML errors.
 - Defined but does not change requests → confirm it is attached to the expected router; defining `@file` middleware without a router processes no traffic. If the middleware is on one of your own routers, Traefik can send the request to a generated router — set `priority` on your router.
 - A middleware for one router blocks the full domain → Coolify adds each label-defined middleware of a Compose service to all routers it generates; an IP allow list for one path then applies to the full domain (`403 Forbidden`). Define it in a dynamic configuration file, attach as `<name>@file`, and set `priority` on your router.
-- Existing middleware stops working → keep existing names (e.g. `gzip`); append instead of replacing the complete value.
+- Existing middleware stops working → keep existing names (e.g. `gzip-no-media`); append instead of replacing the complete value.
 - Label with dollar signs invalid → with escaping enabled enter each `$` once (Coolify writes `$$` in the deployable file; `docker inspect` should show `${1}://${2}`); with escaping disabled write `$$` yourself.

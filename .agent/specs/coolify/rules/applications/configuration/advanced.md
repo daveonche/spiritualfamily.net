@@ -1,10 +1,10 @@
 # Applications › Configuration › Advanced
 
-Source: coollabsio/coolify-docs `content/docs/applications/configuration/advanced.mdx` @ main `4445fa9a`.
+Source: coollabsio/coolify-docs `content/docs/applications/configuration/advanced.mdx` @ main `7494fb3b`.
 
 ## Build
 
-- **Build cache**: **Rebuild from scratch every time** (no cache reuse) vs **Use Docker build cache** (default) vs **Force deploy (without cache)** (next deployment only). A custom Compose build command controls its own cache flags.
+- **Build cache**: **Rebuild from scratch every time** (no cache reuse) vs **Use Docker build cache** (default); use **Deploy (without cache)** or **Redeploy (without cache)** when only the next deployment needs a clean build. For a Docker Compose application with a **Custom Build Command**, Coolify adds `--no-cache` to the command when it does not have it. A **Restart** starts the existing image when no build setting changed, also with **Rebuild from scratch every time**; a restart that must build still builds without the cache.
 - **Build arguments**: **Inject build args automatically** (Coolify adds `ARG` instructions) vs **Managed manually in Dockerfile** (Dockerfile owns every `ARG`).
 - **Source commit availability**: default **Runtime only (preserves cache)**; **Available during build** only when the image needs `SOURCE_COMMIT`.
 
@@ -17,7 +17,7 @@ Source: coollabsio/coolify-docs `content/docs/applications/configuration/advance
 
 ## Git
 
-- **Submodules**: **Clone submodules**; the source/deploy key must reach private submodules; prefer relative URLs in `.gitmodules` for same-org private submodules; commit the new submodule pointer in the parent repo before deploying.
+- **Submodules**: **Clone submodules**; the source/deploy key must reach private submodules; prefer relative URLs in `.gitmodules` for same-org private submodules; commit the new submodule pointer in the parent repo before deploying. With a GitHub App, GitLab, or Gitea source, Coolify also sends the source token to submodules on the source's host that use an SSH URL (`git@github.com:example/prisma.git` or `ssh://git@github.com/example/prisma.git`) without changing `.gitmodules`.
 - **Git LFS**: enable only when the build needs LFS objects.
 - **Clone depth**: **Shallow clone (latest commit only)** `--depth=1` vs **Full history** (tags, history-based versioning).
 
@@ -35,7 +35,7 @@ Source: coollabsio/coolify-docs `content/docs/applications/configuration/advance
 ## Proxy (labels managed by Coolify)
 
 - **Redirect HTTP to HTTPS** (Domains page): needs an existing HTTPS domain + DNS + certificate; does not convert HTTP-only domains.
-- **Gzip compression**: disable when the app compresses responses or streams binary workloads.
+- **Gzip compression**: disable when the app compresses responses or streams binary workloads. With Traefik, Coolify Proxy does not compress video, audio, image, PDF, and archive files or event streams (the `gzip-no-media` middleware), so range requests, seeking, and video playback in Safari keep working. An application deployed before Coolify v4.7.7 gets this behavior after its next deployment.
 - **Strip prefixes**: forwards `/api/users` as `/users`; test routes after — app links/redirects may still carry the prefix.
 - Manual-label mode hides these controls; edit the equivalent labels yourself.
 

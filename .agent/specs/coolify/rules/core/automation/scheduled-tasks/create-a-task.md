@@ -1,6 +1,6 @@
 # Core › Automation › Scheduled Tasks › Create a Task
 
-Source: coollabsio/coolify-docs `content/docs/core/automation/scheduled-tasks/create-a-task.mdx` @ main `4445fa9a`.
+Source: coollabsio/coolify-docs `content/docs/core/automation/scheduled-tasks/create-a-task.mdx` @ main `7494fb3b`.
 
 ## Before you create a task
 
@@ -18,7 +18,7 @@ Source: coollabsio/coolify-docs `content/docs/core/automation/scheduled-tasks/cr
 - **Run in a shell**: on (default) runs the command with `sh -c` — variables, pipes, and redirects work. Off: the container has no shell (distroless or scratch images) — Coolify splits the command into arguments and runs it directly, without shell features; quote an argument that contains spaces.
 - **Frequency**: five-field cron expression such as `0 0 * * *`, or a named schedule such as `daily`. The schedule uses the timezone configured for the server that runs the resource — see the cron-syntax rule.
 - **Timeout**: maximum execution time in seconds; the dashboard accepts `60`–`36000`, default `300`. Choose a value longer than the task's normal runtime but short enough to stop a stuck command.
-- **Container**: leave empty for a single-container application. Multiple containers: select or enter the container that contains the command. Service: select the service component; if entered manually later, use the Docker Compose component name (e.g. `mysql`) without Coolify's generated resource suffix.
+- **Container**: leave empty for a single-container application. Multiple containers: select or enter the container that contains the command. Service: select the service component; if entered manually later, use the Docker Compose component name (e.g. `mysql`) without Coolify's generated resource suffix. Set it when a Docker Compose application has more than one service. Other applications run the task in the container that serves traffic; during a rolling update, this is the old container until the new container is healthy.
 
 ## Save and verify
 

@@ -37,7 +37,7 @@ When auditing code, report findings as
    `composer.json` (or `composer.lock`) and the runtime (`php -v`).
 2. Before using any `rules/` topic, run the documentation freshness
    check: compare the upstream skill version recorded in
-   `references/source-listing-2.1.0.json` against the latest version
+   `references/source-listing-2.2.0.json` against the latest version
    published in the upstream repository. If a newer version exists,
    always prompt the user to update to that version's source listing
    JSON (e.g., `references/source-listing-<new>.json`) and refresh the
@@ -60,6 +60,7 @@ When auditing code, report findings as
 | Typed class constants, `#[\Override]`, `json_validate()` | 8.3+ | `modern-` |
 | Property hooks, asymmetric visibility, `#[\Deprecated]`, `new` without parens | 8.4+ | `modern-` |
 | Pipe operator `\|>` | 8.5+ | `modern-` |
+| Partial function application (`f(?, 1)`), readonly property defaults, `clamp()`, `Time\Duration`, `SortDirection`, `#[\Override]` on constants, stream error exceptions, secure session defaults | 8.6+ | `modern-`, `error-`, `sec-` |
 
 Only suggest features available in the detected version.
 
@@ -83,7 +84,9 @@ details.
   `modern-first-class-callables`, `modern-arrow-functions`,
   `modern-readonly-classes`, `modern-typed-constants`,
   `modern-override-attribute`, `modern-property-hooks`,
-  `modern-asymmetric-visibility`, `modern-pipe-operator`
+  `modern-asymmetric-visibility`, `modern-pipe-operator`,
+  `modern-partial-application`, `modern-readonly-defaults`,
+  `modern-clamp`, `modern-time-duration`
 - PSR Standards: `psr-4-autoloading`, `psr-12-coding-style`,
   `psr-naming-classes`, `psr-naming-methods`, `psr-file-structure`,
   `psr-namespace-usage`
@@ -91,16 +94,18 @@ details.
   `solid-dip`
 - Error Handling: `error-custom-exceptions`, `error-exception-hierarchy`,
   `error-try-catch-specific`, `error-finally-cleanup`,
-  `error-never-suppress`
+  `error-never-suppress`, `error-stream-errors`
 - Performance: `perf-avoid-globals`, `perf-lazy-loading`,
   `perf-array-functions`, `perf-string-functions`, `perf-generators`
 - Security: `sec-input-validation`, `sec-output-escaping`,
-  `sec-password-hashing`, `sec-sql-prepared`, `sec-file-uploads`
+  `sec-password-hashing`, `sec-sql-prepared`, `sec-file-uploads`,
+  `sec-session-defaults`
 
 ## References index
 
-- `references/source-listing-2.1.0.json` — provenance manifest for the
-  2.1.0 distillation pass; machine-readable, not loaded for guidance.
+- `references/source-listing-2.2.0.json` — provenance manifest for the
+  2.2.0 distillation pass (upstream tag v3.9.1); machine-readable, not
+  loaded for guidance.
 
 ## Gotchas
 

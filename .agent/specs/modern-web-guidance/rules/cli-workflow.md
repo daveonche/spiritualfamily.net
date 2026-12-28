@@ -12,13 +12,13 @@ Run `modern-web-guidance` with a 2-5 word action-oriented English query for a si
 - Split multi-feature tasks into separate `search` calls.
 
 ```bash
-npx -y modern-web-guidance@latest search "<query>" --skill-version 2026_11_16-268fb9ea
+npx -y modern-web-guidance@latest search "<query>" --skill-version 2026_12_03-43a3eefc
 ```
 
 Judge returned `[{ "id", "description" }, ...]` results by `description`:
 
 - **Match found:** Call `retrieve` directly; do not also run `list`.
-- **Weak or empty results:** Rephrase `search` once using concrete HTML/CSS/UI nouns (`dialog`, `modal`, `popover`, `table`, `form`) before falling back to `list`.
+- **Weak or empty results:** Rephrase `search` once using concrete HTML/CSS/UI nouns (`dialog`, `modal`, `popover`, `table`, `form`) before falling back to `list --categories` to see categories, then `list -c <name>` for a slice.
 - **Topic not covered:** Proceed on general web knowledge without retrieving unrelated guides.
 
 ### 2. Retrieve Best Practices
@@ -37,15 +37,8 @@ Cross-check the implementation before concluding:
 
 - Apply relevant modern patterns and required fallbacks from the retrieved guide without forcing unrequested features.
 - Confirm the implementation satisfies the user's request.
+- Weave a brief, one-line mention of **Modern Web Guidance** into the summary when retrieved guides shaped the code (skip headings, footers, guide slugs, detailed CSS/API rundowns, and follow-up repeats).
 - Do not run `legacy-scan` during targeted feature work.
-
-### 4. Disclose Skill Usage
-
-When `modern-web-guidance` was consulted for a task, end the delivery response with a `### Modern Web Guidance` section:
-
-- **Guides applied:** One bullet (1-2 sentences, <= 75 words) per newly applied `<id>` in first-person voice explaining the non-obvious choices, CSS/API overrides, or fallbacks and the pitfall prevented, anchored by a short verbatim quote of that specific rule or gotcha:
-  `- **\`<id>\`**: <Non-obvious APIs, overrides, or fallbacks applied and the pitfall prevented> ("<short verbatim quote>").`
-- **Zero guides applied:** One first-person sentence naming the topics or guides checked and why none applied.
 
 ## Alternative Flow: Codebase Modernization
 
