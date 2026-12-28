@@ -12,13 +12,12 @@ $storage = new SessionStorage();
 $order = $storage->get($entity->guid);
 
 if (!$order) {
-	forward("campaigns/give/$entity->guid");
+	return elgg_redirect_response("campaigns/give/$entity->guid");
 }
 
 $items = $order->all();
 if (empty($items)) {
-	forward("campaigns/give/$entity->guid");
-	return;
+	return elgg_redirect_response("campaigns/give/$entity->guid");
 }
 
 echo elgg_view('payments/order', [

@@ -24,7 +24,7 @@ switch ($subject) {
 		$guid = get_input('guid');
 		$campaign = get_entity($guid);
 		if (!$campaign instanceof SBW\Campaigns\Campaign) {
-			forweard('', '404');
+			return elgg_error_response('', '', ELGG_HTTP_NOT_FOUND);
 		}
 		$sidebar = elgg_view('campaigns/sidebars/owner_block', $vars);
 		$title = elgg_echo('campaigns:terms:campaign', [$campaign->getDisplayName()]);
@@ -34,8 +34,7 @@ switch ($subject) {
 		break;
 
 	default :
-		forward('', '404');
-		break;
+		return elgg_error_response('', '', ELGG_HTTP_NOT_FOUND);
 }
 
 if (elgg_is_xhr()) {

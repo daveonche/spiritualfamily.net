@@ -14,4 +14,4 @@ if (!$campaign instanceof Campaign) {
 $storage = new SessionStorage();
 $storage->invalidate($campaign->guid);
 
-forward($campaign->getURL());
+return elgg_redirect_response($campaign->getURL());

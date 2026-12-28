@@ -124,7 +124,7 @@ class Cron {
 				$wire_instructions = elgg_get_plugin_setting('wire_instructions', 'payments_wire');
 			}
 
-			$wire_instructions = elgg_trigger_plugin_hook('wire_instructions', 'wire', [
+			$wire_instructions = elgg_trigger_event_results('wire_instructions', 'wire', [
 				'transaction' => $transaction,
 			], $wire_instructions);
 

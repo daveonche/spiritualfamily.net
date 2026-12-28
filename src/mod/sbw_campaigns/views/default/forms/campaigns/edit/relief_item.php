@@ -1,6 +1,6 @@
 <?php
 
-$fields = elgg_trigger_plugin_hook('fields', 'campaigns/edit/relief_item', $vars, []);
+$fields = elgg_trigger_event_results('fields', 'campaigns/edit/relief_item', $vars, []);
 
 foreach ($fields as $field) {
 	echo elgg_view_field($field);

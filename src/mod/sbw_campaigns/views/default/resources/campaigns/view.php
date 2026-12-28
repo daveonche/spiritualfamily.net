@@ -7,7 +7,7 @@ $entity_guid = elgg_extract('guid', $vars);
 $entity = get_entity($entity_guid);
 
 if (!$entity instanceof Campaign) {
-	forward('', '404');
+	return elgg_error_response('', '', ELGG_HTTP_NOT_FOUND);
 }
 
 elgg_set_config('current_campaign', $entity);

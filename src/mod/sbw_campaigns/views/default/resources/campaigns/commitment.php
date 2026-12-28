@@ -11,12 +11,12 @@ $filter_context = elgg_extract('filter_context', $vars, 'view');
 
 $commitment = get_entity($guid);
 if (!$commitment instanceof Commitment) {
-	forward('', '404');
+	return elgg_error_response('', '', ELGG_HTTP_NOT_FOUND);
 }
 
 $campaign = $commitment->getContainerEntity();
 if (!$campaign instanceof Campaign || !$campaign->canEdit()) {
-	forward('', '403');
+	return elgg_error_response(elgg_echo('actionnotauthorized'), '', ELGG_HTTP_FORBIDDEN);
 }
 
 elgg_push_breadcrumb(elgg_echo('campaigns'), '/campaigns');
@@ -50,7 +50,7 @@ $vars['filter_context'] = $filter_context;
 
 $content = elgg_view("campaigns/commitments/$filter_context", $vars);
 if (!$content) {
-	forward('', '404');
+	return elgg_error_response('', '', ELGG_HTTP_NOT_FOUND);
 }
 
 if (elgg_is_xhr()) {

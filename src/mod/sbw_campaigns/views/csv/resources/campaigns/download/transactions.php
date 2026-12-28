@@ -10,7 +10,7 @@ use SBW\Campaigns\Reward;
 $guid = elgg_extract('guid', $vars);
 $campaign = get_entity($guid);
 if (!$campaign instanceof Campaign || !$campaign->canEdit()) {
-	forward('', '404');
+	return elgg_error_response('', '', ELGG_HTTP_NOT_FOUND);
 }
 
 $ts = time();

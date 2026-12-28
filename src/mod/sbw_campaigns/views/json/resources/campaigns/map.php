@@ -1,7 +1,7 @@
 <?php
 
 if (!elgg_get_plugin_setting('enable_maps', 'sbw_campaigns')) {
-	forward('', '404');
+	return elgg_error_response('', '', ELGG_HTTP_NOT_FOUND);
 }
 
 $svc = new \hypeJunction\MapsOpen\MapsService();

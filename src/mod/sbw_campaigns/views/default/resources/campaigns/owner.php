@@ -9,7 +9,7 @@ if ($entity_guid) {
 }
 
 if (!$entity instanceof ElggEntity) {
-	forward('', '404');
+	return elgg_error_response('', '', ELGG_HTTP_NOT_FOUND);
 }
 
 elgg_entity_gatekeeper($entity->guid);

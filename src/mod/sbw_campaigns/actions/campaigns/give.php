@@ -101,7 +101,7 @@ if ($campaign->model == Campaign::MODEL_RELIEF) {
 
 	$order->payment_method = $payment_method;
 
-	$charges = elgg_trigger_plugin_hook('charges', 'campaigns', [
+	$charges = elgg_trigger_event_results('charges', 'campaigns', [
 		'order' => $order,
 	]);
 
@@ -115,4 +115,4 @@ $storage->put($campaign->guid, $order);
 
 elgg_clear_sticky_form('campaigns/give');
 
-forward("campaigns/checkout/$campaign->guid");
+return elgg_redirect_response("campaigns/checkout/$campaign->guid");

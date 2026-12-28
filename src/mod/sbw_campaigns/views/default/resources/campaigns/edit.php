@@ -4,12 +4,12 @@ $entity_guid = elgg_extract('guid', $vars);
 $entity = get_entity($entity_guid);
 
 if (!$entity instanceof SBW\Campaigns\Campaign) {
-	forward('', '404');
+	return elgg_error_response('', '', ELGG_HTTP_NOT_FOUND);
 }
 
 if (!$entity->canEdit()) {
-	register_error(elgg_echo('actionnotauthorized'));
-	forward('', '403');
+	elgg_register_error_message(elgg_echo('actionnotauthorized'));
+	return elgg_error_response('', '', ELGG_HTTP_FORBIDDEN);
 }
 
 elgg_set_config('current_campaign', $entity);

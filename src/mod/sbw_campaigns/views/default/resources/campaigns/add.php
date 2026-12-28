@@ -4,8 +4,8 @@ $container_guid = elgg_extract('container_guid', $vars);
 $container = get_entity($container_guid);
 
 if (!$container || !$container->canWriteToContainer(0, 'object', SBW\Campaigns\Campaign::SUBTYPE)) {
-	register_error(elgg_echo('actionnotauthorized'));
-	forward('', '403');
+	elgg_register_error_message(elgg_echo('actionnotauthorized'));
+	return elgg_error_response('', '', ELGG_HTTP_FORBIDDEN);
 }
 
 elgg_entity_gatekeeper($container->guid);

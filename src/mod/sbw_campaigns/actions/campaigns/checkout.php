@@ -20,7 +20,7 @@ if (!$campaign instanceof Campaign) {
 $storage = new SessionStorage();
 $order = $storage->get($campaign->guid);
 if (!$order) {
-	forward("campaigns/give/$campaign->guid");
+	return elgg_redirect_response("campaigns/give/$campaign->guid");
 }
 
 $donor_terms = (bool) get_input('donor_terms') || !elgg_get_plugin_setting('terms:donor', 'sbw_campaigns');
@@ -89,7 +89,7 @@ if (!$user) {
 				'user' => $user,
 				'password' => $password,
 			);
-			if (!elgg_trigger_plugin_hook('register', 'user', $params, true)) {
+			if (!elgg_trigger_event_results('register', 'user', $params, true)) {
 				$ia = elgg_set_ignore_access(true);
 				$user->delete();
 				unset($user);

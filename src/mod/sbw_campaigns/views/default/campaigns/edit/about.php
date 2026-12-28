@@ -1,6 +1,6 @@
 <?php
 
-elgg_require_js('campaigns/edit/about');
+elgg_import_esm('campaigns/edit/about');
 
 if (elgg_is_sticky_form('campaigns/edit/about')) {
 	$sticky = elgg_get_sticky_values('campaigns/edit/about');

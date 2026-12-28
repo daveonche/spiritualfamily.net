@@ -1,6 +1,6 @@
 <?php
 
-$methods = elgg_trigger_plugin_hook('payment_methods', 'campaigns', $vars, []);
+$methods = elgg_trigger_event_results('payment_methods', 'campaigns', $vars, []);
 
 foreach ($methods as $method) {
 	$id = elgg_extract('id', $method);

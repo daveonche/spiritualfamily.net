@@ -6,7 +6,7 @@ $entity_guid = elgg_extract('guid', $vars);
 $entity = get_entity($entity_guid);
 
 if (!$entity instanceof NewsItem) {
-	forward('', '404');
+	return elgg_error_response('', '', ELGG_HTTP_NOT_FOUND);
 }
 
 $campaign = $entity->getContainerEntity();

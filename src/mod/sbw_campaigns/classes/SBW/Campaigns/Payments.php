@@ -212,7 +212,7 @@ class Payments {
 			return;
 		}
 
-		if (elgg_instanceof($transaction, 'object', Transaction::SUBTYPE)) {
+		if ($transaction instanceof Transaction) {
 			$donation = Donation::getFromTransactionId($transaction->transaction_id);
 
 			if ($donation) {
@@ -265,7 +265,7 @@ class Payments {
 					'transaction' => $transaction,
 				]);
 			}
-		} else if (elgg_instanceof($transaction, 'object', Balance::SUBTYPE)) {
+		} else if ($transaction instanceof Balance) {
 			$subject = elgg_echo('campaigns:balance:paid:notify:subject', [$campaign->getDisplayName()]);
 			$body = elgg_echo('campaigns:balance:paid:notify:body', [
 				$transaction->getAmount()->format(),
@@ -315,7 +315,7 @@ class Payments {
 			return;
 		}
 
-		if (elgg_instanceof($transaction, 'object', Transaction::SUBTYPE)) {
+		if ($transaction instanceof Transaction) {
 			$donation = Donation::getFromTransactionId($transaction->transaction_id);
 
 			$subject = elgg_echo('campaigns:transaction:failed:notify:subject', [$campaign->getDisplayName()]);
@@ -389,7 +389,7 @@ class Payments {
 			return;
 		}
 
-		if (elgg_instanceof($transaction, 'object', Transaction::SUBTYPE)) {
+		if ($transaction instanceof Transaction) {
 			$donation = Donation::getFromTransactionId($transaction->transaction_id);
 
 			$subject = elgg_echo('campaigns:transaction:refunded:notify:subject', [$campaign->getDisplayName()]);
@@ -473,7 +473,7 @@ class Payments {
 					$params = [
 						'entity' => $transaction,
 					];
-					$refunded = elgg_trigger_plugin_hook('refund', 'payments', $params, false);
+					$refunded = elgg_trigger_event_results('refund', 'payments', $params, false);
 					if (!$refunded) {
 						$subject = elgg_echo('campaigns:refund:failed:notify:subject');
 						$body = elgg_echo('campaigns:refund:failed:notify:body', [
