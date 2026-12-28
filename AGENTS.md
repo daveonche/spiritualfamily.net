@@ -19,6 +19,7 @@ Operational conventions for Orcha (Orchestration Agent) working in this reposito
 │   ├── pkgs/            Per-plugin package-lookup snapshots (JSON)
 │   ├── requirements/    Core requirements
 │   ├── sprints/         Sprint story files (sprint_<n>_stories.md)
+│   ├── tmp/             Temporary task workspace (editable fork clones in docs/tmp/<plugin>-fork/)
 │   ├── verification/    Verification records (e.g., S1.7 cron cleanup run)
 │   └── vision/          Project vision
 ├── src/
@@ -27,7 +28,7 @@ Operational conventions for Orcha (Orchestration Agent) working in this reposito
 │   ├── mod/             Elgg plugin directory
 │   ├── tests/           Guard test suite (PHPUnit)
 │   └── vendor/          Composer dependencies, including vendored Elgg core
-└── tmp/                 Gitignored scratch space (fork clones, upstream source)
+└── tmp/                 Gitignored scratch space (upstream source, read-only material)
 ```
 
 ## Development Stack & Test Suite
@@ -71,11 +72,10 @@ Plain `docker compose ...` runs the production-shaped stack (bakes `src/` only, 
 
 ## Duration Capture for Long-Running Commands
 
-Any command whose duration is part of the verification record (database dumps and imports, image builds, long test runs) embeds a duration counter in the same run — never estimated or reconstructed afterwards.
+Embed timing in the same run for DB dumps/imports, image builds, and long test runs (never estimate afterwards), using `bash -o pipefail -c` (dash runner rules: `.agent/AGENTS.md`):
 
-The command runner uses `/bin/sh` (dash), where bash's `time` builtin fails with `time: not found`. Always wrap timed commands in `bash -o pipefail -c`; when redirecting `2>&1` to `.log/`, group the timing so it is captured: `bash -o pipefail -c '{ time <long-running command>; } > .log/<name>.log 2>&1'`.
-
-For unredirected stdout pipes (such as DB imports), `time` writes to stderr and stays visible: `bash -o pipefail -c 'time <pipeline>'`. The worked DB-import instance, including the `'\''` nested-quote escape, is in `docs/deployment/deploy_runbook.md` (Step 2 import).
+- Redirected to `.log/`: `bash -o pipefail -c '{ time <long-running command>; } > .log/<name>.log 2>&1'`
+- Unredirected stdout pipes (DB imports): `bash -o pipefail -c 'time <pipeline>'` (worked instance: `docs/deployment/deploy_runbook.md`, Step 2 import).
 
 ## Empty Bind Mounts Recovery (Docker Desktop / WSL)
 
@@ -127,29 +127,18 @@ To temporarily check out an older core pin (`src/composer.json`, `src/composer.l
 
 ## Third-Party Plugin Fixes
 
-Before patching, overriding, or forking a third-party plugin, check for a newer upstream release compatible with the current Elgg version. For Composer-installed plugins, check Packagist and read the `elgg/elgg` require/conflict constraints. For manually installed plugins, check the upstream repository or release page and record the exact version. Prefer a compatible upstream release over a local fix. Record the checked version and constraint in the step's commit body. If no compatible release exists, fork the upstream repository, commit the compatibility changes to the fork, and pull the plugin from the fork; record the fork URL and pinned commit in `docs/manual_plugins.md`. Never edit the vendored plugin in place and do not use patch series.
+General fork rules (default branch only, no in-place edits/patch series/gitlinks, SSH-only auth, `docs/tmp/` scratch rules, and aider `/add` workarounds) live in `.agent/AGENTS.md` (`## Forked Third-Party Code`, `## Command Suggestions`, `## Context Window Management` item 14). Project-specific mappings and commands:
 
-**Enforcement gate (hard rule):** Before creating or editing ANY file under `src/mod/<plugin>` for a third-party or manually installed plugin (any plugin listed in `docs/manual_plugins.md` or not installed by Composer), STOP and verify the change exists as a committed and pushed commit on the fork's default branch (usually `master`) in `tmp/<plugin>-fork`. Make the edit in `tmp/<plugin>-fork` first, push it over SSH to the default branch, record the commit in `docs/manual_plugins.md`, then sync the pushed default branch into `src/mod/<plugin>` as described below. If `src/mod/<plugin>` contains uncommitted changes that were not made through the fork, move them into the fork before continuing. Do not treat `src/mod/<plugin>` as the source of truth.
-
-**Default branch only (hard rule):** The fork's default branch is the single source of truth: push every fork commit directly to it, never to a feature, port, or PR branch (pushing a side branch makes GitHub prompt "Compare & pull request" and splits the source of truth). Detect the default branch with `git -C tmp/<plugin>-fork symbolic-ref refs/remotes/origin/HEAD --short` (e.g. `origin/master`). When an existing port branch holds commits the default branch lacks and the default branch is its ancestor, fast-forward and push it:
-
-```bash
-git -C tmp/<plugin>-fork checkout <default-branch> && git -C tmp/<plugin>-fork merge --ff-only <port-branch> && git -C tmp/<plugin>-fork push origin <default-branch>
-```
-
-If the fork's default branch is the wrong branch, change it in the fork's settings rather than keeping two sources of truth. Record the fork URL, default branch, and full commit hash in `docs/manual_plugins.md`.
-
-**Sync into `src/mod/<plugin>` (hard rule):** `src/mod/<plugin>` is part of this repository, not a clone, so pulling the fork means syncing the pushed default branch into its working tree without placing a `.git` directory there:
-
-```bash
-git -C tmp/<plugin>-fork fetch origin --prune && git -C tmp/<plugin>-fork checkout <default-branch> && git -C tmp/<plugin>-fork pull --ff-only origin <default-branch> && rsync -a --delete --exclude=.git tmp/<plugin>-fork/ src/mod/<plugin>/
-```
-
-`--delete` is required so files removed in the fork are removed here (plain `git archive <commit> | tar -x` leaves stale files behind). Without rsync, use `rm -rf src/mod/<plugin> && mkdir -p src/mod/<plugin> && git -C tmp/<plugin>-fork archive origin/<default-branch> | tar -x -C src/mod/<plugin>/`. Verify the sync with `diff -rq --exclude=.git tmp/<plugin>-fork src/mod/<plugin>` (must print nothing).
-
-Clone the fork into `tmp/<plugin>-fork`, never into `src/mod` or any tracked directory. `tmp/` is gitignored, so aider cannot `/add` files there: make fork edits with shell commands (for example `sed -i`), commit and push them from the fork's default branch, then sync as above. Never `git clone` or `cp -a` a repository into `src/mod`: the nested `.git` makes git record an embedded repository (gitlink) instead of the plugin files, so the files never enter the commit.
-
-Clone and push forked plugins over SSH (`git@github.com:<owner>/<repo>.git`), never HTTPS: HTTPS pushes require interactive credentials and fail with `Password authentication is not supported`. If a clone was made from an HTTPS URL, run `git remote set-url origin git@github.com:<owner>/<repo>.git` before pushing.
+- **Tracked mirror:** `src/mod/<plugin>` (edit via aider in the fork first; move any uncommitted mirror edits into the fork before continuing).
+- **Editable fork clone:** `docs/tmp/<plugin>-fork`.
+- **Registry:** `docs/manual_plugins.md` (record fork URL, default branch, and full commit hash).
+- **Upstream check first:** For Composer plugins, check Packagist `elgg/elgg` require/conflict constraints; for manual plugins, check upstream releases. Record the checked version and constraint in the step's commit body. Prefer a compatible upstream release over a fork.
+- **Ignore files:** `.gitignore` and `.agent/.aiderignore` both use `tmp/` followed by `!docs/tmp/`.
+- **Detect default branch:** `git --no-pager -C docs/tmp/<plugin>-fork symbolic-ref refs/remotes/origin/HEAD --short`
+- **Fast-forward port branch (when default is its ancestor):** `git --no-pager -C docs/tmp/<plugin>-fork checkout <default-branch> && git --no-pager -C docs/tmp/<plugin>-fork merge --ff-only <port-branch> && git --no-pager -C docs/tmp/<plugin>-fork push origin <default-branch>`
+- **Sync pushed default branch into mirror:** `git --no-pager -C docs/tmp/<plugin>-fork fetch origin --prune && git --no-pager -C docs/tmp/<plugin>-fork checkout <default-branch> && git --no-pager -C docs/tmp/<plugin>-fork pull --ff-only origin <default-branch> && rsync -a --delete --exclude=.git docs/tmp/<plugin>-fork/ src/mod/<plugin>/`
+- **Fallback without rsync:** `rm -rf src/mod/<plugin> && mkdir -p src/mod/<plugin> && git --no-pager -C docs/tmp/<plugin>-fork archive origin/<default-branch> | tar -x -C src/mod/<plugin>/`
+- **Verify sync (must print nothing):** `diff -rq --exclude=.git docs/tmp/<plugin>-fork src/mod/<plugin>`
 
 ## Legacy Plugin Ports
 
@@ -183,10 +172,6 @@ Expected: `SAVED=yes`, `IN_LISTING=yes`, `IN_WIDGET=yes`, `IN_RIVER=yes`, `DELET
 ## Commit Guard for Tracked Trees
 
 `src/vendor/` and `src/mod/` are tracked. When a step regenerates them (for example `composer update`), include both in the expected file set for the commit guard. Verify the full status with `git --no-pager status --porcelain | wc -l` and compare against the expected count, not a truncated tail.
-
-## Agent Directory Edits (`.agent/`)
-
-Never commit edits under `.agent/`. It is gitignored and overwritten on updates, so edits there are temporary only. For a durable fix, draft a prompt for the main Orcha repository instead.
 
 ## Production Deployment
 

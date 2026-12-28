@@ -23,9 +23,10 @@
 *.log
 *.code-workspace
 
-# repo-local scratch space for large temporary artifacts (e.g. production
-# dump restores); git-ignored so they are never committed
-/tmp/
+# scratch space for large temporary artifacts (e.g. production dump restores);
+# ignored so they are never committed, except docs/tmp/ which stays editable
+tmp/
+!docs/tmp/
 
 # ------------------------------------------------------------------
 # IDE / editor
