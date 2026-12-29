@@ -387,6 +387,9 @@ class ComposeEnvInjectionTest extends \PHPUnit\Framework\TestCase
 			// development); set per environment to pin the site URL
 			// (Story S1.9 Step 8)
 			'ELGG_WWWROOT' => '',
+			// PayPal API environment for the manual PayPal plugin
+			// (development default sandbox; production/VPS sets production)
+			'PAYPAL_ENVIRONMENT' => 'sandbox',
 		);
 
 		// Every active (non-comment) line must be KEY=VALUE; the

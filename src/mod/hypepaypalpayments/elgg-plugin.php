@@ -43,6 +43,51 @@ return [
 				\hypeJunction\Paypal\PageMenu::class => [],
 			],
 		],
+		'refund' => [
+			'payments' => [
+				\hypeJunction\Paypal\RefundTransaction::class => [],
+			],
+		],
+		'CHECKOUT.ORDER.APPROVED' => [
+			'paypal' => [
+				\hypeJunction\Paypal\DigestPaymentWebhook::class => [],
+			],
+		],
+		'CHECKOUT.ORDER.COMPLETED' => [
+			'paypal' => [
+				\hypeJunction\Paypal\DigestPaymentWebhook::class => [],
+			],
+		],
+		'PAYMENT.CAPTURE.COMPLETED' => [
+			'paypal' => [
+				\hypeJunction\Paypal\DigestPaymentWebhook::class => [],
+			],
+		],
+		'PAYMENT.CAPTURE.PENDING' => [
+			'paypal' => [
+				\hypeJunction\Paypal\DigestPaymentWebhook::class => [],
+			],
+		],
+		'PAYMENT.CAPTURE.DECLINED' => [
+			'paypal' => [
+				\hypeJunction\Paypal\DigestPaymentWebhook::class => [],
+			],
+		],
+		'PAYMENT.CAPTURE.DENIED' => [
+			'paypal' => [
+				\hypeJunction\Paypal\DigestPaymentWebhook::class => [],
+			],
+		],
+		'PAYMENT.CAPTURE.REFUNDED' => [
+			'paypal' => [
+				\hypeJunction\Paypal\DigestPaymentWebhook::class => [],
+			],
+		],
+		'PAYMENT.CAPTURE.REVERSED' => [
+			'paypal' => [
+				\hypeJunction\Paypal\DigestPaymentWebhook::class => [],
+			],
+		],
 	],
 	'view_extensions' => [
 		'elgg.css' => [

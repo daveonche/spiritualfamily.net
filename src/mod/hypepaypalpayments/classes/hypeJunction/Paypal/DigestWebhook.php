@@ -2,18 +2,9 @@
 
 namespace hypeJunction\Paypal;
 
-use Elgg\BadRequestException;
+use Elgg\Http\Client;
 use Elgg\Http\ResponseBuilder;
-use Elgg\HttpException;
 use Elgg\Request;
-use PayPal\Api\VerifyWebhookSignature;
-use PayPal\Api\WebhookEvent;
-use Paypal\Error\SignatureVerification;
-use PayPal\Exception\PayPalConfigurationException;
-use PayPal\Exception\PayPalConnectionException;
-use PayPal\Exception\PayPalInvalidCredentialException;
-use PayPal\Exception\PayPalMissingCredentialException;
-use UnexpectedValueException;
 
 class DigestWebhook {
 
@@ -23,63 +14,47 @@ class DigestWebhook {
 	 * @param Request $request Request
 	 *
 	 * @return ResponseBuilder
-	 * @throws BadRequestException
-	 * @throws HttpException
 	 */
 	public function __invoke(Request $request) {
 
 		elgg_set_viewtype('json');
 
-		elgg_set_http_header('Content-Type: application/json');
-
 		$paypal = elgg()->paypal;
 		/* @var $paypal PaypalClient */
 
-		try {
-			$payload = _elgg_services()->request->getContent();
-			$headers = _elgg_services()->request->headers;
+		$http_request = $request->getHttpRequest();
 
-			$verification = new VerifyWebhookSignature();
-			$verification->setWebhookId($paypal->webhook_id);
-			$verification->setAuthAlgo($headers->get('PAYPAL-AUTH-ALGO'));
-			$verification->setTransmissionId($headers->get('PAYPAL-TRANSMISSION-ID'));
-			$verification->setCertUrl($headers->get('PAYPAL-CERT-URL'));
-			$verification->setTransmissionSig($headers->get('PAYPAL-TRANSMISSION-SIG'));
-			$verification->setTransmissionTime($headers->get('PAYPAL-TRANSMISSION-TIME'));
-
-			$webhook_event = new WebhookEvent();
-			$webhook_event->fromJson($payload);
-
-			$verification->setRequestBody($webhook_event);
-
-			$response = $verification->post($paypal->getApiContext());
-
-			if ($response->getVerificationStatus() !== 'SUCCESS') {
-				throw new BadRequestException();
-			}
-
-		} catch (PayPalConfigurationException $ex) {
-			$msg = elgg_echo('payments:paypal:api:connection_error');
-
-			return elgg_error_response($msg, REFERRER, ELGG_HTTP_BAD_REQUEST);
-		} catch (PayPalInvalidCredentialException $ex) {
-			$msg = elgg_echo('payments:paypal:api:invalid_credentials_error');
-
-			return elgg_error_response($msg, REFERRER, ELGG_HTTP_BAD_REQUEST);
-
-		} catch (PayPalMissingCredentialException $ex) {
-			$msg = elgg_echo('payments:paypal:api:missing_credentials_error');
-
-			return elgg_error_response($msg, REFERRER, ELGG_HTTP_BAD_REQUEST);
-		} catch (PayPalConnectionException $ex) {
-			$msg = elgg_echo('payments:paypal:api:missing_credentials_error');
-
-			return elgg_error_response($msg, REFERRER, ELGG_HTTP_BAD_REQUEST);
-		} catch (\Exception $ex) {
-			//return elgg_error_response($ex->getMessage(), REFERRER, $ex->getCode());
-		}
+		$payload = $http_request->getContent();
+		$headers = $http_request->headers;
 
 		$data = json_decode($payload);
+		if (!$data || empty($data->event_type)) {
+			return elgg_error_response(elgg_echo('payments:paypal:api:connection_error'), REFERRER, ELGG_HTTP_BAD_REQUEST);
+		}
+
+		try {
+			$verified = $this->verifyWebhookSignature($paypal, [
+				'auth_algo' => (string) $headers->get('PAYPAL-AUTH-ALGO'),
+				'cert_url' => (string) $headers->get('PAYPAL-CERT-URL'),
+				'transmission_id' => (string) $headers->get('PAYPAL-TRANSMISSION-ID'),
+				'transmission_sig' => (string) $headers->get('PAYPAL-TRANSMISSION-SIG'),
+				'transmission_time' => (string) $headers->get('PAYPAL-TRANSMISSION-TIME'),
+				'webhook_id' => $paypal->webhook_id,
+				'webhook_event' => $data,
+			]);
+		} catch (\Exception $ex) {
+			elgg_log($ex->getMessage(), 'error');
+
+			return elgg_error_response($ex->getMessage(), REFERRER, ELGG_HTTP_BAD_REQUEST);
+		}
+
+		if (!$verified) {
+			return elgg_error_response(
+				'Webhook signature verification failed',
+				REFERRER,
+				ELGG_HTTP_BAD_REQUEST
+			);
+		}
 
 		$result = elgg_trigger_event_results($data->event_type, 'paypal', ['data' => $data]);
 
@@ -92,7 +67,48 @@ class DigestWebhook {
 		}
 
 		return elgg_ok_response(['result' => $result]);
+	}
 
+	/**
+	 * Verify webhook signature via PayPal REST API
+	 *
+	 * @param PaypalClient $paypal       PayPal client
+	 * @param array        $verification Verification payload
+	 *
+	 * @return bool
+	 * @throws \Exception
+	 */
+	protected function verifyWebhookSignature(PaypalClient $paypal, array $verification) {
+
+		$base_url = $paypal->environment === 'production'
+			? 'https://api-m.paypal.com'
+			: 'https://api-m.sandbox.paypal.com';
+
+		$http = new Client();
+
+		$token_response = $http->post("{$base_url}/v1/oauth2/token", [
+			'auth' => [$paypal->client_id, $paypal->secret],
+			'form_params' => [
+				'grant_type' => 'client_credentials',
+			],
+		]);
+
+		$token_data = json_decode((string) $token_response->getBody());
+		if (empty($token_data->access_token)) {
+			throw new \Exception('Unable to obtain PayPal access token');
+		}
+
+		$verify_response = $http->post("{$base_url}/v1/notifications/verify-webhook-signature", [
+			'headers' => [
+				'Authorization' => "Bearer {$token_data->access_token}",
+				'Content-Type' => 'application/json',
+			],
+			'json' => $verification,
+		]);
+
+		$verify_data = json_decode((string) $verify_response->getBody());
+
+		return isset($verify_data->verification_status) && $verify_data->verification_status === 'SUCCESS';
 	}
 
 }

@@ -584,3 +584,19 @@ ini_set('log_errors', '1');
  * @see https://symfony.com/doc/3.3/deployment/proxies.html
  */
 //$CONFIG->http_request_trusted_proxy_headers = '';
+
+/**
+ * PayPal API environment (sandbox vs production)
+ *
+ * Read from the container environment so development keeps using the PayPal
+ * sandbox even when a live database (carrying the production plugin setting)
+ * is imported, and the VPS/production deployment switches to production
+ * without editing the database. Valid values: sandbox, production. When unset
+ * or invalid, the plugin setting on hypepayments ('environment') is used.
+ *
+ * @global string $CONFIG->paypal_environment
+ */
+$elggPaypalEnvironment = getenv("PAYPAL_ENVIRONMENT");
+if ($elggPaypalEnvironment === "sandbox" || $elggPaypalEnvironment === "production") {
+	$CONFIG->paypal_environment = $elggPaypalEnvironment;
+}

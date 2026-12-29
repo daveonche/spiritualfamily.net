@@ -10,7 +10,10 @@ $options = [
 	'subtypes' => Transaction::SUBTYPE,
 	'list_type' => 'table',
 	'metadata_name_value_pairs' => [
-		'payment_method' => 'paypal',
+		[
+			'name' => 'payment_method',
+			'value' => 'paypal',
+		],
 	],
 	'columns' => \hypeJunction\Payments\Transaction::getTableColumns(),
 	'list_class' => 'payments-transactions',
@@ -19,7 +22,10 @@ $options = [
 ];
 
 if ($invoice) {
-	$options['guids'] = $invoice;
+	$options['metadata_name_value_pairs'][] = [
+		'name' => 'transaction_id',
+		'value' => $invoice,
+	];
 }
 
 if ($status) {

@@ -29,7 +29,13 @@ class PaymentAuthorizedCallback {
 			$gateway = elgg()->{'payments.gateways.paypal'};
 			/* @var $gateway \hypeJunction\Paypal\PaypalGateway */
 
-			$request->setParam('paypal_payment_id', $request->getParam('paymentId'));
+			$order_id = $request->getParam('token');
+			if (!$order_id) {
+				$order_id = $request->getParam('paymentId');
+			}
+
+			$request->setParam('paypal_order_id', $order_id);
+			$request->setParam('paypal_payment_id', $order_id);
 			$request->setParam('paypal_payer_id', $request->getParam('PayerId'));
 
 			$response = $gateway->pay($transaction, $request->getParams());

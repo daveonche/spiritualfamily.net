@@ -32,9 +32,15 @@ class CreatePaymentAction {
 
 			/* @var $paypal_adapter \hypeJunction\Paypal\PaypalGateway */
 
-			if ($payment = $paypal_adapter->createPayment($transaction, $request->getParams())) {
+			if ($order = $paypal_adapter->createPayment($transaction, $request->getParams())) {
+				$links = $order->getLinks();
+				$links = $links ? json_decode(json_encode($links), true) : [];
+
 				return elgg_ok_response([
-					'payment' => $payment->toArray(),
+					'order' => [
+						'id' => $order->getId(),
+						'links' => $links,
+					],
 				]);
 			}
 

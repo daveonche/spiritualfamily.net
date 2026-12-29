@@ -2,7 +2,6 @@
 
 namespace hypeJunction\Paypal;
 
-use Couchbase\Exception;
 use Elgg\Http\ResponseBuilder;
 use hypeJunction\Payments\Amount;
 use hypeJunction\Payments\ChargeInterface;
@@ -14,22 +13,24 @@ use hypeJunction\Payments\Refund;
 use hypeJunction\Payments\ShippingFee;
 use hypeJunction\Payments\Tax;
 use hypeJunction\Payments\TransactionInterface;
-use PayPal\Api\Details;
-use PayPal\Api\FundingInstrument;
-use PayPal\Api\Item;
-use PayPal\Api\ItemList;
-use PayPal\Api\Payee;
-use PayPal\Api\Payer;
-use PayPal\Api\PaymentExecution;
-use PayPal\Api\RedirectUrls;
-use PayPal\Api\RefundRequest;
-use PayPal\Api\Sale;
-use PayPal\Api\ShippingAddress;
-use PayPal\Api\Transaction;
-use PayPal\Exception\PayPalConfigurationException;
-use PayPal\Exception\PayPalConnectionException;
-use PayPal\Exception\PayPalInvalidCredentialException;
-use PayPal\Exception\PayPalMissingCredentialException;
+use PaypalServerSdkLib\Exceptions\ApiException;
+use PaypalServerSdkLib\Exceptions\ErrorException;
+use PaypalServerSdkLib\Models\Address;
+use PaypalServerSdkLib\Models\AmountBreakdown;
+use PaypalServerSdkLib\Models\AmountWithBreakdown;
+use PaypalServerSdkLib\Models\CaptureStatus;
+use PaypalServerSdkLib\Models\CheckoutPaymentIntent;
+use PaypalServerSdkLib\Models\Item;
+use PaypalServerSdkLib\Models\Money;
+use PaypalServerSdkLib\Models\OrderApplicationContext;
+use PaypalServerSdkLib\Models\OrderCaptureRequest;
+use PaypalServerSdkLib\Models\OrderRequest;
+use PaypalServerSdkLib\Models\OrderStatus;
+use PaypalServerSdkLib\Models\PayeeBase;
+use PaypalServerSdkLib\Models\PurchaseUnitRequest;
+use PaypalServerSdkLib\Models\RefundRequest;
+use PaypalServerSdkLib\Models\ShippingDetails;
+use PaypalServerSdkLib\Models\ShippingName;
 
 class PaypalGateway implements GatewayInterface {
 
@@ -60,14 +61,13 @@ class PaypalGateway implements GatewayInterface {
 	 * @param TransactionInterface $transaction Transaction object
 	 * @param array                $params      Request params
 	 *
-	 * @return \PayPal\Api\Payment|false
+	 * @return \PaypalServerSdkLib\Models\Order|false
 	 */
 	public function createPayment(TransactionInterface $transaction, array $params = []) {
 
 		$transaction->setStatus(TransactionInterface::STATUS_PAYMENT_PENDING);
 
 		$merchant = $transaction->getMerchant();
-		$customer = $transaction->getCustomer();
 
 		$amount = $transaction->getAmount();
 		$total = $amount->getConvertedAmount();
@@ -78,19 +78,16 @@ class PaypalGateway implements GatewayInterface {
 			$description = "Payment to {$merchant->getDisplayName()}";
 		}
 
-		$payee = new Payee();
-		$payee->setEmail($this->client->account);
+		$payee = new PayeeBase();
+		$payee->setEmailAddress($this->client->account);
 
-		$paypal_transaction = new Transaction();
-		$paypal_transaction->setPayee($payee)
-			->setInvoiceNumber($transaction->transaction_id)
-			->setDescription($description);
-
-		$item_list = new ItemList();
+		$items = [];
+		$subtotal = 0;
+		$shipping = 0;
+		$tax = 0;
 
 		$order = $transaction->getOrder();
 		if ($order) {
-			$items = [];
 			$order_items = $order->all();
 			foreach ($order_items as $order_item) {
 				/* @var $order_item OrderItemInterface */
@@ -103,12 +100,12 @@ class PaypalGateway implements GatewayInterface {
 					$sku = "$mid-$iid";
 				}
 
-				$item = new Item();
-				$item->setName($order_item->getTitle() . " ($sku)")
-					->setCurrency($currency)
-					->setQuantity($order_item->getQuantity())
-					->setSku($sku)
-					->setPrice($order_item->getPrice()->getConvertedAmount());
+				$item = new Item(
+					$order_item->getTitle() . " ($sku)",
+					new Money($currency, (string) $order_item->getPrice()->getConvertedAmount()),
+					(string) $order_item->getQuantity()
+				);
+				$item->setSku($sku);
 
 				$items[] = $item;
 			}
@@ -126,12 +123,13 @@ class PaypalGateway implements GatewayInterface {
 				} else if ($order_charge instanceof Tax) {
 					$tax += (int) $order_charge->getTotalAmount()->getConvertedAmount();
 				} else {
-					$item = new Item();
-					$item->setName(elgg_echo("payments:charge:{$order_charge->getId()}"))
-						->setCurrency($currency)
-						->setQuantity(1)
-						->setSku($order_charge->getId())
-						->setPrice($order_charge->getTotalAmount()->getConvertedAmount());
+					$charge_id = $order_charge->getId();
+					$item = new Item(
+						elgg_echo("payments:charge:{$charge_id}"),
+						new Money($currency, (string) $order_charge->getTotalAmount()->getConvertedAmount()),
+						'1'
+					);
+					$item->setSku($charge_id);
 
 					$subtotal += $order_charge->getTotalAmount()->getAmount();
 					$items[] = $item;
@@ -139,51 +137,54 @@ class PaypalGateway implements GatewayInterface {
 			}
 
 			$subtotal = (new Amount($subtotal, $currency))->getConvertedAmount();
-			$shipping = (new Amount($shipping, $currency))->getConvertedamount();
+			$shipping = (new Amount($shipping, $currency))->getConvertedAmount();
 			$tax = (new Amount($tax, $currency))->getConvertedAmount();
 
-			$details = new Details();
-			$details->setSubtotal($subtotal);
+			$breakdown = new AmountBreakdown();
+			$breakdown->setItemTotal(new Money($currency, (string) $subtotal));
 
 			if ($shipping) {
-				$details->setShipping($shipping);
+				$breakdown->setShipping(new Money($currency, (string) $shipping));
 			}
 
 			if ($tax) {
-				$details->setTax($tax);
+				$breakdown->setTaxTotal(new Money($currency, (string) $tax));
 			}
 
-			$item_list->setItems($items);
+			$purchase_unit_amount = new AmountWithBreakdown($currency, (string) $total);
+			$purchase_unit_amount->setBreakdown($breakdown);
 
-			$amount = new \PayPal\Api\Amount();
-			$amount->setCurrency($currency)
-				->setTotal($total)
-				->setDetails($details);
-
-			$paypal_transaction->setAmount($amount);
+			$purchase_unit = new PurchaseUnitRequest($purchase_unit_amount);
+			$purchase_unit->setPayee($payee);
+			$purchase_unit->setDescription($description);
+			$purchase_unit->setInvoiceId($transaction->transaction_id);
+			$purchase_unit->setItems($items);
 
 			$order_shipping_address = $order->getShippingAddress();
 			if ($order_shipping_address) {
-				$shipping_address = new ShippingAddress();
-
-				$shipping_address->setCity($order_shipping_address->locality);
-				$shipping_address->setCountryCode($order_shipping_address->country_code);
+				$shipping_address = new Address($order_shipping_address->country_code);
+				$shipping_address->setAddressLine1($order_shipping_address->street_address);
+				$shipping_address->setAddressLine2($order_shipping_address->extended_address);
+				$shipping_address->setAdminArea1($order_shipping_address->region);
+				$shipping_address->setAdminArea2($order_shipping_address->locality);
 				$shipping_address->setPostalCode($order_shipping_address->postal_code);
-				$shipping_address->setLine1($order_shipping_address->street_address);
-				$shipping_address->setLine2($order_shipping_address->extended_address);
-				$shipping_address->setState($order_shipping_address->region);
-				$shipping_address->setRecipientName($order->getCustomer()->name);
 
-				$item_list->setShippingAddress($shipping_address);
+				$shipping_name = new ShippingName();
+				$shipping_name->setFullName($order->getCustomer()->name);
+
+				$shipping_details = new ShippingDetails();
+				$shipping_details->setName($shipping_name);
+				$shipping_details->setAddress($shipping_address);
+
+				$purchase_unit->setShipping($shipping_details);
 			}
-			$paypal_transaction->setItemList($item_list);
 		} else {
-			$amount = new \PayPal\Api\Amount();
-			$amount->setCurrency($currency)
-				->setTotal($total);
+			$purchase_unit_amount = new AmountWithBreakdown($currency, (string) $total);
+			$purchase_unit = new PurchaseUnitRequest($purchase_unit_amount);
+			$purchase_unit->setPayee($payee);
+			$purchase_unit->setDescription($description);
+			$purchase_unit->setInvoiceId($transaction->transaction_id);
 		}
-
-		$paypal_transaction->setAmount($amount);
 
 		$success = elgg_normalize_url(elgg_http_add_url_query_elements('payments/paypal/api/success', [
 			'transaction_id' => $transaction->transaction_id,
@@ -195,45 +196,44 @@ class PaypalGateway implements GatewayInterface {
 			'forward_url' => $merchant->getURL(),
 		]));
 
-		$redirectUrls = new RedirectUrls();
-		$redirectUrls->setReturnUrl($success)
-			->setCancelUrl($cancel);
+		$application_context = new OrderApplicationContext();
+		$application_context->setBrandName($merchant->getDisplayName());
+		$application_context->setReturnUrl($success);
+		$application_context->setCancelUrl($cancel);
+		$application_context->setLandingPage('LOGIN');
+		$application_context->setUserAction('PAY_NOW');
 
-		$payer = new Payer();
-		$payer->setPaymentMethod("paypal");
+		$order_request = new OrderRequest(CheckoutPaymentIntent::CAPTURE, [$purchase_unit]);
+		$order_request->setApplicationContext($application_context);
 
-		$payment = new \PayPal\Api\Payment();
-		$payment->setIntent("sale")
-			->setPayer($payer)
-			->setRedirectUrls($redirectUrls)
-			->setTransactions([$paypal_transaction]);
-
-		try {
-			$payment->create($this->client->getApiContext());
-		} catch (PayPalConnectionException $ex) {
-			register_error(elgg_echo('payments:paypal:api:connection_error'));
-			elgg_log($ex->getMessage() . ': ' . print_r(json_decode($ex->getData()), true), 'ERROR');
-
-			return false;
-		} catch (PayPalConfigurationException $ex) {
-			register_error(elgg_echo('payments:paypal:api:configuration_error'));
-
-			return false;
-		} catch (PayPalInvalidCredentialException $ex) {
-			register_error(elgg_echo('payments:paypal:api:invalid_credentials_error'));
-
-			return false;
-		} catch (PayPalMissingCredentialException $ex) {
-			register_error(elgg_echo('payments:paypal:api:missing_credentials_error'));
-
-			return false;
-		} catch (Exception $ex) {
-			register_error($ex->getMessage());
+		if (!$this->client->client) {
+			elgg_register_error_message(elgg_echo('payments:paypal:api:configuration_error'));
 
 			return false;
 		}
 
-		return $payment;
+		try {
+			$response = $this->client->client->getOrdersController()->createOrder([
+				'body' => $order_request,
+			]);
+		} catch (ApiException $ex) {
+			elgg_register_error_message(elgg_echo('payments:paypal:api:connection_error'));
+			elgg_log($ex->getMessage(), 'error');
+
+			return false;
+		} catch (ErrorException $ex) {
+			elgg_register_error_message(elgg_echo('payments:paypal:api:configuration_error'));
+			elgg_log($ex->getMessage(), 'error');
+
+			return false;
+		} catch (\Exception $ex) {
+			elgg_register_error_message($ex->getMessage());
+			elgg_log($ex->getMessage(), 'error');
+
+			return false;
+		}
+
+		return $response->getResult();
 	}
 
 	/**
@@ -248,53 +248,64 @@ class PaypalGateway implements GatewayInterface {
 
 		$transaction->setPaymentMethod('paypal');
 
-		$payment_id = elgg_extract('paypal_payment_id', $params);
-		$payment = \PayPal\Api\Payment::get($payment_id, $this->client->getApiContext());
+		$order_id = elgg_extract('paypal_order_id', $params);
+		if (!$order_id) {
+			$order_id = elgg_extract('paypal_payment_id', $params);
+		}
 
-		$payer_id = elgg_extract('paypal_payer_id', $params);
-		$execution = new PaymentExecution();
-		$execution->setPayerId($payer_id);
+		if (!$order_id) {
+			$msg = elgg_echo('payments:paypal:pay:failed');
+
+			return elgg_error_response($msg, REFERRER, ELGG_HTTP_BAD_REQUEST);
+		}
+
+		$transaction->paypal_order_id = $order_id;
+		$transaction->paypal_payment_id = $order_id;
+
+		if (!$this->client->client) {
+			$msg = elgg_echo('payments:paypal:api:configuration_error');
+
+			return elgg_error_response($msg, REFERRER, ELGG_HTTP_BAD_REQUEST);
+		}
 
 		try {
-			$transaction->paypal_payment_id = $payment->getId();
-
-			$payment->execute($execution, $this->client->getApiContext());
-		} catch (PayPalConnectionException $ex) {
-			elgg_log($ex->getMessage() . ': ' . print_r(json_decode($ex->getData()), true), 'ERROR');
+			$response = $this->client->client->getOrdersController()->captureOrder([
+				'id' => $order_id,
+				'body' => new OrderCaptureRequest(),
+			]);
+		} catch (ApiException $ex) {
+			elgg_log($ex->getMessage(), 'error');
 
 			$msg = elgg_echo('payments:paypal:api:connection_error');
 
 			return elgg_error_response($msg, REFERRER, ELGG_HTTP_BAD_REQUEST);
-		} catch (PayPalConfigurationException $ex) {
-			$msg = elgg_echo('payments:paypal:api:connection_error');
+		} catch (ErrorException $ex) {
+			elgg_log($ex->getMessage(), 'error');
+
+			$msg = elgg_echo('payments:paypal:api:configuration_error');
 
 			return elgg_error_response($msg, REFERRER, ELGG_HTTP_BAD_REQUEST);
-		} catch (PayPalInvalidCredentialException $ex) {
-			$msg = elgg_echo('payments:paypal:api:invalid_credentials_error');
+		} catch (\Exception $ex) {
+			elgg_log($ex->getMessage(), 'error');
 
-			return elgg_error_response($msg, REFERRER, ELGG_HTTP_BAD_REQUEST);
-
-		} catch (PayPalMissingCredentialException $ex) {
-			$msg = elgg_echo('payments:paypal:api:missing_credentials_error');
-
-			return elgg_error_response($msg, REFERRER, ELGG_HTTP_BAD_REQUEST);
-		} catch (Exception $ex) {
 			return elgg_error_response($ex->getMessage(), REFERRER, ELGG_HTTP_INTERNAL_SERVER_ERROR);
 		}
 
-		if ($payment->getState() == 'failed') {
+		$order = $response->getResult();
+
+		if (!$order || $order->getStatus() == OrderStatus::VOIDED) {
 			$transaction->setStatus(TransactionInterface::STATUS_FAILED);
 
 			$msg = elgg_echo('payments:paypal:pay:failed');
 
 			return elgg_error_response($msg, REFERRER, ELGG_HTTP_BAD_REQUEST);
-		} else {
-			// We can't say for sure what the status of the payment is
-			// If funded by e-check, this API endpoint tells us that the payment is complete
-			// whereas in fact the payment is pending
-			// So, we are going to wait for a webhook to let us know for use
-			$this->updateTransactionStatus($transaction);
 		}
+
+		// We can't say for sure what the status of the payment is
+		// If funded by e-check, this API endpoint tells us that the payment is complete
+		// whereas in fact the payment is pending
+		// So, we are going to wait for a webhook to let us know for use
+		$this->updateTransactionStatus($transaction);
 
 		return elgg_ok_response([
 			'transaction' => $transaction,
@@ -320,123 +331,119 @@ class PaypalGateway implements GatewayInterface {
 	 */
 	public function updateTransactionStatus(TransactionInterface $transaction) {
 
-		if (!$transaction->paypal_payment_id) {
+		$order_id = $transaction->paypal_order_id ?: $transaction->paypal_payment_id;
+		if (!$order_id) {
 			return $transaction;
 		}
 
 		try {
-			$payment = \PayPal\Api\Payment::get($transaction->paypal_payment_id, $this->client->getApiContext());
-			$paypal_transaction = array_shift($payment->getTransactions());
-			/* @var $paypal_transaction Transaction */
-
-			foreach ($paypal_transaction->getRelatedResources() as $related) {
-				if ($related->getSale()) {
-					$sale = $related->getSale();
-					break;
-				}
-			}
-
-			if (!$sale) {
-				return $transaction;
-			}
-
-			if (!$transaction->paypal_sale_id) {
-				$transaction->paypal_sale_id = $sale->getId();
-				switch ($payment->getPayer()->getPaymentMethod()) {
-					case 'paypal' :
-						$transaction->setFundingSource(new PaypalBalance());
-						break;
-
-					case 'credit_card' :
-						$instruments = $payment->getPayer()->getFundingInstruments();
-						if ($instruments) {
-							$instrument = array_shift($instruments);
-							if ($instrument) {
-								/* @var $instrument FundingInstrument */
-								$credit_card = $instrument->getCreditCard();
-								if ($credit_card) {
-									$cc = new CreditCard();
-									$cc->id = $credit_card->id;
-									$cc->last4 = substr($credit_card->getNumber(), -4);
-									$cc->brand = $credit_card->getType();
-									$cc->exp_month = $credit_card->getExpireMonth();
-									$cc->exp_year = $credit_card->getExpireYear();
-									$transaction->setFundingSource($cc);
-								}
-							}
-						}
-						break;
-				}
-			}
-		} catch (Exception $ex) {
-			elgg_log($ex->getMessage(), 'ERROR');
+			$response = $this->client->client->getOrdersController()->getOrder([
+				'id' => $order_id,
+			]);
+			$order = $response->getResult();
+		} catch (\Exception $ex) {
+			elgg_log($ex->getMessage(), 'error');
 
 			return $transaction;
 		}
 
-		switch ($sale->getState()) {
-			case 'created' :
-			case 'pending' :
-			case 'processed' :
-				$transaction->setStatus(TransactionInterface::STATUS_PAYMENT_PENDING);
-				break;
+		if (!$order) {
+			return $transaction;
+		}
 
-			case 'completed' :
-				if ($transaction->status != TransactionInterface::STATUS_PAID) {
-					$payment = new Payment();
-					$payment->setTimeCreated(time())
-						->setAmount(Amount::fromString($sale->getAmount()->getTotal(), $sale->getAmount()->getCurrency()))
-						->setPaymentMethod('paypal')
-						->setDescription(elgg_echo('payments:payment'));
-					$transaction->addPayment($payment);
-					$transaction->setStatus(TransactionInterface::STATUS_PAID);
+		$purchase_units = $order->getPurchaseUnits();
+		$purchase_unit = $purchase_units ? $purchase_units[0] : null;
+		$payments = $purchase_unit ? $purchase_unit->getPayments() : null;
+		$captures = $payments ? $payments->getCaptures() : [];
+		$capture = $captures ? $captures[0] : null;
 
-					$processor_fee = Amount::fromString((string) $sale->getTransactionFee()->getValue(), $sale->getTransactionFee()->getCurrency());
+		if ($capture && !$transaction->paypal_capture_id) {
+			$transaction->paypal_capture_id = $capture->getId();
+			$transaction->paypal_sale_id = $capture->getId();
+
+			$payment_source = $order->getPaymentSource();
+			if ($payment_source && $payment_source->getPaypal()) {
+				$transaction->setFundingSource(new PaypalBalance());
+			} else if ($payment_source && $payment_source->getCard()) {
+				$card = $payment_source->getCard();
+				$cc = new CreditCard();
+				$cc->id = $card->getBrand() . '-' . $card->getLastDigits();
+				$cc->last4 = $card->getLastDigits();
+				$cc->brand = $card->getBrand();
+				$cc->exp_month = '';
+				$cc->exp_year = '';
+				$transaction->setFundingSource($cc);
+			}
+		}
+
+		if ($capture && $capture->getStatus() == CaptureStatus::COMPLETED) {
+			if (!in_array($transaction->status, [
+				TransactionInterface::STATUS_PAID,
+				TransactionInterface::STATUS_REFUNDED,
+				TransactionInterface::STATUS_PARTIALLY_REFUNDED,
+				TransactionInterface::STATUS_REFUND_PENDING,
+			])) {
+					$capture_amount = $capture->getAmount();
+					if ($capture_amount) {
+						$payment = new Payment();
+						$payment->setTimeCreated(time())
+							->setAmount(Amount::fromString($capture_amount->getValue(), $capture_amount->getCurrencyCode()))
+							->setPaymentMethod('paypal')
+							->setDescription(elgg_echo('payments:payment'));
+						$transaction->addPayment($payment);
+					}
+				}
+				$transaction->setStatus(TransactionInterface::STATUS_PAID);
+
+				$breakdown = $capture->getSellerReceivableBreakdown();
+				if ($breakdown && $breakdown->getPaypalFee()) {
+					$paypal_fee = $breakdown->getPaypalFee();
+					$processor_fee = Amount::fromString((string) $paypal_fee->getValue(), $paypal_fee->getCurrencyCode());
 					$transaction->setProcessorFee($processor_fee);
 				}
-				break;
+			} else if ($capture && $capture->getStatus() == CaptureStatus::DECLINED) {
+				$transaction->setStatus(TransactionInterface::STATUS_FAILED);
+			} else {
+				$transaction->setStatus(TransactionInterface::STATUS_PAYMENT_PENDING);
+			}
 
-			case 'refunded' :
-			case 'partially_refunded' :
-				if ($sale->getState() == 'refunded') {
+		$refunds = $payments ? $payments->getRefunds() : [];
+		if ($refunds && $capture) {
+			$refund_ids = array_map(function ($payment) {
+				return $payment->paypal_refund_id;
+			}, $transaction->getPayments());
+
+			$refunded_total = 0;
+
+			foreach ($refunds as $paypal_refund) {
+				$refund_amount = $paypal_refund->getAmount();
+				if (!$refund_amount) {
+					continue;
+				}
+
+				$refunded_total += (int) $refund_amount->getValue();
+
+				if (in_array($paypal_refund->getId(), $refund_ids)) {
+					continue;
+				}
+
+				$refund = new Refund();
+				$refund->setTimeCreated(time())
+					->setAmount(Amount::fromString('-' . $refund_amount->getValue(), $refund_amount->getCurrencyCode()))
+					->setPaymentMethod('paypal')
+					->setDescription(elgg_echo('payments:refund'));
+				$refund->paypal_refund_id = $paypal_refund->getId();
+				$transaction->addPayment($refund);
+			}
+
+			$capture_amount = $capture->getAmount() ? (int) $capture->getAmount()->getValue() : 0;
+			if ($refunded_total > 0) {
+				if ($capture_amount > 0 && $refunded_total >= $capture_amount) {
 					$transaction->setStatus(TransactionInterface::STATUS_REFUNDED);
 				} else {
 					$transaction->setStatus(TransactionInterface::STATUS_PARTIALLY_REFUNDED);
 				}
-
-
-				$payments = $transaction->getPayments();
-				$payment_ids = array_map(function ($payment) {
-					return $payment->paypal_refund_id;
-				}, $payments);
-
-				foreach ($paypal_transaction->getRelatedResources() as $related) {
-					if (!$related->getRefund()) {
-						continue;
-					}
-
-					$paypal_refund = $related->getRefund();
-
-					if (in_array($paypal_refund->getId(), $payment_ids)) {
-						continue;
-					}
-
-					/**
-					 * @todo: deduct refunded paypal fee from processor fee amount
-					 * Currently, not possible because PP API is dumb
-					 * https://github.com/paypal/PayPal-Ruby-SDK/issues/106#issuecomment-262592048
-					 */
-
-					$refund = new Refund();
-					$refund->setTimeCreated(strtotime($paypal_refund->getCreateTime()))
-						->setAmount(Amount::fromString((string) -$paypal_refund->getAmount()->getTotal(), $paypal_refund->getAmount()->getCurrency()))
-						->setPaymentMethod('paypal')
-						->setDescription(elgg_echo('payments:refund'));
-					$refund->paypal_refund_id = $paypal_refund->getId();
-					$transaction->addPayment($refund);
-				}
-
-				break;
+			}
 		}
 
 		return $transaction;
@@ -448,27 +455,30 @@ class PaypalGateway implements GatewayInterface {
 	public function refund(TransactionInterface $transaction) {
 
 		$this->updateTransactionStatus($transaction);
-		if (!$transaction->paypal_sale_id) {
+
+		$capture_id = $transaction->paypal_capture_id ?: $transaction->paypal_sale_id;
+		if (!$capture_id) {
 			return false;
 		}
 
 		$transaction->setStatus(TransactionInterface::STATUS_REFUND_PENDING);
 
+		if (!$this->client->client) {
+			return false;
+		}
+
 		try {
-			$sale = Sale::get($transaction->paypal_sale_id, $this->client->getApiContext());
-			$amount = $sale->getAmount();
-			// Sale amount includes details, which apparently PayPal API doesn't like for refunds
-			$refund_amount = new \PayPal\Api\Amount();
-			$refund_amount->setTotal($amount->getTotal())
-				->setCurrency($amount->getCurrency());
+			$amount = $transaction->getAmount();
+			$refund_request = new RefundRequest();
+			$refund_request->setAmount(new Money($amount->getCurrency(), (string) $amount->getConvertedAmount()));
+			$refund_request->setInvoiceId($transaction->transaction_id);
 
-			$refund = new RefundRequest();
-			$refund->setAmount($refund_amount)
-				->setInvoiceNumber($transaction->transaction_id);
-
-			$sale->refundSale($refund, $this->client->getApiContext());
+			$this->client->client->getPaymentsController()->refundCapturedPayment([
+				'captureId' => $capture_id,
+				'body' => $refund_request,
+			]);
 		} catch (\Exception $ex) {
-			elgg_log($ex->getMessage(), 'ERROR');
+			elgg_log($ex->getMessage(), 'error');
 
 			return false;
 		}

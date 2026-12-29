@@ -23,6 +23,8 @@ return [
 
 	'payments:paypal:no_source' => 'Payment source is missing',
 
+	'payments:paypal:authorize:required' => 'Paypal payment must be authorized',
+
 	'payments:charges:paypal_fee' => 'Processing Fee',
 
 	'payments:paypal:validating' => 'Validating...',

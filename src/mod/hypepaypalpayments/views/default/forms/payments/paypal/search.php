@@ -28,5 +28,5 @@ echo elgg_view_field([
 
 elgg_set_form_footer(elgg_view_field([
 	"#type" => "submit",
-	"value" => elgg_echo("search"),
+	"text" => elgg_echo("search"),
 ]));

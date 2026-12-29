@@ -19,7 +19,7 @@
 	"require": {
 		"php": ">=7.0",
 		"composer/installers": "~1.0",
-		"paypal/rest-api-sdk-php": "^1.13"
+		"paypal/paypal-server-sdk": "2.4.0"
 	},
 	"autoload": {
 		"psr-0": {

@@ -471,6 +471,8 @@ Verification (step 9, 2026-12-21):
 Story S1.17: Full Elgg 7 Port of Manual Plugins
 As a developer, I want every manual plugin fully ported to Elgg 7.1.4 so that no removed-API callsites, missing routes, missing assets, or broken admin pages remain.
 
+- Status: Completed 2026-12-29
+
 Acceptance Criteria:
 
 - sbw_campaigns: campaigns page handler registered via elgg-plugin.php using the existing Router::controller; campaign pages render without start.php.legacy
@@ -497,6 +499,13 @@ Definition of Done:
 - Campaign, gallery, video, and both payment admin pages render
 - grep finds no removed-API callsites in the manual plugins
 - No fatal or deprecation noise attributable to the manual plugins
+
+Verification (2026-12-29):
+
+- `composer test -- --filter RemovedApiSweepTest`: OK (3 tests, 20 assertions); full guard suite: OK (182 tests, 1727 assertions)
+- `/campaigns`, `/photos/all`, `/videos/all`: HTTP 200; admin views `plugins/hypepayments/settings`, `plugins/hypepaypalpayments/settings`, `admin/payments/paypal` rendered for an administrator
+- Application log after truncation: 0 bytes, no ERROR/WARNING/CRITICAL/DEPRECATED/Fatal entries
+- All six manual plugins report Active in `elgg-cli plugins:list --refresh`
 
 ---
 

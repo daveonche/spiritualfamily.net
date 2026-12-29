@@ -27,6 +27,6 @@ class Bootstrap extends DefaultPluginBootstrap {
 	public function init(): void {
 		elgg()->payments->registerGateway(elgg()->{'payments.gateways.paypal'});
 
-		elgg_register_external_file('js', 'paypal', 'https://www.paypalobjects.com/api/checkout.js');
+		elgg_register_ajax_view('payments/method/paypal/form');
 	}
 }

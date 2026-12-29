@@ -2,7 +2,7 @@
 
 namespace hypeJunction\Paypal;
 
-use Elgg\Hook;
+use Elgg\Event;
 use hypeJunction\Payments\Transaction;
 
 class RefundTransaction {
@@ -10,16 +10,16 @@ class RefundTransaction {
 	/**
 	 * Initiate a refund
 	 *
-	 * @param Hook $hook Hook
+	 * @param Event $event Event
 	 * @return bool|null
 	 */
-	public function __invoke(Hook $hook) {
-		if ($hook->getValue()) {
+	public function __invoke(Event $event) {
+		if ($event->getValue()) {
 			// Transaction already refunded
 			return null;
 		}
 
-		$transaction = $hook->getEntityParam();
+		$transaction = $event->getParam('entity');
 		if (!$transaction instanceof Transaction) {
 			return null;
 		}
