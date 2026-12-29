@@ -53,9 +53,14 @@ in `SKILL.md`; nothing here duplicates them.
 
 ## Version
 
-- Current Version: 1.1.0
-- Last Updated: 2026-11-27
+- Current Version: 1.1.1
+- Last Updated: 2026-12-29
 - Stability: Stable
+
+## AI Assistant Compatibility
+
+- LLM: Gemini Helium
+- Tested With: Aider
 
 ## Sync / Validation Checklist
 

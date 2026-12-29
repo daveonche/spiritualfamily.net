@@ -219,4 +219,25 @@ None — Coolify is a technology pack, not a framework pack.
 - After editing anything in this pack, run
   `python3 -m pytest tests/test_s4_2_step1.py`.
 
+## Live state (on-demand MCP)
+
+Keep Coolify's MCP server off by default and follow
+`.agent/specs/references/mcp-usage.md`. This pack remains the source of
+truth for static conventions; `references/source-listing-4.7.13.json`
+checks documentation freshness, while MCP checks runtime state.
+
+- **Bridge log:** Capture raw one-shot MCP output to
+  `.log/coolify-mcp.log` under the `/code` gate and inspect only bounded
+  summaries (`jq`, `grep`, `tail -n 20`).
+- **Read-only vs mutating split:** Read-only calls (`get_current_team`,
+  list/inspect tools, `coolify://overview`, `get_logs`, and
+  `get_env_values` with `read:sensitive`) may run when routed. Mutating
+  calls (create, update, deploy, cancel, roll back, start/stop/restart,
+  and delete; `stop` requires `confirm=true`) require explicit `[STOP]`
+  confirmation and a commit-body record.
+- **MCP rule files:** `rules/mcp/what-is-mcp.md`,
+  `rules/mcp/security.md`, `rules/mcp/capabilities/deployments.md`,
+  `rules/mcp/capabilities/logs.md`, and
+  `rules/mcp/capabilities/pagination.md`.
+
 <!-- sentinel: specs/coolify -->

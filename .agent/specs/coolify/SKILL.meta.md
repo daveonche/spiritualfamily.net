@@ -57,13 +57,13 @@ in `SKILL.md`; nothing here duplicates them.
 
 ## Version
 
-- Current Version: 1.5.0
-- Last Updated: 2026-12-28
+- Current Version: 1.5.1
+- Last Updated: 2026-12-29
 - Stability: Stable
 
 ## AI Assistant Compatibility
 
-- LLM: SubQ Savant 1.5
+- LLM: Gemini Helium
 - Tested With: Aider
 
 ## Sync / Validation Checklist

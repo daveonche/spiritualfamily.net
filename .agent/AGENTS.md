@@ -110,6 +110,15 @@ never execute them yourself.
     6. On completion, confirm that any clone has no uncommitted or unpushed
        work, delete the task's files under `docs/tmp/`, and remove the plan
        from `Reload to resume:` before the closing commit.
+15. **Prevent command-output cutoffs (hard rule):** The command runner
+    truncates individual command outputs near ~900 to 1,000 characters,
+    wasting turns on retries. Keep each command's stdout under ~700
+    characters: extract only the fields needed instead of raw dicts,
+    JSON blobs, or prose context (`grep -A`); pipe long lines through
+    `| cut -c1-120`; split multi-item scans into smaller slices (for
+    example `head -n 6` and `tail -n 6`); check size with `| wc -c` or
+    `| wc -l` when unsure; and redirect larger output to `.log/` and
+    read bounded slices.
 
 ## Command Syntax and Mappings
 
@@ -170,6 +179,7 @@ Before creating or editing files, match the task against this table:
 | `SKILL.md` prompt file format | `.agent/specs/references/agent-skills.md` |
 | Skill creation, improvement, evals, benchmarking, or description optimization | `.agent/specs/skill-creator/SKILL.md` |
 | `.agent/specs/` pack files (`SKILL.md`, `SKILL.meta.md`, `rules/`, pack `references/`) | `.agent/specs/references/spec-pack-standard.md` |
+| MCP usage, live-state bridge calls, or `.log/<pack>-mcp.log` summaries | `.agent/specs/references/mcp-usage.md` |
 | `.agent/workflows/` pack files (`SKILL.md`, `SKILL.meta.md`, `references/`) | `.agent/specs/references/workflow-pack-standard.md` |
 | `Dockerfile*`, `*.dockerfile`, `.dockerignore`, `compose.yml`, `compose.yaml`, `docker-compose*.yml`/`*.yaml`, or Docker/Compose layout (`docker/<service>/`, `.log/<service>.log`, in-container commands) | `.agent/specs/docker/SKILL.md` |
 | Framework identified by Project Framework Detection | `.agent/specs/<framework>/SKILL.md` (e.g., `elgg/SKILL.md`, `rails/SKILL.md`), discovered by scanning `.agent/specs/`, then `.agent/specs/<framework>/rules/index.md` and only the topic rule files under `.agent/specs/<framework>/rules/` that the current task touches (e.g., views, routing, database, helpers for a view-rendering task) |

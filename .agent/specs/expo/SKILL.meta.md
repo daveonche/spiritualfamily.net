@@ -26,9 +26,14 @@ Medium — 16 atomic rule files under `rules/` covering project setup, routing, 
 
 ## Version
 
-- **Current Version:** 1.0.1
-- **Last Updated:** 2026-12-28
+- **Current Version:** 1.0.2
+- **Last Updated:** 2026-12-29
 - **Stability:** Stable
+
+## AI Assistant Compatibility
+
+- LLM: Gemini Helium
+- Tested With: Aider
 
 ## Validation Checklist
 

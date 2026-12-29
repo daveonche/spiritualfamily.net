@@ -131,4 +131,23 @@ None — Docker is a technology pack, not a framework pack.
 - After editing anything in this pack, run
   `python3 -m pytest tests/test_s4_2_step1.py`.
 
+## Live state (on-demand MCP)
+
+Keep MCP servers off by default and follow
+`.agent/specs/references/mcp-usage.md`. This pack remains the source of
+truth for static conventions; `references/source-listing-0.3.1.json`
+checks documentation freshness, while MCP checks runtime state.
+
+- **Bridge log:** Capture raw one-shot MCP output to
+  `.log/docker-mcp.log` under the `/code` gate and inspect only bounded
+  summaries (`jq`, `grep`, `tail -n 20`).
+- **Read-only vs mutating split:** Read-only MCP catalog tools
+  (`readonly: true`) and read-only diagnostics such as
+  `docker agent doctor` may run when routed. Mutating tools (without
+  `readonly: true`) and host stdio MCP calls outside the `--sandbox`
+  microVM boundary require explicit `[STOP]` confirmation and a
+  commit-body record.
+- **MCP rule files:** `rules/docker-agent-config.md`,
+  `rules/docker-agent-run.md`, and `rules/docker-agent-deploy.md`.
+
 <!-- sentinel: specs/docker -->

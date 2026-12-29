@@ -103,6 +103,27 @@ distillation and `#update-framework-docs` to refresh `rules/`,
 `references/upgrade-notes/`, and `references/source-listing-<version>.json`
 when the freshness check finds a newer release.
 
+## Live state (on-demand MCP)
+
+Packs stay the source of truth for static conventions; MCP is used only
+for live state or actions. Keep MCP servers off by default and prefer
+direct CLI commands first. Rules and the pack coverage matrix live in
+`.agent/specs/references/mcp-usage.md`.
+
+When a pack has a verified MCP server:
+
+- Add an optional `## Live state (on-demand MCP)` section in `SKILL.md`
+  before the final sentinel line (omit it for CLI-first packs), naming
+  `.log/<pack>-mcp.log`, the read-only vs mutating tool split, and the
+  pack's MCP rule file.
+- Capture raw MCP output in `.log/<pack>-mcp.log` via a one-shot bridge
+  command under the `/code` gate and inspect only bounded summaries.
+- Gate mutating calls behind explicit `[STOP]` confirmation and record
+  them in the closing commit body.
+- Keep `references/source-listing-<version>.json` for documentation
+  freshness and MCP for runtime state; pair every `SKILL.md` edit with
+  `SKILL.meta.md` per the Model and version rule above.
+
 ## Adding a pack
 
 1. Create `<pack>/` with `SKILL.md`, `SKILL.meta.md`, `rules/`, and

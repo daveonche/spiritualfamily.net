@@ -58,4 +58,12 @@ TypeScript and React Native language-level guidance relies on general knowledge.
 
 Load this entry point when Project Framework Detection identifies Expo (`expo` in `package.json` or `app.json`/`app.config.*`), then load only the specific `rules/` file(s) needed for the task. If a referenced rule file is absent or does not cover a topic, continue using general knowledge and the official version-pinned Expo documentation (`docs.expo.dev/versions/v<version>/`).
 
+## Live state (on-demand MCP)
+
+Keep the upstream Expo MCP Server off by default and follow `.agent/specs/references/mcp-usage.md`. Prefer `@expo/agent-cli` CLI commands first; this pack remains the source of truth for static conventions, `references/source-listing-759923e0f3.json` checks documentation freshness, and MCP checks runtime state.
+
+- **Bridge log:** Capture raw one-shot MCP output to `.log/expo-mcp.log` under the `/code` gate and inspect only bounded summaries (`jq`, `grep`, `tail -n 20`).
+- **Read-only vs mutating split:** Read-only inspection and documentation/status queries may run when routed. Any mutating action (modifying project config, triggering builds/uploads, or remote side effects) requires explicit `[STOP]` confirmation and a commit-body record.
+- **MCP rule file:** No pack-local MCP rule file is distilled yet (upstream `expo/skills` README documents the Expo MCP Server under `## Expo MCP Server`); use `.agent/specs/references/mcp-usage.md` until distilled.
+
 <!-- sentinel: specs/expo -->
