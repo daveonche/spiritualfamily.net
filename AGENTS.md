@@ -173,6 +173,29 @@ Expected: `SAVED=yes`, `IN_LISTING=yes`, `IN_WIDGET=yes`, `IN_RIVER=yes`, `DELET
 
 `src/vendor/` and `src/mod/` are tracked. When a step regenerates them (for example `composer update`), include both in the expected file set for the commit guard. Verify the full status with `git --no-pager status --porcelain | wc -l` and compare against the expected count, not a truncated tail.
 
+## Commit and Push Discipline
+
+- **One commit per step:** Stage only the step's files plus `docs/workflow_state.md` (never `src/` or `vendor/` changes that belong to another step), then commit with a Conventional Commits subject (`type(scope): summary`, max 72 chars, plain text, no double quotes or backticks in the subject) and a body recording the commands run, decisive output, and a one-line conclusion. Never include SEARCH/REPLACE markers or raw diffs in the body.
+- **Push every completed step:** After committing, always push the commit to the remote: `git --no-pager push origin <branch>`. Use the SSH remote, never HTTPS credentials; check with `git --no-pager remote -v` before the first push and switch with `git --no-pager remote set-url origin <ssh-url>` if needed.
+- **Verify the push:** `git --no-pager log -1 --format='%h %d %s'` should show the remote branch on the commit, and `git --no-pager status --porcelain` should list no remaining tracked changes (untracked `docs/tmp/` paths are expected).
+- **Never leave a completed step unpushed:** A step is only finished when its commit is on the remote. If nothing changed, use `git --no-pager commit --allow-empty` and still push.
+
+## Integration Tests That Boot Elgg
+
+Findings from the Story S1.17 integration tests (`src/tests/ElggIntegrationTestCase.php` and the `*IntegrationTest.php` files):
+
+- **Run booted tests as `www-data` with `--stderr` and `--do-not-cache-result`.** Running as `www-data` without `--do-not-cache-result` fails with `file_put_contents(/var/www/html/.phpunit.result.cache): Failed to open stream: Permission denied` (the cache file is owned by `appuser`). Without `--stderr`, Elgg's session start throws `RuntimeException: Failed to start the session because headers have already been sent by "/var/www/html/vendor/phpunit/phpunit/src/Util/Printer.php" at line 104` because PHPUnit prints its banner to stdout before the test runs:
+
+  ```bash
+  mkdir -p .log && bash -o pipefail -c "docker compose -f compose.yml -f compose.dev.yml exec -T --user www-data:www-data app composer test -- --do-not-cache-result --stderr --filter '<TestClassPattern>' --stop-on-failure 2>&1 | tail -n 50" > .log/composer-test.log 2>&1 && { echo OK; tail -n 1 .log/composer-test.log; } || { echo FAILED; tail -n 20 .log/composer-test.log; }
+  ```
+
+- **Boot with `Elgg\Application::getInstance()` then `$app->start()`**, once per process (`ElggIntegrationTestCase::bootElgg()`). Plugin classes are autoloaded only by booted Elgg: `src/phpunit.xml` has no classmap for `src/tests` and PHPUnit includes only `*Test.php`, so each test file starts with `require_once __DIR__ . '/ElggIntegrationTestCase.php';`.
+- **`ElggMenuItem::getHref()` returns the normalized absolute URL** (e.g., `http://v2.sfnapp.local:3010/admin/plugin_settings/hypepaypalpayments`), not the raw relative href; assert with `elgg_normalize_url('<relative href>')`.
+- **Real `\Elgg\Event` for menu handlers:** `new \Elgg\Event(elgg(), 'register', 'menu:page', $menu)` with `$menu = new \Elgg\Menu\MenuItems()`; `elgg()` returns the `\Elgg\Di\PublicContainer`.
+- **Plugin settings in tests:** `elgg_get_plugin_from_id('<id>')->getSetting()` / `setSetting()` / `unsetSetting()` and restore the saved value in `tearDown()`. Elgg 7 ships `elgg_get_plugin_setting()` (`src/vendor/elgg/elgg/engine/lib/plugins.php`) but no `elgg_set_plugin_setting()`.
+- **Logged-in user:** `_elgg_services()->session_manager->setLoggedInUser($user)` (the watermark tests need a real user as the watermark owner).
+
 ## Production Deployment
 
 Follow `docs/deployment/deploy_runbook.md` (mandatory pre-deploy database backup). Platform configuration: `docs/deployment/coolify.md`.
