@@ -507,6 +507,12 @@ Verification (2026-12-29):
 - Application log after truncation: 0 bytes, no ERROR/WARNING/CRITICAL/DEPRECATED/Fatal entries
 - All six manual plugins report Active in `elgg-cli plugins:list --refresh`
 
+Verification (2026-12-30, integration testing):
+
+- 22 integration tests added across `CampaignsRouteIntegrationTest`, `TidypicsWatermarkIntegrationTest`, `CountriesFlagsIntegrationTest`, `HypePaymentsAdminSettingsIntegrationTest`, `HypePayPalPaymentsAdminSettingsIntegrationTest`, and `ManualPluginsCompositionIntegrationTest`
+- Full guard suite with the booted integration tests: OK (204 tests, 1808 assertions) using the command below
+- Integration report: `docs/testing/S1.17_integration_report.md`
+
 ---
 
 Story S1.18: Theme Shell and Brand Asset Completion
@@ -514,37 +520,73 @@ As a developer, I want the theme's page shell overrides and brand assets deliver
 
 Acceptance Criteria:
 
-- The design artifact's asset inventory (section 12) is implemented: brand logo, hero image, favicon, and social share image exist at the recorded formats and dimensions and render where section 12 places them
-- Tab bar override: single pill-and-underline bar with mono counters, horizontally scrollable with edge fade on narrow screens, two-row grid on wide screens, active tab carrying an amber glow and a constellation dot
-- Widget panel override: panel card with corner ornament, mono eyebrow label, hairline amber border, restyled drag handle and widget menu
-- Sidebar override: sticky translucent glass column on desktop, two-column widget grid on tablet, single-column collapsible stack on phone, 44px minimum touch target on every control
-- Layout overrides for the one-sidebar and two-sidebar page layouts with the responsive grid
-- Header override carrying the brand mark; footer override carrying the "Spiritual Family Online" signature linking to https://spiritualfamily.online/ in a new tab
-- thewire composer override with photo and video share buttons below the input box
-- Head override emitting the favicon links and the `og:image`/`twitter:image` meta tags
-- Brand assets present and rendering: logo in the header, hero image on the front page, favicon in the browser tab, social share image on shared links
-- Every non-Baseline feature carries its CSS-only fallback per design artifact section 11: static tab underline without anchor positioning, opaque sidebar without `backdrop-filter`, dense grid without native masonry
-- Motion is declared inside `@media (prefers-reduced-motion: no-preference)` so the static state is the default; no animation is left running under reduced motion
+- All image files in design artifact section 12 exist at the recorded formats and dimensions and return HTTP 200
+- Fonts are self-hosted, and the light and "Night Orbit" dark schemes use the tokens in sections 4 and 5
+- Shared components exist: cards, buttons, chips, planet icons, and orbit rings
+- Page layout override: one column on phones, icon rail plus content on tablets, and up to three columns on desktop, using the `48rem` and `70rem` breakpoints
+- Header override: logo, primary links, search, member menu, and color-scheme toggle; visitors see login and, when registration is on, join links
+- Left navigation: personal links, planet links for active plugins only, a collapse button on desktop, a `popover` drawer on phones, and a 44px minimum touch target on every control
+- Right rail and widget overrides use the shared card style, and widgets can still be moved and edited
+- Tab bar override: horizontally scrollable with edge fade on phones; the active tab carries a 3px indigo underline and an orbit dot
+- Footer and left navigation carry the "Spiritual Family Online" signature linking to https://spiritualfamily.online/ in a new tab
+- thewire composer override with photo and video share buttons directly below the input box
+- Head override emits the favicon links and the `og:image`/`twitter:image` meta tags
+- The old celestial fonts, starfield, constellation threads, and amber glows are removed
+- Every non-Baseline feature used by the shell carries its CSS-only fallback per design artifact section 11
+- Motion is declared inside `@media (prefers-reduced-motion: no-preference)`, and content stays visible without JavaScript
 - No core view files patched; overrides only via the Elgg views system
 
 Dependencies: S1.16
 
 Developer Notes:
 
-- The asset inventory landed in design artifact section 12 and the browser support policy in section 11, so implementation can start from the artifact as written
-- Keep the responsive sidebar behavior CSS-only (grid plus native disclosure), no script required
+- Follow S1.18 Steps 1 to 10 in `docs/architecture/frontend_design.md`, one step at a time
+- The "Daylight Orbit" direction replaces this story's earlier amber and constellation criteria
+- Keep the responsive navigation CSS-only (grid plus native `popover`), no script required
+- The hero image files are prepared here; the home page hero is rebuilt in S1.19
 - Check for a compatible upstream release before any local fix; never edit a third-party plugin in place
 
 Definition of Done:
 
-- Asset inventory implemented per design artifact section 12
-- Tabs, widgets, sidebar, layouts, header, and footer render from theme overrides at desktop, tablet, and phone widths
-- Logo, hero image, favicon, and social share image render
-- No PHP 8.5 errors from the theme plugin
+- Every check in S1.18 Steps 1 to 10 passes
+- Header, navigation, rail, tabs, widgets, and footer render from theme overrides at 390px, 820px, and 1280px in both color schemes
+- Logo and favicon render, and the social share image tag is present
+- Guard test suite passes with no PHP 8.5 errors from the theme plugin
 
 ---
 
-Story S1.19: Developer Workflow and Upgrade Runbook Documentation
+Story S1.19: Theme Pages and Feature Styling
+As a member, I want the home, activity, profile, group, and feature pages to share one design so that the site feels like a single, welcoming place.
+
+Acceptance Criteria:
+
+- User and group profiles share one hero: cover, overlapping avatar, identity row, permitted action, and icon tabs; group avatars are rounded squares
+- Covers use Elgg's header image when one is set, otherwise the theme hero image
+- Activity page shows the newest members strip with "Add Photo" first, the thewire composer, the feed, and the right rail
+- Home page shows the nine sections in the order in design artifact section 7, and visitors keep the registration or login form
+- Visitors see only public photos and posts on the home page, and closed groups show no private content
+- All 12 features have their planet icon, card style, and empty state: Thewire, Blog, Pages, Bookmarks, Files, Members, Photos, Videos, Campaigns, Newsletter, Questions, and Events
+- Links, tabs, and cards for inactive plugins or turned-off group tools are not shown
+- Text contrast is at least 4.5:1 in both color schemes, and content stays visible without JavaScript
+- No core or plugin files patched; overrides only via the Elgg views system
+
+Dependencies: S1.17, S1.18
+
+Developer Notes:
+
+- Follow S1.19 Steps 1 to 9 in `docs/architecture/frontend_design.md`, one step at a time
+- Confirm group cover support and a related groups feature in the installed plugins before building them
+- The theme must sit after the activity plugin in the plugin order for its home page to win
+
+Definition of Done:
+
+- Every check in S1.19 Steps 1 to 9 passes
+- Home, activity, user, group, and all 12 feature list pages render at 390px, 820px, and 1280px in both color schemes
+- Guard test suite passes with no new errors in the log
+
+---
+
+Story S1.20: Developer Workflow and Upgrade Runbook Documentation
 As a developer, I want the daily workflow and the completed upgrade runbook documented so that the team can develop and execute future upgrade points reproducibly.
 
 Acceptance Criteria:
@@ -553,7 +595,7 @@ Acceptance Criteria:
 - The upgrade runbook (produced across S1.9–S1.13) is consolidated and committed, covering backup-then-upgrade-then-deploy per step (REQ-DEPL-4 pattern for future upgrade points)
 - Docs follow the repository's GitHub-Flavored Markdown conventions
 
-Dependencies: S1.15, S1.16, S1.17, S1.18
+Dependencies: S1.15, S1.16, S1.17, S1.18, S1.19
 
 Developer Notes:
 
@@ -578,7 +620,8 @@ Definition of Done:
 - S1.13 → S1.14 → S1.15 → S1.16
 - S1.16 → S1.17
 - S1.16 → S1.18
-- S1.15 + S1.16 + S1.17 + S1.18 → S1.19
+- S1.17 + S1.18 → S1.19
+- S1.15 + S1.16 + S1.17 + S1.18 + S1.19 → S1.20
 
 ## Verification Checkpoints
 
@@ -595,8 +638,9 @@ Definition of Done:
 - After S1.15: provisioning idempotent; zero activation errors
 - After S1.16: crowdfunding, photo gallery, and video sharing extensions active at recorded versions; site renders on theme skeleton; custom_index deactivated/overridden
 - After S1.17: all six manual plugins active with no activation errors; campaign, gallery, video, and both payment admin pages render; no removed-API callsites remain
-- After S1.18: tabs, widgets, sidebar, layouts, header, and footer render from theme overrides at desktop, tablet, and phone widths; logo, hero image, favicon, and social share image render
-- After S1.19: fresh developer productive from README; runbook complete
+- After S1.18: header, navigation, rail, tabs, widgets, and footer render from theme overrides at 390px, 820px, and 1280px in both color schemes; logo and favicon render; all image files return HTTP 200
+- After S1.19: home, activity, user, group, and all 12 feature list pages share the design; visitors see no private content
+- After S1.20: fresh developer productive from README; runbook complete
 
 ## Version Pinning Flags
 

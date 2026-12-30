@@ -1,9 +1,9 @@
 # Workflow State
-Last updated: 2026-12-29
+Last updated: 2026-12-30
 
 ## Active Workflow
-- Workflow: $workflows-post-scaffolding-chain (S1.17 implementation complete; closing checks done)
+- Workflow: $workflows-post-scaffolding-chain (frontend design for S1.18 and S1.19 approved and saved)
 - Command: $workflows-post-scaffolding-chain
-- Last completed: S1.17 steps 7-8: removed-API sweep test added, PayPal SDK migration completed (fork commit 19db9fa), six plugins active, campaign/gallery/video and PayPal admin pages render, log clean, guard suite OK (182 tests, 1727 assertions)
-- Next: $testing-integration-test S1.17
-- Reload to resume: docs/workflow_state.md docs/sprints/sprint_1_stories.md docs/manual_plugins.md AGENTS.md .agent/AGENTS.md .agent/workflows/phases/post-scaffolding-chain/SKILL.md .agent/workflows/testing/integration-test/SKILL.md .agent/specs/elgg/SKILL.md .agent/specs/php-best-practices/SKILL.md .agent/specs/references/forked-third-party-code.md
+- Last completed: Daylight Orbit design and atomic build steps saved to frontend_design.md; sprint 1 updated: S1.18 shell and assets, new S1.19 pages and features, documentation moved to S1.20
+- Next: $planning-story-analysis S1.18
+- Reload to resume: docs/workflow_state.md docs/architecture/frontend_design.md docs/sprints/sprint_1_stories.md AGENTS.md .agent/AGENTS.md .agent/workflows/phases/post-scaffolding-chain/SKILL.md .agent/workflows/planning/story-analysis/SKILL.md
